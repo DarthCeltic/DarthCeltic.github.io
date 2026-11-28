@@ -90,9 +90,9 @@
         <input class="title-input" type="text" id="case-title" autocomplete="off" placeholder="Untitled case">
         <label for="statement">What are you trying to prove?</label>
         <textarea class="statement" id="statement" rows="2" placeholder="State your claim, including any assumptions."></textarea>
-        <aside class="claim-review" id="claim-review" aria-labelledby="claim-review-heading" aria-live="polite">
+        <aside class="claim-review" id="claim-review" aria-labelledby="claim-review-heading">
           <h3 id="claim-review-heading">What MathCase understands so far</h3>
-          <p id="claim-review-status">Write one plain-language claim first. This is a draft until a saved Lean result says otherwise.</p>
+          <p id="claim-review-status" role="status" aria-live="polite">Write one plain-language claim first. This is a draft until a saved Lean result says otherwise.</p>
           <p class="claim-review-words"><strong>Your words:</strong> <span id="claim-review-text">Nothing written yet.</span></p>
           <ul id="claim-review-checks"></ul>
         </aside>
