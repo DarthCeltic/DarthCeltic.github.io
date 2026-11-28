@@ -550,7 +550,7 @@ function loadEditor(statusMessage = "Opening the hosted Lean editor in this page
 
 elements["run-lean"].addEventListener("click", () => loadEditor());
 elements["retry-lean"].addEventListener("click", () => {
-  loadEditor("Reloading the hosted editor from the code currently in this workbench. Edits made only inside the editor must be copied back first.");
+  loadEditor("Reloading the online editor from the code currently in this workbench…");
 });
 elements["open-lean-tab"].addEventListener("click", () => {
   window.open(editorUrl(), "_blank", "noopener,noreferrer");
