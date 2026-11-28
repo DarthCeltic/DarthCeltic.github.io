@@ -112,8 +112,12 @@
             <div class="triangle-actions">
               <button class="button button-primary" id="triangle-check" type="button">Check this coloring</button>
               <button class="button button-secondary" id="triangle-sample" type="button">Load a sample coloring</button>
+              <button class="button button-secondary" id="triangle-save" type="button" disabled>Save the checked coloring</button>
+              <button class="button button-secondary" id="triangle-load" type="button">Load a coloring receipt</button>
+              <input id="triangle-receipt-file" type="file" accept=".json,application/json" hidden>
             </div>
             <p id="triangle-status" role="status" aria-live="polite" aria-atomic="true">Color the 15 lines or load a sample to begin.</p>
+            <p id="triangle-receipt-status" role="status" aria-live="polite"></p>
             <details class="triangle-list">
               <summary>Edit lines by number</summary>
               <div class="triangle-edges" id="triangle-edges" role="group" aria-label="Choose a line to change its color"></div>

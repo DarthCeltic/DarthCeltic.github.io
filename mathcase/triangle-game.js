@@ -9,11 +9,18 @@
   const highlight = document.getElementById("triangle-highlight");
   const list = document.getElementById("triangle-edges");
   const status = document.getElementById("triangle-status");
+  const receiptStatus = document.getElementById("triangle-receipt-status");
+  const saveReceipt = document.getElementById("triangle-save");
+  const loadReceipt = document.getElementById("triangle-load");
+  const receiptFile = document.getElementById("triangle-receipt-file");
   const points = [[91, 28], [229, 28], [289, 125], [229, 222], [91, 222], [31, 125]];
   const colors = new Map();
   const edges = [];
   const nodes = [];
   const svgNamespace = "http://www.w3.org/2000/svg";
+  let lastResult = null;
+  const receiptSchema = "mathcase-ramsey-triangle-receipt-v1";
+  const checkerVersion = "triangle-game.js-20261128-receipts";
 
   const chooser = document.createElement("fieldset");
   chooser.className = "line-picker";
@@ -40,6 +47,31 @@
     chooser.hidden = true;
     status.textContent = message;
     status.dataset.state = state;
+  }
+
+  function canonical(value) {
+    const copy = JSON.parse(JSON.stringify(value));
+    delete copy.receipt_sha256;
+    return JSON.stringify(copy);
+  }
+
+  async function digest(value) {
+    const bytes = new TextEncoder().encode(value);
+    const result = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(result), byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  function receiptEdges() {
+    return edges.map(edge => ({ a: edge.a + 1, b: edge.b + 1, color: colors.get(edge.key) || "" }));
+  }
+
+  function setReceiptMessage(message, state = "ready") {
+    receiptStatus.textContent = message;
+    receiptStatus.dataset.state = state;
+  }
+
+  function updateReceiptButton() {
+    saveReceipt.disabled = !(colors.size === edges.length && lastResult);
   }
 
   function markTriangle(result) {
@@ -72,6 +104,8 @@
   function flip(edge) {
     const next = colors.get(edge.key) === "red" ? "blue" : "red";
     colorEdge(edge, next);
+    lastResult = null;
+    updateReceiptButton();
     markTriangle(null);
     const left = edges.length - colors.size;
     announce(left ? `${edge.label}. ${left} ${left === 1 ? "line still needs" : "lines still need"} a color.` : `${edge.label}. Check this coloring to find a triangle.`);
@@ -178,6 +212,9 @@
 
   function loadSample() {
     for (const edge of edges) colorEdge(edge, (edge.a + edge.b) % 2 === 0 ? "red" : "blue");
+    lastResult = null;
+    updateReceiptButton();
+    setReceiptMessage("Sample loaded. Check it before saving a receipt.");
     markTriangle(null);
     announce("All 15 lines are colored. Change a line or check this coloring.");
   }
@@ -189,6 +226,8 @@
       return;
     }
     const result = window.MathCaseActivities.firstMonochromaticTriangle(points.length, colors);
+    lastResult = result;
+    updateReceiptButton();
     markTriangle(result);
     if (!result) {
       announce("The checker could not find a triangle in this coloring.", "error");
@@ -196,6 +235,60 @@
     }
     const labels = result.vertices.map(vertex => vertex + 1).join(", ");
     announce(`Found a ${result.color} triangle on dots ${labels}. Its three lines have a double outline. This checks this coloring only.`, "success");
+    setReceiptMessage("You can save this checked coloring as a small replayable receipt.");
+  });
+
+  saveReceipt.addEventListener("click", async () => {
+    if (colors.size !== edges.length || !lastResult) return;
+    const receipt = {
+      schema_version: receiptSchema,
+      checker_version: checkerVersion,
+      problem: "R(3,3)=6: every red-blue coloring of six dots has a monochromatic triangle.",
+      scope: "one finite six-dot coloring; the result does not inspect larger graphs",
+      vertex_count: 6,
+      edges: receiptEdges(),
+      result: { color: lastResult.color, vertices: lastResult.vertices.map(vertex => vertex + 1) },
+      source: { checker: "activities-core.js:firstMonochromaticTriangle", url: "https://github.com/DarthCeltic/MathCase/blob/main/mathcase/activities-core.js" }
+    };
+    receipt.receipt_sha256 = await digest(canonical(receipt));
+    const blob = new Blob([JSON.stringify(receipt, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = "mathcase-six-dot-coloring-receipt.json"; anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setReceiptMessage("Saved the checked coloring and its result. The receipt can be loaded in a clean session.");
+  });
+
+  loadReceipt.addEventListener("click", () => receiptFile.click());
+  receiptFile.addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const receipt = JSON.parse(await file.text());
+      if (receipt.schema_version !== receiptSchema || receipt.checker_version !== checkerVersion || !receipt.receipt_sha256) throw new Error("This is not a MathCase six-dot coloring receipt.");
+      if (await digest(canonical(receipt)) !== String(receipt.receipt_sha256).toLowerCase()) throw new Error("The receipt fingerprint does not match its contents; it may be altered.");
+      if (receipt.vertex_count !== 6 || !Array.isArray(receipt.edges) || receipt.edges.length !== edges.length || !receipt.result || !Array.isArray(receipt.result.vertices)) throw new Error("The receipt is missing its complete six-dot coloring.");
+      const incoming = new Map();
+      for (const item of receipt.edges) {
+        if (!Number.isInteger(item.a) || !Number.isInteger(item.b) || item.a < 1 || item.b > 6 || item.a >= item.b || !["red", "blue"].includes(item.color)) throw new Error("The receipt contains an invalid line.");
+        incoming.set(`${item.a - 1},${item.b - 1}`, item.color);
+      }
+      if (incoming.size !== edges.length) throw new Error("The receipt does not contain all 15 lines.");
+      for (const edge of edges) colorEdge(edge, incoming.get(edge.key));
+      const computed = window.MathCaseActivities.firstMonochromaticTriangle(points.length, incoming);
+      if (!computed || computed.color !== receipt.result.color || JSON.stringify(computed.vertices.map(vertex => vertex + 1)) !== JSON.stringify(receipt.result.vertices)) throw new Error("The receipt's result does not match the coloring.");
+      colors.clear();
+      for (const [key, color] of incoming) colors.set(key, color);
+      lastResult = computed;
+      markTriangle(computed);
+      updateReceiptButton();
+      const labels = computed.vertices.map(vertex => vertex + 1).join(", ");
+      announce(`Loaded a checked coloring. It contains a ${computed.color} triangle on dots ${labels}.`, "success");
+      setReceiptMessage("Receipt loaded and its fingerprint, all 15 lines, and returned triangle agree.");
+    } catch (error) {
+      setReceiptMessage(error.message || "The coloring receipt could not be loaded.", "error");
+    }
   });
 
   if (graph.closest('[data-start-coloring="sample"]')) loadSample();

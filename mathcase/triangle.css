@@ -42,6 +42,8 @@
 #triangle-status { margin: .8rem 0 .65rem; color: #c8d7d0; font-size: .9rem; line-height: 1.5; }
 #triangle-status[data-state="success"] { color: #ffdfa6; }
 #triangle-status[data-state="error"] { color: #ffbfae; }
+#triangle-receipt-status { margin: .15rem 0 .65rem; color: #c8d7d0; font-size: .82rem; line-height: 1.45; }
+#triangle-receipt-status[data-state="error"] { color: #ffbfae; }
 .triangle-case-story { margin: .6rem 0 .85rem; border: 1px solid #9f9772; border-radius: .4rem; background: #14292b; }
 .triangle-case-story[hidden] { display: none; }
 .triangle-case-story summary { padding: .7rem .8rem; min-height: 44px; color: #ffdb9f; cursor: pointer; font-weight: 650; }

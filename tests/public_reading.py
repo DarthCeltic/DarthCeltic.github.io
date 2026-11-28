@@ -110,6 +110,16 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("does not start a new Lean proof", page)
         self.assertIn("receipt_sha256", script)
 
+    def test_triangle_activity_has_replayable_receipt_controls(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        page = (root / "tools.html").read_text(encoding="utf-8")
+        script = (root / "triangle-game.js").read_text(encoding="utf-8")
+        self.assertIn('id="triangle-save"', page)
+        self.assertIn('id="triangle-load"', page)
+        self.assertIn("mathcase-ramsey-triangle-receipt-v1", script)
+        self.assertIn("all 15 lines", script)
+        self.assertIn("fingerprint does not match", script)
+
 
 if __name__ == "__main__":
     unittest.main()
