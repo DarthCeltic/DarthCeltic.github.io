@@ -158,6 +158,8 @@ h1, h2, h3, p { margin: 0; }
 .lean-editor::placeholder { color: #aabbb8; }
 .checking p { color: var(--muted); font-size: .92rem; line-height: 1.48; }
 .check-row p { margin-top: 5px; }
+.lean-check-steps { margin: 12px 0 6px; padding-left: 1.35rem; color: var(--muted); font-size: .9rem; line-height: 1.48; }
+.lean-check-steps li + li { margin-top: 5px; }
 .check-row { flex-wrap: wrap; }
 .check-row > div:first-child { flex: 1 1 16rem; min-width: 0; }
 .primary { flex-shrink: 0; background: var(--accent); color: white; border: 1px solid var(--accent); border-radius: 4px; padding: 10px 14px; font-weight: 650; font-size: .92rem; }

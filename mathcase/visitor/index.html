@@ -144,6 +144,11 @@
           <div>
             <h2 id="checking-heading">Check the proof</h2>
             <p id="check-scope" aria-live="polite">Add the exact proposition and its declaration name to check that the theorem proves the target.</p>
+            <ol class="lean-check-steps" aria-label="Three steps to a checked claim">
+              <li><strong>Write the idea.</strong> Include the objects, assumptions, and conclusion in plain words.</li>
+              <li><strong>Match the formal target.</strong> Review the Lean proposition and theorem name below; you are responsible for checking that they say the same thing.</li>
+              <li><strong>Run it in this page.</strong> Choose <strong>Open Lean editor below</strong> to use the embedded editor. A pinned local check and receipt are available if you need a repeatable record.</li>
+            </ol>
             <p class="check-disclosure">Opening the public <a href="https://live.lean-lang.org/" target="_blank" rel="noreferrer">Lean editor</a> sends your proof code and any generated target check to live.lean-lang.org.</p>
             <details class="version-note"><summary>Online checks and saved receipts</summary>
               <p>The online editor shows compiler output. It chooses its own Lean and Mathlib versions, which may differ from the MathCase local checker (Lean 4.33.1). To save a receipt, use the local check below.</p>

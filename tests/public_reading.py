@@ -128,6 +128,14 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("EVALUATOR_SHA256", script)
         self.assertIn("recomputes the math", script)
 
+    def test_workbench_makes_embedded_check_steps_explicit(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        page = (root / "visitor" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('class="lean-check-steps"', page)
+        self.assertIn("Open Lean editor below", page)
+        self.assertIn("you are responsible for checking that they say the same thing", page)
+        self.assertIn("A pinned local check and receipt are available", page)
+
     def test_workbench_surfaces_plain_language_starters(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         page = (root / "visitor" / "index.html").read_text(encoding="utf-8")
