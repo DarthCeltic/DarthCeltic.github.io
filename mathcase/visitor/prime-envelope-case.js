@@ -1,7 +1,7 @@
 "use strict";
 
 const SOURCE_SHA256 = "2143c9c2e25d2657489284036a7c7b677088131bdeddb66478ed1b3752cfedbb";
-const SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/main/research/number-theory/egyptian-fractions/prime-envelope-v1/lean/PrimeBand.lean";
+const SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/be1d3eec2bf82e677d7692f14828206a88e5cc06/research/number-theory/egyptian-fractions/prime-envelope-v1/lean/PrimeBand.lean";
 const TOOLCHAIN = "Lean 4.33.1 (819816b2e0a3bf405af45ae5c7af2491d8f5bee6)";
 const CHECKER_VERSION = "mathcase-prime-envelope-case-v1";
 const DRAFT_KEY = "mathcase.visitor.prime-envelope.v1.draft";
@@ -125,7 +125,13 @@ function renderCalculation(calc, imported = false) {
     panel.append(list);
   }
   elements["download-receipt"].disabled = !calc.computed;
-  elements["receipt-status"].textContent = imported ? "Receipt loaded and its fingerprint matches the saved content." : "This is a local arithmetic result. Save it if you want to replay or compare it later.";
+  if (imported) {
+    elements["receipt-status"].textContent = "Receipt loaded: its fingerprint, source version, and stored result match. Select Check this case to recompute the arithmetic in this browser.";
+  } else if (calc.computed) {
+    elements["receipt-status"].textContent = "This browser remembers your inputs. Save this result to repeat the check elsewhere; loading it confirms the fingerprint, and Check this case recomputes the math.";
+  } else {
+    elements["receipt-status"].textContent = "There is no result receipt to save for this input because the theorem does not cover it.";
+  }
   elements["receipt-status"].classList.remove("error");
   panel.focus({ preventScroll: false });
 }

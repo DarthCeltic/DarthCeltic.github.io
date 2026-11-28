@@ -114,6 +114,11 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("A larger denominator may still work", script)
         self.assertIn("does not start a new Lean proof", page)
         self.assertIn("receipt_sha256", script)
+        self.assertIn("Choose a prime and an offset", page)
+        self.assertIn("at or below", page)
+        self.assertIn("check_input.py", page)
+        self.assertIn("does not run Lean again for each input", page)
+        self.assertIn("recomputes the math", script)
 
     def test_workbench_surfaces_plain_language_starters(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"

@@ -65,7 +65,7 @@
         <div class="prime-card-head">
           <div>
             <p class="prime-kicker">Your calculation</p>
-            <h2 id="workbench-title">Choose a prime and a cap</h2>
+            <h2 id="workbench-title">Choose a prime and an offset</h2>
           </div>
           <span class="draft-state" id="draft-state" role="status">Saved in this browser</span>
         </div>
@@ -74,7 +74,7 @@
             <label for="prime-input">Prime p <span class="field-help">43 to 1,000,000</span><input id="prime-input" type="number" min="43" max="1000000" step="1" value="881" inputmode="numeric"></label>
             <label for="offset-input">Offset s <span class="field-help">a whole number</span><input id="offset-input" type="number" min="0" max="1000" step="1" value="3" inputmode="numeric"></label>
           </div>
-          <p class="cap-note">The cap is <code>z ≤ (B + s)p</code>. MathCase computes <code>B</code> from your prime and shows every condition it used.</p>
+          <p class="cap-note">You choose the prime <code>p</code> and offset <code>s</code>. MathCase computes <code>B</code> from <code>p</code>, then checks denominators at or below <code>z ≤ (B + s)p</code> and shows every condition it used.</p>
           <div class="example-row" aria-label="Worked examples">
             <span>Worked inputs:</span>
             <button type="button" class="small-example" data-example="881">881 · one triple</button>
@@ -104,7 +104,11 @@
         </dl>
         <details>
           <summary>Open the exact source and replay</summary>
-          <p>This class uses <code>MathCase.PrimeBand.classification</code> and <code>MathCase.PrimeBand.unique_under_cap</code> from <a href="https://github.com/DarthCeltic/MathCase/blob/main/research/number-theory/egyptian-fractions/prime-envelope-v1/lean/PrimeBand.lean">prime-envelope-v1</a>. The pinned source SHA-256 is <code>2143c9c2e25d2657489284036a7c7b677088131bdeddb66478ed1b3752cfedbb</code>; the toolchain is Lean 4.33.1. The source package has a Python replay for the broader finite sweep.</p>
+          <p>This class uses <code>MathCase.PrimeBand.classification</code> and <code>MathCase.PrimeBand.unique_under_cap</code> from <a href="https://github.com/DarthCeltic/MathCase/blob/be1d3eec2bf82e677d7692f14828206a88e5cc06/research/number-theory/egyptian-fractions/prime-envelope-v1/lean/PrimeBand.lean">prime-envelope-v1</a>. The pinned source SHA-256 is <code>2143c9c2e25d2657489284036a7c7b677088131bdeddb66478ed1b3752cfedbb</code>; the toolchain is Lean 4.33.1.</p>
+          <p>To replay one saved input outside the browser, use the public <a href="https://github.com/DarthCeltic/MathCase/blob/be1d3eec2bf82e677d7692f14828206a88e5cc06/research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py">check_input.py</a>:</p>
+          <pre><code>python -B check_input.py --prime 881 --offset 3 --out result.json
+python -B check_input.py --verify result.json</code></pre>
+          <p>That is exact integer evaluation of the pinned rule; it does not run Lean again for each input. The source package also has the broader finite-sweep replay.</p>
         </details>
       </aside>
     </section>
