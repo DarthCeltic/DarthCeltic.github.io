@@ -7,6 +7,21 @@ const root = path.resolve(__dirname, "../mathcase");
 const html = fs.readFileSync(path.join(root, "visitor/index.html"), "utf8");
 const js = fs.readFileSync(path.join(root, "visitor/workbench.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "visitor/workbench.css"), "utf8");
+const draft = require(path.join(root, "visitor/lean-draft.js"));
+
+test("plain-language intake makes the human review boundary explicit", () => {
+  assert.match(html, /Three steps to a checked claim/);
+  assert.match(html, /Run the exact target and save a receipt; a draft is not a proof/);
+  const prompt = draft.buildFormalizationPrompt({
+    title: "A small claim",
+    statement: "Every even number has an even half.",
+    source: "theorem example : True := by trivial"
+  });
+  assert.match(prompt, /This is a proposal, not a verified translation/);
+  assert.match(prompt, /Do not silently change the claim or invent assumptions/);
+  assert.match(prompt, /The returned code is only a draft/);
+  assert.match(prompt, /do not use sorry, admit, or new axioms/);
+});
 
 test("the proof editor stays embedded and offers a same-draft recovery tab", () => {
   assert.match(html, /<section id="live-panel"[^>]*hidden/);

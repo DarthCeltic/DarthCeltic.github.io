@@ -90,6 +90,11 @@
         <textarea class="statement" id="statement" rows="2" placeholder="State your claim, including any assumptions."></textarea>
         <div class="formalization-helper">
           <p>New to Lean? Write the claim in your own words, then prepare a draft request for an AI you choose. MathCase copies the request; it does not send your words to an AI or verify that the proposed Lean statement says the same thing.</p>
+          <ol class="formalization-steps" aria-label="Three steps to a checked claim">
+            <li>Write the idea and its assumptions plainly.</li>
+            <li>Copy a draft request and review the proposed Lean target.</li>
+            <li>Run the exact target and save a receipt; a draft is not a proof.</li>
+          </ol>
           <button class="secondary" id="copy-formalization" type="button">Prepare an AI draft from this claim</button>
           <p id="formalization-status" role="status" aria-live="polite"></p>
         </div>
