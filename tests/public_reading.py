@@ -122,6 +122,8 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn('?starter=prime#case-title', page)
         self.assertIn('?starter=transfer#case-title', page)
         self.assertIn('Start with:', page)
+        self.assertIn('../tools.html#triangle-game', page)
+        self.assertIn('color six dots and save a receipt', page)
 
     def test_triangle_activity_has_replayable_receipt_controls(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
