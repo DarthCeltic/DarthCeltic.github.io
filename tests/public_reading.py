@@ -144,6 +144,12 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("fingerprint does not match", script)
         self.assertIn('get("example")', script)
         self.assertIn('requestedExample === "triangle-sample"', script)
+
+    def test_roadmap_does_not_call_live_geometry_planned(self):
+        page = (root / "roadmap.html").read_text(encoding="utf-8")
+        self.assertIn('href="work.html#geometry-midpoint"', page)
+        self.assertIn("available now", page)
+        self.assertNotIn("planned geometry example", page.lower())
         self.assertIn("section.open = true", script)
 
 
