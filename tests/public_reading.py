@@ -120,6 +120,7 @@ class PublicReadingTests(unittest.TestCase):
         self.assertNotIn("A gray answer", page)
         self.assertIn("check_input.py", page)
         self.assertIn("does not run Lean again for each input", page)
+        self.assertIn("run_public_case.py prime-envelope", page)
         self.assertIn("recomputes the math", script)
 
     def test_workbench_surfaces_plain_language_starters(self):
@@ -129,8 +130,8 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn('?starter=prime#case-title', page)
         self.assertIn('?starter=transfer#case-title', page)
         self.assertIn('Start with:', page)
-        self.assertIn('../tools.html#triangle-game', page)
-        self.assertIn('color six dots and save a receipt', page)
+        self.assertIn('../tools.html?example=triangle-sample#triangle-game', page)
+        self.assertIn('check a sample six-dot coloring, then save its receipt', page)
 
     def test_triangle_activity_has_replayable_receipt_controls(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
@@ -141,6 +142,9 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("mathcase-ramsey-triangle-receipt-v1", script)
         self.assertIn("all 15 lines", script)
         self.assertIn("fingerprint does not match", script)
+        self.assertIn('get("example")', script)
+        self.assertIn('requestedExample === "triangle-sample"', script)
+        self.assertIn("section.open = true", script)
 
 
 if __name__ == "__main__":

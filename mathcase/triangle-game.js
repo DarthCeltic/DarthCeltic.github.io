@@ -3,6 +3,11 @@
 
   const graph = document.getElementById("triangle-graph");
   if (!graph) return;
+  const requestedExample = new URLSearchParams(location.search).get("example");
+  if (location.hash === "#triangle-game" || requestedExample === "triangle-sample") {
+    const section = graph.closest("details");
+    if (section) section.open = true;
+  }
 
   const lines = document.getElementById("triangle-lines");
   const vertices = document.getElementById("triangle-vertices");
@@ -291,5 +296,5 @@
     }
   });
 
-  if (graph.closest('[data-start-coloring="sample"]')) loadSample();
+  if (graph.closest('[data-start-coloring="sample"]') || requestedExample === "triangle-sample") loadSample();
 })();
