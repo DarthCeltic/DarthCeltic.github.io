@@ -140,6 +140,34 @@ function targetBindingReady(item) {
   return Boolean(item.formalTarget.trim() && validLeanName(item.theoremName || ""));
 }
 
+function updateClaimReview() {
+  const item = active();
+  if (!item || !elements["claim-review-status"]) return;
+  const statement = item.statement.trim();
+  elements["claim-review-text"].textContent = statement || "Nothing written yet.";
+  const checks = [];
+  if (!statement) {
+    elements["claim-review-status"].textContent = "Write one plain-language claim first. This is a draft until a saved Lean result says otherwise.";
+    checks.push("Write the objects, assumptions, and conclusion in your own words.");
+  } else {
+    const hasAssumptionCue = /\b(if|given|assume|suppose|for every|for all|whenever|provided)\b|[∀→]/i.test(statement);
+    checks.push(hasAssumptionCue
+      ? "Possible assumptions are present; check that none are missing."
+      : "Add the conditions that must be true before the conclusion follows (for example, “if …” or “for every …”).");
+    checks.push("Check that the sentence says exactly what you want to prove, including the objects and the conclusion.");
+    if (targetBindingReady(item)) {
+      checks.push(item.receipt?.status === "target_accepted"
+        ? "A saved receipt says Lean accepted the named theorem for the exact formal target. Compare that target with the sentence above."
+        : "An exact Lean target is present, but it is not recorded as Lean-accepted yet.");
+    } else {
+      checks.push("No exact Lean target has been supplied yet. An AI draft can propose one, but it is not a checked translation.");
+    }
+    elements["claim-review-status"].textContent = "This is your claim as written. MathCase has not silently translated or proved it.";
+  }
+  const list = elements["claim-review-checks"];
+  list.replaceChildren(...checks.map(text => { const li = document.createElement("li"); li.textContent = text; return li; }));
+}
+
 function updateActions() {
   const item = active();
   const packet = casePacketFilename(item);
@@ -154,6 +182,7 @@ function updateActions() {
   elements["ai-panel"].hidden = true;
   elements["ai-panel"].open = false;
   elements["copy-status"].textContent = "";
+  updateClaimReview();
 }
 
 function openCase(id) {

@@ -90,6 +90,12 @@
         <input class="title-input" type="text" id="case-title" autocomplete="off" placeholder="Untitled case">
         <label for="statement">What are you trying to prove?</label>
         <textarea class="statement" id="statement" rows="2" placeholder="State your claim, including any assumptions."></textarea>
+        <aside class="claim-review" id="claim-review" aria-labelledby="claim-review-heading" aria-live="polite">
+          <h3 id="claim-review-heading">What MathCase understands so far</h3>
+          <p id="claim-review-status">Write one plain-language claim first. This is a draft until a saved Lean result says otherwise.</p>
+          <p class="claim-review-words"><strong>Your words:</strong> <span id="claim-review-text">Nothing written yet.</span></p>
+          <ul id="claim-review-checks"></ul>
+        </aside>
         <div class="formalization-helper">
           <p>New to Lean? Write the claim in your own words, then prepare a draft request for an AI you choose. MathCase copies the request; it does not send your words to an AI or verify that the proposed Lean statement says the same thing.</p>
           <p>If you are unsure how to phrase it, start with the objects, what you are allowed to assume, and the result you want to prove.</p>

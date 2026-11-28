@@ -12,6 +12,8 @@ const draft = require(path.join(root, "visitor/lean-draft.js"));
 test("plain-language intake makes the human review boundary explicit", () => {
   assert.match(html, /Three steps to a checked claim/);
   assert.match(html, /Run the exact target and save a receipt; a draft is not a proof/);
+  assert.match(html, /What MathCase understands so far/);
+  assert.match(html, /id="claim-review-text"/);
   assert.match(html, /id="add-claim-outline"[^>]*>Add a claim outline/);
   assert.match(html, /objects, what you are allowed to assume, and the result you want to prove/);
   assert.ok(js.includes('const outline = "I want to prove a statement about [objects].\\nAssumptions: [what is given].\\nConclusion: [what should follow].";'));
@@ -39,6 +41,7 @@ test("the proof editor stays embedded and offers a same-draft recovery tab", () 
   assert.match(js, /frame\.src = editorUrl\(\)/);
   assert.match(js, /elements\["run-lean"\]\.addEventListener\("click", \(\) => loadEditor\(\)\);/);
   assert.match(js, /elements\["retry-lean"\][\s\S]*?loadEditor\("Reloading the online editor from the code currently in this workbench…"\)/);
+  assert.match(js, /This is your claim as written\. MathCase has not silently translated or proved it/);
   assert.match(js, /elements\["open-lean-tab"\]\.addEventListener\("click", \(\) => \{\s*window\.open\(editorUrl\(\), "_blank", "noopener,noreferrer"\);\s*\}\)/);
   assert.match(css, /\.live-head \.run-actions\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*\}/);
 });

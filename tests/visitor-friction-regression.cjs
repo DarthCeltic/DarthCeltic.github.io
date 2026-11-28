@@ -29,3 +29,7 @@ test("the triangle result stays on the coloring the visitor just checked", () =>
   assert.doesNotMatch(triangleJS, /saved AI proof mistake on a different problem/);
   assert.doesNotMatch(triangleJS, /triangle-case-story|status\.after\(story\)/);
 });
+
+test("a rejected triangle receipt clears the old checked result", () => {
+  assert.match(triangleJS, /lastResult = null;[\s\S]*markTriangle\(null\);[\s\S]*updateReceiptButton\(\);[\s\S]*announce\(message, "error"\)/);
+});

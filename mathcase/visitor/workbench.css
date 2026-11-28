@@ -129,6 +129,12 @@ h1, h2, h3, p { margin: 0; }
 .source-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
 #copy-status, #ai-panel { margin-top: 12px; font-size: .88rem; line-height: 1.45; }
 #copy-status:empty { display: none; }
+#claim-review { margin: 12px 0 16px; padding: 12px 14px; border: 1px solid rgba(220, 233, 213, .22); border-radius: 10px; background: rgba(220, 233, 213, .05); }
+#claim-review h3 { margin: 0 0 6px; font-size: 1rem; }
+#claim-review p { margin: 6px 0; }
+#claim-review-text { overflow-wrap: anywhere; }
+#claim-review-checks { margin: 8px 0 0 1.2rem; padding: 0; }
+#claim-review-checks li + li { margin-top: 4px; }
 #ai-panel summary { color: #dce9d5; }
 #ai-panel label { display: block; margin-top: 10px; }
 #ai-prompt { width: 100%; resize: vertical; display: block; margin: 4px 0 8px; padding: 8px; font: .9rem/1.4 var(--mono); }

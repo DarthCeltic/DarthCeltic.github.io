@@ -292,7 +292,15 @@
       announce(`Loaded a checked coloring. It contains a ${computed.color} triangle on dots ${labels}.`, "success");
       setReceiptMessage("Receipt loaded and its fingerprint, all 15 lines, and returned triangle agree.");
     } catch (error) {
-      setReceiptMessage(error.message || "The coloring receipt could not be loaded.", "error");
+      // A rejected file must not leave the result from an earlier coloring on screen.
+      // Keep the visitor's current lines intact so they can correct or try again, but
+      // clear the checked-result state and disable saving until this coloring is checked.
+      lastResult = null;
+      markTriangle(null);
+      updateReceiptButton();
+      const message = error.message || "The coloring receipt could not be loaded.";
+      announce(message, "error");
+      setReceiptMessage(message, "error");
     }
   });
 
