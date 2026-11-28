@@ -489,7 +489,7 @@ elements["export-case"].addEventListener("click", () => {
     exported_at_utc: new Date().toISOString()
   };
   downloadText(filename(item).replace(/\.lean$/i, "") + ".mathcase.json", JSON.stringify(packet, null, 2) + "\n", "application/json;charset=utf-8");
-  elements["case-export-status"].textContent = "Full case exported with the plain claim, exact Lean proposition, theorem name, proof draft, and any visitor-supplied receipt.";
+  elements["case-export-status"].textContent = "Case packet saved: plain claim, exact Lean proposition, proof draft (not a checked proof), and any visitor-supplied receipt.";
 });
 
 elements["import-case"].addEventListener("click", () => elements["case-file"].click());
