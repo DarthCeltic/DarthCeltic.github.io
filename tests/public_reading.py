@@ -92,6 +92,8 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("six bounded C7 code-search results", frontier)
         self.assertIn("161,280 candidates across 84 starts", frontier)
         self.assertIn("shannon-c7-368-multiseed-neighborhood-v1", frontier)
+        self.assertIn("five C7 launcher routes", frontier)
+        self.assertIn("c7-multiseed-neighborhood", frontier)
 
     def test_collatz_twelve_of_twenty_density_is_plain_and_bounded(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
