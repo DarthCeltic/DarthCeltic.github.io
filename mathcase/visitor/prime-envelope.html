@@ -105,10 +105,10 @@
         <details>
           <summary>Open the exact source and replay</summary>
           <p>This class uses <code>MathCase.PrimeBand.classification</code> and <code>MathCase.PrimeBand.unique_under_cap</code> from <a href="https://github.com/DarthCeltic/MathCase/blob/be1d3eec2bf82e677d7692f14828206a88e5cc06/research/number-theory/egyptian-fractions/prime-envelope-v1/lean/PrimeBand.lean">prime-envelope-v1</a>. The pinned source SHA-256 is <code>2143c9c2e25d2657489284036a7c7b677088131bdeddb66478ed1b3752cfedbb</code>; the toolchain is Lean 4.33.1.</p>
-          <p>To replay one saved input outside the browser, use the public <a href="https://github.com/DarthCeltic/MathCase/blob/be1d3eec2bf82e677d7692f14828206a88e5cc06/research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py">check_input.py</a>:</p>
+          <p>To replay a result saved by this page outside the browser, use the public <a href="https://github.com/DarthCeltic/MathCase/blob/b5bea4a433f5c4d99bb7c32717fc68826563ee6d/research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py">check_input.py</a> and point it at the downloaded JSON:</p>
           <pre><code>python -B check_input.py --prime 881 --offset 3 --out result.json
-python -B check_input.py --verify result.json</code></pre>
-          <p>That is exact integer evaluation of the pinned rule; it does not run Lean again for each input. The source package also has the broader finite-sweep replay.</p>
+python -B check_input.py --verify mathcase-prime-envelope-883-s3.json</code></pre>
+          <p>The first command creates the same replayable receipt format used by new browser downloads; the second checks a downloaded browser receipt directly. This is exact integer evaluation of the pinned rule; it does not run Lean again for each input. Older browser receipts remain loadable and are accepted as a clearly labeled compatibility format.</p>
           <p>From a repository checkout, the same two-step check is available through the <a href="https://github.com/DarthCeltic/MathCase/blob/c3ed44781495554c4992a294e65a154a59d841da/scripts/run_public_case.py">standard case launcher</a> with <code>python -B scripts/run_public_case.py prime-envelope --prime 881 --offset 3</code>.</p>
         </details>
       </aside>

@@ -4,6 +4,7 @@ const SOURCE_SHA256 = "2143c9c2e25d2657489284036a7c7b677088131bdeddb66478ed1b375
 const SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/be1d3eec2bf82e677d7692f14828206a88e5cc06/research/number-theory/egyptian-fractions/prime-envelope-v1/lean/PrimeBand.lean";
 const TOOLCHAIN = "Lean 4.33.1 (819816b2e0a3bf405af45ae5c7af2491d8f5bee6)";
 const CHECKER_VERSION = "mathcase-prime-envelope-case-v1";
+const EVALUATOR_SHA256 = "59e402c19fca6574ec58605e544f885abe3685a9c8dabca8a259d334645d6337";
 const DRAFT_KEY = "mathcase.visitor.prime-envelope.v1.draft";
 const elements = Object.fromEntries(Array.from(document.querySelectorAll("[id]"), node => [node.id, node]));
 let lastReceipt = null;
@@ -19,10 +20,22 @@ function isPrime(value) {
 
 function D(b) { return 4 * b * b - 6 * b + 1; }
 
-function canonical(value) {
+function legacyCanonical(value) {
   const copy = JSON.parse(JSON.stringify(value));
   delete copy.receipt_sha256;
   return JSON.stringify(copy);
+}
+
+function sortKeys(value) {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.keys(value).sort().map(key => [key, sortKeys(value[key])]));
+}
+
+function canonical(value) {
+  const copy = JSON.parse(JSON.stringify(value));
+  delete copy.receipt_sha256;
+  return JSON.stringify(sortKeys(copy));
 }
 
 async function sha256(text) {
@@ -65,10 +78,10 @@ function scopeText(p, B, s) {
   ];
 }
 
-function makeCalculation(p, s) {
+function makeCalculation(p, s, sourceUrl = SOURCE_URL) {
   const base = { schema_version: "mathcase-prime-envelope-receipt-v1", checker_version: CHECKER_VERSION, theorem: {
     package: "prime-envelope-v1", declarations: ["MathCase.PrimeBand.classification", "MathCase.PrimeBand.unique_under_cap"],
-    source_url: SOURCE_URL, source_sha256: SOURCE_SHA256, toolchain: TOOLCHAIN
+    source_url: sourceUrl, source_sha256: SOURCE_SHA256, toolchain: TOOLCHAIN
   }, input: { p, s } };
   if (!Number.isInteger(p) || p < 43 || p > 1000000) {
     return { ...base, status: "UNSUPPORTED_INPUT", message: "Enter a whole number from 43 through 1,000,000." };
@@ -101,6 +114,38 @@ function makeCalculation(p, s) {
   return { ...common, status: "PROVED_EXCLUSION_UNDER_CAP", message: "The pinned criterion has no allowed offset through s, so it proves that no triple fits under this cap. A larger denominator may still work.", claim: `For p = ${p}, no triple fits under z ≤ ${cap} under the pinned theorem hypotheses.` };
 }
 
+function makeReplayReceipt(p, s) {
+  const calc = makeCalculation(p, s);
+  if (!calc.computed || !["CHECKED_WITNESS_UNDER_CAP", "PROVED_EXCLUSION_UNDER_CAP"].includes(calc.status)) return null;
+  const c = calc.computed;
+  const payload = {
+    format: "mathcase-prime-envelope-input-v1",
+    theorem_version: "prime-envelope-v1",
+    theorem_source_sha256: SOURCE_SHA256,
+    evaluator_sha256: EVALUATOR_SHA256,
+    input: { prime: p, offset: s },
+    verification_kind: "deterministic integer evaluation of published Lean-classified rule; no Lean process run",
+    conditions: {
+      B: c.B,
+      D_B: c.D_B,
+      required_prime_band: [c.D_previous, c.D_B],
+      maximum_certified_offset: c.B >= 16 ? Math.floor(Math.sqrt(c.B)) - 1 : 0,
+      offset_condition: "(s+1)^2 <= B"
+    },
+    cap: c.cap
+  };
+  if (calc.status === "CHECKED_WITNESS_UNDER_CAP") {
+    payload.status = "EXISTS_WITHIN_CAP";
+    payload.witness = { t: calc.hit.t, denominators: calc.hit.triple };
+    payload.statement = `There exists a triple of distinct positive integers x<y<z with 4/${p}=1/x+1/y+1/z and z<=${c.cap}.`;
+  } else {
+    payload.status = "NO_TRIPLE_WITHIN_CAP";
+    payload.statement = `No triple of distinct positive integers x<y<z satisfies 4/${p}=1/x+1/y+1/z with z<=${c.cap}.`;
+    payload.limit = "Exclusion applies only through this cap; larger-denominator solutions are not ruled out.";
+  }
+  return payload;
+}
+
 function statusClass(status) {
   if (status === "CHECKED_WITNESS_UNDER_CAP") return "status-witness";
   if (status === "PROVED_EXCLUSION_UNDER_CAP") return "status-exclusion";
@@ -124,7 +169,7 @@ function renderCalculation(calc, imported = false) {
     if (calc.status === "PROVED_EXCLUSION_UNDER_CAP") { const item = document.createElement("li"); item.textContent = `D(B) − p = ${calc.computed.difference}; allowed offsets through s are ${calc.computed.allowed_offsets.join(", ")}.`; list.append(item); }
     panel.append(list);
   }
-  elements["download-receipt"].disabled = !calc.computed;
+  elements["download-receipt"].disabled = !lastReceipt;
   if (imported) {
     elements["receipt-status"].textContent = "Receipt loaded: its fingerprint, source version, and stored result match. Select Check this case to recompute the arithmetic in this browser.";
   } else if (calc.computed) {
@@ -140,9 +185,10 @@ async function calculate() {
   const p = readNumber("prime-input");
   const s = readNumber("offset-input");
   saveDraft();
-  lastReceipt = makeCalculation(p, s);
-  if (lastReceipt.computed) lastReceipt.receipt_sha256 = await sha256(canonical(lastReceipt));
-  renderCalculation(lastReceipt);
+  const calc = makeCalculation(p, s);
+  lastReceipt = makeReplayReceipt(p, s);
+  if (lastReceipt) lastReceipt.receipt_sha256 = await sha256(canonical(lastReceipt));
+  renderCalculation(calc);
 }
 
 async function downloadReceipt() {
@@ -150,7 +196,7 @@ async function downloadReceipt() {
   const blob = new Blob([JSON.stringify(lastReceipt, null, 2) + "\n"], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
-  anchor.href = url; anchor.download = `mathcase-prime-envelope-${lastReceipt.input.p}-s${lastReceipt.input.s}.json`; anchor.click();
+  anchor.href = url; anchor.download = `mathcase-prime-envelope-${lastReceipt.input.prime}-s${lastReceipt.input.offset}.json`; anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   elements["receipt-status"].textContent = "Saved the compact result receipt. It includes the input, theorem scope, arithmetic result, source hash, and replay link.";
 }
@@ -159,15 +205,32 @@ async function loadReceipt(file) {
   try {
     const text = await file.text();
     const receipt = JSON.parse(text);
-    if (receipt.schema_version !== "mathcase-prime-envelope-receipt-v1" || !receipt.receipt_sha256) throw new Error("This is not a MathCase prime-envelope receipt.");
-    const expected = await sha256(canonical(receipt));
+    if (!receipt.receipt_sha256) throw new Error("This is not a MathCase prime-envelope receipt.");
+    if (receipt.format === "mathcase-prime-envelope-input-v1") {
+      const expected = await sha256(canonical(receipt));
+      if (expected !== String(receipt.receipt_sha256).toLowerCase()) throw new Error("The receipt fingerprint does not match its contents; it may be altered or incomplete.");
+      if (receipt.theorem_source_sha256 !== SOURCE_SHA256 || receipt.evaluator_sha256 !== EVALUATOR_SHA256) throw new Error("This receipt was made by a different checker or theorem evaluator.");
+      if (!Number.isInteger(receipt.input?.prime) || !Number.isInteger(receipt.input?.offset)) throw new Error("The receipt is missing its structured input.");
+      const expectedReceipt = makeReplayReceipt(receipt.input.prime, receipt.input.offset);
+      if (!expectedReceipt || JSON.stringify(sortKeys(expectedReceipt)) !== JSON.stringify(sortKeys(Object.fromEntries(Object.entries(receipt).filter(([key]) => key !== "receipt_sha256"))))) throw new Error("The stored result does not match a fresh calculation for its inputs.");
+      elements["prime-input"].value = receipt.input.prime;
+      elements["offset-input"].value = receipt.input.offset;
+      lastReceipt = receipt;
+      renderCalculation(makeCalculation(receipt.input.prime, receipt.input.offset), true);
+      return;
+    }
+    if (receipt.schema_version !== "mathcase-prime-envelope-receipt-v1" || receipt.checker_version !== CHECKER_VERSION) throw new Error("This is not a recognized MathCase prime-envelope receipt.");
+    const expected = await sha256(legacyCanonical(receipt));
     if (expected !== String(receipt.receipt_sha256).toLowerCase()) throw new Error("The receipt fingerprint does not match its contents; it may be altered or incomplete.");
-    if (receipt.theorem?.source_sha256 !== SOURCE_SHA256 || receipt.checker_version !== CHECKER_VERSION) throw new Error("This receipt was made by a different checker or theorem source.");
+    if (receipt.theorem?.source_sha256 !== SOURCE_SHA256 || !receipt.theorem?.source_url) throw new Error("This receipt was made by a different theorem source.");
     if (!Number.isInteger(receipt.input?.p) || !Number.isInteger(receipt.input?.s) || !receipt.computed) throw new Error("The receipt is missing its structured input or computed scope.");
+    const expectedLegacy = makeCalculation(receipt.input.p, receipt.input.s, receipt.theorem.source_url);
+    if (JSON.stringify(sortKeys(expectedLegacy)) !== JSON.stringify(sortKeys(Object.fromEntries(Object.entries(receipt).filter(([key]) => key !== "receipt_sha256"))))) throw new Error("The stored result does not match a fresh calculation for its inputs.");
     elements["prime-input"].value = receipt.input.p;
     elements["offset-input"].value = receipt.input.s;
-    lastReceipt = receipt;
-    renderCalculation(receipt, true);
+    lastReceipt = makeReplayReceipt(receipt.input.p, receipt.input.s);
+    if (lastReceipt) lastReceipt.receipt_sha256 = await sha256(canonical(lastReceipt));
+    renderCalculation(expectedLegacy, true);
   } catch (error) {
     elements["receipt-status"].textContent = error.message || "The receipt could not be loaded.";
     elements["receipt-status"].classList.add("error");

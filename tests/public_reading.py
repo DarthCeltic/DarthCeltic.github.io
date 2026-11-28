@@ -119,8 +119,11 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("A neutral answer", page)
         self.assertNotIn("A gray answer", page)
         self.assertIn("check_input.py", page)
+        self.assertIn("--verify mathcase-prime-envelope-883-s3.json", page)
         self.assertIn("does not run Lean again for each input", page)
         self.assertIn("run_public_case.py prime-envelope", page)
+        self.assertIn('format: "mathcase-prime-envelope-input-v1"', script)
+        self.assertIn("EVALUATOR_SHA256", script)
         self.assertIn("recomputes the math", script)
 
     def test_workbench_surfaces_plain_language_starters(self):
