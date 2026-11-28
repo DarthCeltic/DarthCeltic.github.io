@@ -48,13 +48,13 @@
     <section class="prime-intro" aria-labelledby="prime-title">
       <p class="prime-kicker">Number theory · your first bounded case</p>
       <h1 id="prime-title">How close can a fraction get to its smallest possible largest denominator?</h1>
-      <p class="prime-lead">Write <strong>4/p</strong> as three different unit fractions, <strong>1/x + 1/y + 1/z</strong>. This case asks a smaller, precise question: for your prime <strong>p</strong>, can the largest denominator <strong>z</strong> fit below a stated cap?</p>
+      <p class="prime-lead">Write <strong>4/p</strong> as three different unit fractions, <strong>1/x + 1/y + 1/z</strong>. This case asks a smaller, precise question: for your prime <strong>p</strong>, can the largest denominator <strong>z</strong> fit at or below a stated cap?</p>
       <div class="prime-next-action"><strong>Start here:</strong> try <button type="button" class="example-link" data-example="881">p = 881</button>, then compare it with <button type="button" class="example-link" data-example="883">p = 883</button>.</div>
       <details class="prime-explain">
         <summary>What MathCase is checking</summary>
         <div class="prime-explain-grid">
           <p><strong>The question.</strong> The denominators must be positive and strictly ordered: <code>0 &lt; x &lt; y &lt; z</code>. We test a cap chosen from the pinned theorem, not every possible denominator.</p>
-          <p><strong>The result.</strong> A green answer means the theorem's arithmetic criterion found the one allowed triple under this cap. A blue answer means the theorem proves there is no triple under this cap. A gray answer means the hypotheses do not justify a conclusion.</p>
+          <p><strong>The result.</strong> A green answer means the theorem's arithmetic criterion found the one allowed triple under this cap. A blue answer means the theorem proves there is no triple under this cap. A neutral answer means the hypotheses do not justify a conclusion.</p>
           <p><strong>What is formal.</strong> The general floor, offset classification, and uniqueness statements were checked once in the pinned Lean source. This page does local exact integer arithmetic for your input; it does not start a new Lean proof for each input.</p>
         </div>
       </details>

@@ -116,6 +116,8 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("receipt_sha256", script)
         self.assertIn("Choose a prime and an offset", page)
         self.assertIn("at or below", page)
+        self.assertIn("A neutral answer", page)
+        self.assertNotIn("A gray answer", page)
         self.assertIn("check_input.py", page)
         self.assertIn("does not run Lean again for each input", page)
         self.assertIn("recomputes the math", script)
