@@ -413,6 +413,16 @@ elements.statement.addEventListener("input", () => {
   renderCases();
   updateActions();
 });
+elements["add-claim-outline"].addEventListener("click", () => {
+  const outline = "I want to prove a statement about [objects].\nAssumptions: [what is given].\nConclusion: [what should follow].";
+  const existing = elements.statement.value.trimEnd();
+  const next = existing ? existing + "\n\n" + outline : outline;
+  elements.statement.value = next;
+  elements.statement.dispatchEvent(new Event("input", { bubbles: true }));
+  const selectionStart = next.indexOf("[objects]");
+  elements.statement.focus();
+  elements.statement.setSelectionRange(selectionStart, selectionStart + "[objects]".length);
+});
 elements["formal-target"].addEventListener("input", () => {
   updateCase(activeId, { formalTarget: elements["formal-target"].value });
   compareTarget();
@@ -536,7 +546,7 @@ function closeEditor() {
   elements["run-lean"].setAttribute("aria-expanded", "false");
 }
 
-function loadEditor(statusMessage = "Opening the hosted Lean editor in this page. Read its Messages panel: MathCase cannot see whether the remote worker connected. Its Lean version may differ from MathCase’s pinned local checker.") {
+function loadEditor(statusMessage = "Opening the hosted Lean editor in this page. Read its Messages panel: MathCase cannot see whether the remote worker connected. Its Lean version may differ from MathCase’s pinned local checker. Edits made only inside the editor must be copied back first so this draft keeps them.") {
   const frame = document.createElement("iframe");
   frame.title = "Lean web editor for " + visibleName(active());
   frame.referrerPolicy = "no-referrer";

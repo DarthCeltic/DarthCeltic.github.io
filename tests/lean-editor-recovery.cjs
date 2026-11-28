@@ -12,6 +12,11 @@ const draft = require(path.join(root, "visitor/lean-draft.js"));
 test("plain-language intake makes the human review boundary explicit", () => {
   assert.match(html, /Three steps to a checked claim/);
   assert.match(html, /Run the exact target and save a receipt; a draft is not a proof/);
+  assert.match(html, /id="add-claim-outline"[^>]*>Add a claim outline/);
+  assert.match(html, /objects, what you are allowed to assume, and the result you want to prove/);
+  assert.ok(js.includes('const outline = "I want to prove a statement about [objects].\\nAssumptions: [what is given].\\nConclusion: [what should follow].";'));
+  assert.match(js, /const existing = elements\.statement\.value\.trimEnd\(\);[\s\S]*existing \? existing \+ "\\n\\n" \+ outline : outline/);
+  assert.match(js, /elements\.statement\.dispatchEvent\(new Event\("input", \{ bubbles: true \}\)\)/);
   const prompt = draft.buildFormalizationPrompt({
     title: "A small claim",
     statement: "Every even number has an even half.",

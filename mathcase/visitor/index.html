@@ -53,6 +53,7 @@
       <h1 id="desk-welcome-title">Your proof notebook</h1>
       <p>Four goes evenly into 2 × 2. Does it go evenly into 2? Open the example and put your answer in your own words.</p>
       <p class="welcome-actions"><a class="welcome-action" href="?starter=counterexample#case-title">Try the 4 and 2 example</a> <a href="lesson.html">Walk through the lesson</a></p>
+      <p class="welcome-actions"><span>Start with:</span> <a href="?starter=prime#case-title">a prime-divides-square claim</a> <a href="?starter=transfer#case-title">a product-square challenge</a></p>
       <details class="desk-help">
         <summary>Help with writing a proof</summary>
         <div class="guide-level-row">
@@ -90,6 +91,8 @@
         <textarea class="statement" id="statement" rows="2" placeholder="State your claim, including any assumptions."></textarea>
         <div class="formalization-helper">
           <p>New to Lean? Write the claim in your own words, then prepare a draft request for an AI you choose. MathCase copies the request; it does not send your words to an AI or verify that the proposed Lean statement says the same thing.</p>
+          <p>If you are unsure how to phrase it, start with the objects, what you are allowed to assume, and the result you want to prove.</p>
+          <button class="secondary" id="add-claim-outline" type="button">Add a claim outline</button>
           <ol class="formalization-steps" aria-label="Three steps to a checked claim">
             <li>Write the idea and its assumptions plainly.</li>
             <li>Copy a draft request and review the proposed Lean target.</li>
@@ -148,7 +151,7 @@
           <div class="live-head">
             <div>
               <p>Lean runs in a separate hosted editor. When it connects, read the editor's Messages panel and use its Run control if it appears. Copy any edits back into this workbench before reloading so your saved draft keeps them.</p>
-              <p class="check-disclosure">If the editor says “No connection to Lean” or “Updating…” does not finish, Lean has not checked your proof. MathCase cannot reconnect that remote worker or read its internal status. Copy edits made inside the editor into the proof source above, then reload from the workbench draft or open the same draft in a new tab. If you need a saved, verifiable result, try the pinned local check below. The online editor’s output is not saved here; import a receipt from the local check to record the result.</p>
+              <p class="check-disclosure">If the editor says “No connection to Lean” or “Updating…” does not finish, the hosted service did not check your proof. Lean has not checked your proof. MathCase cannot reconnect that remote worker or read its internal status. Copy edits made inside the editor into the proof source above, then use “Reload hosted editor from draft” or open the same draft in a new tab. If you need a saved, verifiable result, try the pinned local check below: <a href="#local-check">Check locally and save a receipt</a>. The online editor’s output is not saved here; import a receipt from the local check to record the result.</p>
               <p id="live-connection-status" class="feedback" role="status" aria-live="polite"></p>
             </div>
             <div class="run-actions">

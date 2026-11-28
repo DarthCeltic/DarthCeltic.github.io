@@ -115,6 +115,14 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("does not start a new Lean proof", page)
         self.assertIn("receipt_sha256", script)
 
+    def test_workbench_surfaces_plain_language_starters(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        page = (root / "visitor" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('?starter=counterexample#case-title', page)
+        self.assertIn('?starter=prime#case-title', page)
+        self.assertIn('?starter=transfer#case-title', page)
+        self.assertIn('Start with:', page)
+
     def test_triangle_activity_has_replayable_receipt_controls(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         page = (root / "tools.html").read_text(encoding="utf-8")
