@@ -89,6 +89,9 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("a stranger has not yet reproduced the run", frontier)
         self.assertNotIn("pinned image is not verified as anonymously pullable", frontier)
         self.assertIn("Browse the replay files and earlier run history", frontier)
+        self.assertIn("six bounded C7 code-search results", frontier)
+        self.assertIn("161,280 candidates across 84 starts", frontier)
+        self.assertIn("shannon-c7-368-multiseed-neighborhood-v1", frontier)
 
     def test_collatz_twelve_of_twenty_density_is_plain_and_bounded(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
