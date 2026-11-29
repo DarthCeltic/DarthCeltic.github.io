@@ -91,7 +91,7 @@
     <p>Two known five-color arrangements cover 1 through 207. Starting from either one, MathCase tried every color for 208 and every change of up to 18 earlier entries; neither small neighborhood extended it. A larger rearrangement or a different starting arrangement could still work.</p>
     <p>A separate saved arrangement of 1 through 208 fails at one sum: 4 + 8 = 12. Changing one, two, or three entries cannot repair that arrangement. A different arrangement or a larger repair may still work.</p>
     <p>A newer block-crossover pilot mixed pieces of the two published 207 arrangements and tried 39 starts in 30 seconds. Its best candidate still had one conflict, <strong>12 + 196 = 208</strong> in one color. It is a distinct near miss, not a 208-coloring and not an impossibility proof.</p>
-    <p>A separate unrestricted CSP let every position from 1 through 208 vary. Two source-guided runs reached 200,000 search nodes, and a neutral-order run reached 500,000, all without a witness. These are bounded <code>UNKNOWN_NODE_LIMIT</code> results: they do not show that 208 is impossible.</p>
+    <p>We also tried assigning all 208 numbers from scratch. Three searches stopped at their limits without finding a valid coloring, so the 208 question is still open.</p>
     <p>Have a coloring of your own? The small offline checker tests all 10,712 distinct-addend triples and prints the exact conflicts it finds.</p>
     <details class="reading-details">
     <summary>Inspect the exact result, its limits and sources</summary>
@@ -99,6 +99,7 @@
             <p>All ten searches around the two published colorings finished. Starting from either one, at least 19 old positions must change before an extension can work. The separate one-conflict arrangement was also checked: all 4,064,044 possible one-, two-, and three-entry recolorings that could break 4 + 8 = 12 were exhausted. The best still had 9, 8, and 7 forbidden sums at those respective distances.</p>
             <p>The one-conflict result applies to that exact saved arrangement. It does not rule out another valid arrangement of 1 through 208 or establish that 208 is impossible.</p>
             <p>These saved local-repair probes are secondary diagnostics, not certificates and not claims that 208 is impossible. They apply only to the exact saved coloring and edit limit.</p>
+            <p>The unrestricted searches used two 200,000-node caps and one 500,000-node cap. Each ended with the exact status <code>UNKNOWN_NODE_LIMIT</code>: the search budget ended before a witness was found. That is a bounded search result, not a proof that no 208-coloring exists.</p>
             <p><a href="diagnostics.html#solver-probes">See the saved probes, controls, and limits →</a></p>
             <p class="frontier-next"><strong>Next question.</strong> find a valid 208 coloring outside those neighborhoods, or check a proof that covers every five-coloring.</p>
             <div class="frontier-links">
@@ -107,7 +108,7 @@
               <a href="https://github.com/DarthCeltic/MathCase/blob/main/research/frontier-2026-11/weak-schur-5/WEAK_SCHUR.md">Read the saved repair query and its limits ↗</a>
                 <a href="https://github.com/DarthCeltic/MathCase/tree/main/research/frontier-2026-11/weak-schur-5/repair-radius-three-v1">Read the near-miss result and how to reproduce it ↗</a>
                 <a href="https://github.com/DarthCeltic/MathCase/tree/main/research/frontier-2026-11/weak-schur-5/block-crossover-2026-11-28">Read the block-crossover pilot and its controls ↗</a>
-                <a href="https://github.com/DarthCeltic/MathCase/tree/main/research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29">Read the unrestricted CSP receipts and exact limits ↗</a>
+                <a href="https://github.com/DarthCeltic/MathCase/tree/4c480249e326143700dc92313982f64dc8b7cbeb/research/frontier-2026-11/weak-schur-5/unrestricted-csp-2026-11-29">Read the unrestricted search receipts and exact limits ↗</a>
               <a href="https://oeis.org/A072842" target="_blank" rel="noopener noreferrer">Rowley's published sequence record ↗</a>
               <a href="https://arxiv.org/abs/2611.22032" target="_blank" rel="noopener noreferrer">Vicenzi et al., 2026 ↗</a>
             </div>
