@@ -185,6 +185,28 @@ function updateActions() {
   updateClaimReview();
 }
 
+function starterName(title) {
+  const words = String(title || "claim").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  const suffix = words || "claim";
+  return "claim_" + suffix.slice(0, 48);
+}
+
+function starterSource(item, theoremName) {
+  const claim = item.statement.trim().replace(/\r\n?/g, "\n").replace(/\*\//g, "* /");
+  return [
+    "/-",
+    "MathCase local scaffold — this is not a translation or a proof.",
+    "Plain-language claim:",
+    claim,
+    "Next: replace True with the exact Lean proposition, then compare it",
+    "with the words above before running Lean.",
+    "-/",
+    `theorem ${theoremName} : True := by`,
+    "  trivial",
+    ""
+  ].join("\n");
+}
+
 function openCase(id) {
   activeId = id;
   closeEditor();
@@ -636,6 +658,28 @@ elements["copy-formalization"].addEventListener("click", async () => {
   elements["formalization-status"].textContent = copied
     ? "Prompt copied. The AI will only propose a draft; Lean and your review are still needed."
     : "Prompt ready below. It has not been sent or checked.";
+});
+
+elements["make-starter"].addEventListener("click", () => {
+  const item = active();
+  if (!item.statement.trim()) {
+    elements["formalization-status"].textContent = "Write the plain-language claim first.";
+    return;
+  }
+  if (item.source.trim()) {
+    elements["formalization-status"].textContent = "Proof code already exists. Download or copy it before replacing anything; the scaffold will not overwrite it.";
+    return;
+  }
+  const currentName = item.theoremName.trim();
+  const name = validLeanName(currentName) ? currentName : starterName(item.title);
+  if (currentName !== name) {
+    elements["theorem-name"].value = name;
+    elements["theorem-name"].dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  elements.lean.value = starterSource(item, name);
+  elements.lean.dispatchEvent(new Event("input", { bubbles: true }));
+  elements["formalization-status"].textContent = "Scaffold added. It is intentionally not your theorem; replace True with an exact proposition and review the translation before checking it.";
+  elements.lean.focus();
 });
 
 elements["copy-ai"].addEventListener("click", async () => {

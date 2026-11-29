@@ -7,6 +7,8 @@ const root = path.resolve(__dirname, "../mathcase");
 const classroomJS = fs.readFileSync(path.join(root, "visitor/classroom.js"), "utf8");
 const classroomCSS = fs.readFileSync(path.join(root, "visitor/tools.css"), "utf8");
 const triangleJS = fs.readFileSync(path.join(root, "triangle-game.js"), "utf8");
+const workbenchHTML = fs.readFileSync(path.join(root, "visitor/index.html"), "utf8");
+const workbenchJS = fs.readFileSync(path.join(root, "visitor/workbench.js"), "utf8");
 
 test("populated classroom SHA-256 fingerprints stay inside a 390px layout", () => {
   const digest = "a".repeat(64);
@@ -32,4 +34,13 @@ test("the triangle result stays on the coloring the visitor just checked", () =>
 
 test("a rejected triangle receipt clears the old checked result", () => {
   assert.match(triangleJS, /lastResult = null;[\s\S]*markTriangle\(null\);[\s\S]*updateReceiptButton\(\);[\s\S]*announce\(message, "error"\)/);
+});
+
+test("the non-coder path offers a safe local Lean scaffold", () => {
+  assert.match(workbenchHTML, /id="make-starter"[^>]*>Generate a local Lean scaffold</);
+  assert.match(workbenchHTML, /scaffold is starter code, not a translation or proof/);
+  assert.match(workbenchJS, /function starterSource\(item, theoremName\)/);
+  assert.ok(workbenchJS.includes('.replace(/\\*\\//g, "* /")'));
+  assert.match(workbenchJS, /theorem \$\{theoremName\} : True := by/);
+  assert.match(workbenchJS, /Proof code already exists[\s\S]*will not overwrite it/);
 });
