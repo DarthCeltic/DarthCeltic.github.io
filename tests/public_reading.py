@@ -142,6 +142,21 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("EVALUATOR_SHA256", script)
         self.assertIn("recomputes the math", script)
 
+    def test_midpoint_case_is_exact_and_replayable(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        page = (root / "visitor" / "midpoint.html").read_text(encoding="utf-8")
+        script = (root / "visitor" / "midpoint-case.js").read_text(encoding="utf-8")
+        self.assertIn("Is the midpoint of a right triangle equally far", page)
+        self.assertIn("Try the exact midpoint geometry case", (root / "cases.html").read_text(encoding="utf-8"))
+        self.assertIn("RIGHT_ANGLE_EQUAL_DISTANCES", script)
+        self.assertIn("NOT_RIGHT_ANGLE", script)
+        self.assertIn("exact integer arithmetic", script)
+        self.assertIn("receipt_sha256", script)
+        self.assertIn("fingerprint does not match", script)
+        self.assertIn("stored result does not match a fresh calculation", script)
+        self.assertIn("5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261", page)
+        self.assertIn("does not start a new Lean proof", page)
+
     def test_workbench_makes_embedded_check_steps_explicit(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         page = (root / "visitor" / "index.html").read_text(encoding="utf-8")

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try an exact coordinate-geometry case about the midpoint of a right triangle, with a changed-condition control and replayable receipt.">
+  <meta name="theme-color" content="#122b36">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
+  <title>Midpoint of a right triangle · MathCase</title>
+  <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="workbench.css">
+  <link rel="stylesheet" href="midpoint-case.css">
+  <script defer src="midpoint-case.js"></script>
+</head>
+<body>
+  <a class="skip" href="#case-title">Skip to the case</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <a href="../" class="brand" aria-label="MathCase home"><img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" width="38" height="38" alt=""><span>Math<span>Case</span></span></a>
+      <span class="mast-label">A geometry case</span>
+      <nav class="tool-nav" aria-label="MathCase pages">
+        <a href="lesson.html">Try a lesson</a>
+        <a href="index.html">Your proof</a>
+        <a href="prime-envelope.html">Prime denominators</a>
+        <a href="midpoint.html" aria-current="page">Right-triangle midpoint</a>
+        <a href="../cases.html">Math guide</a>
+        <details class="tool-nav-group">
+          <summary>More</summary>
+          <div class="tool-nav-links">
+            <a href="../results-index.html">Results and updates</a>
+            <a href="../knowledge-graph.html">Proof library</a>
+            <a href="../frontier.html">Frontier math</a>
+          </div>
+        </details>
+      </nav>
+      <a class="desk-link" href="../reader.html?scope=public#case/hero-prime-divisibility-r1">Saved Case Desk <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <main class="midpoint-desk" id="case-title">
+    <section class="midpoint-intro" aria-labelledby="midpoint-title">
+      <p class="midpoint-kicker">Geometry · exact coordinates</p>
+      <h1 id="midpoint-title">Is the midpoint of a right triangle equally far from all three corners?</h1>
+      <p class="midpoint-lead">Enter three points. MathCase checks the dot product of the two vectors leaving <code>A</code>, then compares the three squared distances to the midpoint of <code>B</code> and <code>C</code>. Everything here is integer arithmetic: no rounding is used.</p>
+      <div class="midpoint-next-action"><strong>Start here:</strong> try <button type="button" class="example-link" data-example="right">A=(0,0), B=(1,0), C=(0,2)</button>, then change <code>C</code> to <code>(1,2)</code>.</div>
+      <details class="midpoint-explain">
+        <summary>What this case is checking</summary>
+        <div class="midpoint-explain-grid">
+          <p><strong>The question.</strong> If <code>(B−A)·(C−A)=0</code>, the angle at <code>A</code> is right. The theorem says the midpoint of <code>BC</code> is equally far from <code>A</code>, <code>B</code>, and <code>C</code>.</p>
+          <p><strong>The result.</strong> A green answer means the exact dot product is zero and all three squared distances agree. An amber answer means the changed condition is not a right angle, so the theorem does not apply.</p>
+          <p><strong>What is formal.</strong> The pinned Lean source proves the general real-coordinate statement. This page checks your integer example locally; it does not start a new Lean proof for every input.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="midpoint-workbench" aria-labelledby="workbench-title">
+      <div class="midpoint-card">
+        <div class="midpoint-card-head">
+          <div>
+            <p class="midpoint-kicker">Your calculation</p>
+            <h2 id="workbench-title">Choose three coordinate points</h2>
+          </div>
+          <span class="draft-state" id="draft-state" role="status">Saved in this browser</span>
+        </div>
+        <form id="midpoint-form" novalidate>
+          <fieldset>
+            <legend>Point A</legend>
+            <div class="midpoint-fields"><label for="ax">x <input id="ax" inputmode="numeric" autocomplete="off" value="0"></label><label for="ay">y <input id="ay" inputmode="numeric" autocomplete="off" value="0"></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Point B</legend>
+            <div class="midpoint-fields"><label for="bx">x <input id="bx" inputmode="numeric" autocomplete="off" value="1"></label><label for="by">y <input id="by" inputmode="numeric" autocomplete="off" value="0"></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Point C</legend>
+            <div class="midpoint-fields"><label for="cx">x <input id="cx" inputmode="numeric" autocomplete="off" value="0"></label><label for="cy">y <input id="cy" inputmode="numeric" autocomplete="off" value="2"></label></div>
+          </fieldset>
+          <p class="midpoint-note">Use whole numbers from −1,000,000 through 1,000,000. The page displays squared distances as exact fractions with denominator 4 when needed.</p>
+          <div class="example-row" aria-label="Worked examples">
+            <span>Worked inputs:</span>
+            <button type="button" class="small-example" data-example="right">Right angle</button>
+            <button type="button" class="small-example" data-example="changed">Changed angle</button>
+            <button type="button" class="small-example" data-example="shifted">Shifted origin</button>
+          </div>
+          <button class="primary" id="check-midpoint" type="submit">Check this case</button>
+        </form>
+        <div id="midpoint-result" class="midpoint-result" aria-live="polite" tabindex="-1"></div>
+        <div class="receipt-actions">
+          <button class="secondary" id="download-receipt" type="button" disabled>Save this result</button>
+          <button class="secondary" id="load-receipt" type="button">Load a result receipt</button>
+          <input id="receipt-file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p id="receipt-status" class="receipt-status" role="status" aria-live="polite"></p>
+      </div>
+      <aside class="midpoint-card midpoint-meaning" aria-labelledby="meaning-title">
+        <p class="midpoint-kicker">Read the answer</p>
+        <h2 id="meaning-title">What the labels mean</h2>
+        <dl>
+          <dt class="status-key status-right">Right angle · equal distances</dt>
+          <dd>The dot product is exactly zero, and the three exact squared distances match. The midpoint result holds for this input.</dd>
+          <dt class="status-key status-changed">Not a right angle</dt>
+          <dd>The changed-condition control has a nonzero dot product. The theorem does not apply, and MathCase does not pretend that it does.</dd>
+          <dt class="status-key status-inconclusive">Check the input</dt>
+          <dd>Every coordinate must be an integer in the stated range. A malformed file or a changed receipt is rejected.</dd>
+        </dl>
+        <details>
+          <summary>Open the exact source and replay</summary>
+          <p>This page is paired with the coordinate theorem in <a href="https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean">GeometryGeneral.lean</a>, source SHA-256 <code>5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32cf8e0261</code>.</p>
+          <p>To check the finite integer control outside the browser, use <code>python -B check_independent_integer_control.py</code> from the public reproduction folder. That is an independent arithmetic control, not a second formal proof.</p>
+          <p>The saved receipt records the points, dot product, exact doubled midpoint distances, source version, and checker version. Loading confirms its fingerprint; <strong>Check this case</strong> recomputes the arithmetic.</p>
+        </details>
+      </aside>
+    </section>
+
+    <section class="midpoint-followup" aria-labelledby="next-title">
+      <h2 id="next-title">Where to go next</h2>
+      <p>This is a small example of the MathCase loop: state the assumptions, calculate exactly, test a changed condition, save the evidence, and say what the result does not prove.</p>
+      <p class="midpoint-links"><a class="welcome-action" href="prime-envelope.html">Try the prime-denominator case</a><a href="../work.html#geometry-midpoint">Read the formal geometry result</a><a href="../cases.html">See the subject guide</a></p>
+    </section>
+  </main>
+</body>
+</html>
