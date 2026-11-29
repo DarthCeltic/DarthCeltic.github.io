@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="triangle.css">
   <link rel="stylesheet" href="home.css?v=20261129-first-paths">
   <script defer src="activities-core.js"></script>
-  <script defer src="triangle-game.js?v=20261129-optional-receipts"></script>
+  <script defer src="triangle-game.js?v=20261129-hero-check"></script>
   <script defer src="case-desk-launch.js?v=20261123-case-routing"></script>
 </head>
 <body class="home">
@@ -79,7 +79,7 @@
               <button class="button button-primary" id="triangle-check" type="button">Check this coloring</button>
               <button class="button button-secondary" id="triangle-sample" type="button">Load a sample coloring</button>
             </div>
-            <p id="triangle-status" role="status" aria-live="polite" aria-atomic="true">Color the 15 lines or load a sample to begin.</p>
+            <p id="triangle-status" role="status" aria-live="polite" aria-atomic="true">0 of 15 lines colored. Tap a line or load a sample to begin.</p>
             <details class="triangle-list">
               <summary>Edit lines by number</summary>
               <div class="triangle-edges" id="triangle-edges" role="group" aria-label="Choose a line to change its color"></div>
@@ -166,6 +166,6 @@
       </details>
     </section>
   </main>
-  <footer class="home-footer home-width"><span>MathCase</span><nav aria-label="Footer"><a href="/#projects">Projects</a><a href="api/">Public data</a><a href="https://github.com/DarthCeltic/MathCase">Source on GitHub</a></nav></footer>
+  <footer class="home-footer home-width"><span>MathCase</span><nav aria-label="Footer"><a href="explore.html#collaborate">Collaborate</a><a href="/#contact">Work with Ryan</a><a href="/#projects">Projects</a><a href="api/">Public data</a><a href="https://github.com/DarthCeltic/MathCase">Source on GitHub</a></nav></footer>
 </body>
 </html>

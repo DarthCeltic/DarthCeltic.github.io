@@ -49,6 +49,8 @@ p.explore-example { margin: .95rem 0; padding: .65rem .95rem; border-left: 3px s
 .explore-empty { max-width: 49rem; }
 .explore-empty details { margin-top: .4rem; }
 .explore-invite { margin-top: 1.8rem; }
+.collaboration-tasks { margin: .85rem 0 1.35rem; padding-left: 1.25rem; color: #ced9d2; line-height: 1.6; }
+.collaboration-tasks li + li { margin-top: .45rem; }
 .data-read { max-width: 52rem; margin-bottom: 2rem; }
 .data-read pre { padding: .8rem; color: #ffe1b6; background: #102321; white-space: pre-wrap; overflow-wrap: anywhere; }
 .data-read dt { margin-top: .7rem; font-weight: 650; }

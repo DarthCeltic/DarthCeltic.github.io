@@ -14,11 +14,16 @@ Older page URLs redirect to the corresponding MathCase page, including the query
 
 For a research result, give readers a question, a small example, the exact claim, and one action they can try. Link to the scoped proof or computation and its receipt. A saved-case reader shows recorded evidence, and the visitor workbench can open the public Lean editor to check a draft.
 
+## Work with MathCase
+
+To suggest a question, reproduce a result, or review a proof, use the public [MathCase collaboration page](https://darthceltic.github.io/mathcase/explore.html#collaborate) and its claimable tasks. For project or hiring questions, use the [portfolio contact page](https://darthceltic.github.io/#contact). Keep a replay command, platform, exit code, and receipt with any report so another person can check the same bytes.
+
 ## Local preview and checks
 
     python -B -m http.server 8000 --bind 127.0.0.1
     python -B tests/public_reading.py
     node --test tests/*.cjs test-*.cjs
+    python -B tests/triangle_browser.py --out PATH_TO_NEW_OUTPUT_DIRECTORY
 
 ## License
 

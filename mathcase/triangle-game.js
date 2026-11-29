@@ -97,6 +97,8 @@
   }
 
   function colorEdge(edge, color) {
+    // Keep the visible SVG, numbered controls, and checker input in sync.
+    // Sample loading uses this same path as a visitor tap.
     colors.set(edge.key, color);
     edge.control.dataset.color = color;
     edge.button.dataset.color = color;
@@ -114,7 +116,9 @@
     updateReceiptButton();
     markTriangle(null);
     const left = edges.length - colors.size;
-    announce(left ? `${edge.label}. ${left} ${left === 1 ? "line still needs" : "lines still need"} a color.` : `${edge.label}. Check this coloring to find a triangle.`);
+    announce(left
+      ? `${edge.label}. ${colors.size} of ${edges.length} lines colored; ${left} ${left === 1 ? "line still needs" : "lines still need"} a color.`
+      : `${edge.label}. All ${edges.length} lines colored. Check this coloring to find a triangle.`);
   }
 
   for (let a = 0; a < points.length; a++) {
@@ -222,13 +226,13 @@
     updateReceiptButton();
     setReceiptMessage("Sample loaded. Check it before saving a receipt.");
     markTriangle(null);
-    announce("All 15 lines are colored. Change a line or check this coloring.");
+    announce(`All ${edges.length} lines are colored. Change a line or check this coloring.`);
   }
   document.getElementById("triangle-sample").addEventListener("click", loadSample);
   document.getElementById("triangle-check").addEventListener("click", () => {
     if (colors.size !== edges.length) {
       const remaining = edges.length - colors.size;
-      announce(`Color ${remaining} more ${remaining === 1 ? "line" : "lines"} before checking, or load a sample.`, "error");
+      announce(`${colors.size} of ${edges.length} lines colored. Color ${remaining} more ${remaining === 1 ? "line" : "lines"} before checking, or load a sample.`, "error");
       return;
     }
     const result = window.MathCaseActivities.firstMonochromaticTriangle(points.length, colors);
@@ -281,9 +285,11 @@
         incoming.set(`${item.a - 1},${item.b - 1}`, item.color);
       }
       if (incoming.size !== edges.length) throw new Error("The receipt does not contain all 15 lines.");
-      for (const edge of edges) colorEdge(edge, incoming.get(edge.key));
       const computed = window.MathCaseActivities.firstMonochromaticTriangle(points.length, incoming);
       if (!computed || computed.color !== receipt.result.color || JSON.stringify(computed.vertices.map(vertex => vertex + 1)) !== JSON.stringify(receipt.result.vertices)) throw new Error("The receipt's result does not match the coloring.");
+      // Apply a receipt only after all validation succeeds, so a damaged file
+      // cannot partially overwrite the visitor's current coloring.
+      for (const edge of edges) colorEdge(edge, incoming.get(edge.key));
       colors.clear();
       for (const [key, color] of incoming) colors.set(key, color);
       lastResult = computed;

@@ -27,6 +27,9 @@ test("populated classroom SHA-256 fingerprints stay inside a 390px layout", () =
 });
 
 test("the triangle result stays on the coloring the visitor just checked", () => {
+  assert.match(triangleJS, /function colorEdge\(edge, color\) \{[\s\S]*colors\.set\(edge\.key, color\);/);
+  assert.match(triangleJS, /function loadSample\(\) \{[\s\S]*for \(const edge of edges\) colorEdge\(edge,/);
+  assert.match(triangleJS, /All \$\{edges\.length\} lines are colored/);
   assert.match(triangleJS, /This checks this coloring only/);
   assert.doesNotMatch(triangleJS, /saved AI proof mistake on a different problem/);
   assert.doesNotMatch(triangleJS, /triangle-case-story|status\.after\(story\)/);
