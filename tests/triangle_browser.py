@@ -46,9 +46,15 @@ def run(viewport):
             # The sample is a complete coloring, so its result must be visible
             # after the same two clicks a new visitor sees.
             page.goto(origin + "/mathcase/", wait_until="domcontentloaded")
+            expect(page.locator("#triangle-check")).to_be_visible()
+            expect(page.get_by_role("link", name="About the creator · contact Ryan")).to_be_visible()
+            initial_quick_box = page.locator(".home-quick-doors").bounding_box()
+            assert initial_quick_box and 0 <= initial_quick_box["y"] < viewport["height"], initial_quick_box
             page.locator("#triangle-sample").click()
             check_status(page)
             sample_status = page.locator("#triangle-status").inner_text()
+            quick_box = page.locator(".home-quick-doors").bounding_box()
+            assert quick_box and quick_box["y"] < viewport["height"], quick_box
 
             # A pointer click must color an SVG line, and the numbered controls
             # must be able to complete a fresh coloring through the same state.
@@ -71,7 +77,8 @@ def run(viewport):
                 raise AssertionError(errors)
             result = {"viewport": [viewport["width"], viewport["height"]],
                       "sample": sample_status, "numbered": numbered_status,
-                      "pointer_progress": "1 of 15 lines colored"}
+                      "pointer_progress": "1 of 15 lines colored",
+                      "quick_doors_y": round(initial_quick_box["y"], 1)}
             context.close()
             browser.close()
             server.shutdown()
