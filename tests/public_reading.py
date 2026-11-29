@@ -97,6 +97,20 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("Check your own 208-coloring", frontier)
         self.assertIn("10,712 distinct-addend triples", frontier)
 
+    def test_vdw_2_7_card_separates_witness_family_and_open_question(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        frontier = (root / "frontier.html").read_text(encoding="utf-8")
+        card = re.search(r'<article class="frontier-card" id="vdw-2-7">(.*?)</article>', frontier, re.S)
+        self.assertIsNotNone(card)
+        text = card.group(1)
+        self.assertIn("1 through 3,703", text)
+        self.assertIn("W(2,7) ≥ 3,704", text)
+        self.assertIn("617 cases", text)
+        self.assertIn("That family is ruled out; other colorings are not.", text)
+        self.assertIn("general certificate covering every coloring at length 3,704", text)
+        self.assertNotIn("W(2,7) = 3,704", text)
+        self.assertNotIn("every coloring at length 3,704 fails", text)
+
     def test_collatz_twelve_of_twenty_density_is_plain_and_bounded(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         collatz = (root / "collatz.html").read_text(encoding="utf-8")
