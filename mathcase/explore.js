@@ -1,0 +1,120 @@
+(function () {
+  "use strict";
+
+  const catalog = MathCaseQuestionCatalog;
+  const byId = (id) => document.getElementById(id);
+  const form = byId("question-filter");
+  const search = byId("question-search");
+  const subject = byId("question-subject");
+  const list = byId("question-list");
+  const listToggle = byId("question-list-toggle");
+  const layout = byId("catalog-layout");
+  const empty = byId("catalog-empty");
+  const status = byId("catalog-status");
+  const fallback = byId("catalog-fallback");
+
+  let questions = [];
+  let activeId = new URLSearchParams(location.search).get("case");
+
+  function element(tag, value, className) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function showQuestion(question, focus = false) {
+    activeId = question.id;
+    for (const button of list.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.caseId === activeId));
+    }
+
+    byId("question-meta").replaceChildren(
+      element("span", question.subject),
+      element("span", question.problem_type),
+      element("span", catalog.statuses[question.status], "question-" + question.status)
+    );
+    byId("question-title").textContent = question.title;
+    byId("question-statement").textContent = question.question;
+    byId("question-example").textContent = question.example;
+    byId("question-result").textContent = question.evidence.summary;
+    byId("question-scope").textContent = question.evidence.scope;
+    byId("question-source").textContent = question.evidence.source.label;
+    byId("question-source").href = question.evidence.source.url;
+    byId("evidence-details").open = false;
+    byId("question-approaches").replaceChildren(...question.approaches.map((step) => {
+      const item = document.createElement("li");
+      const link = element("a", step.label);
+      link.href = step.site_path || step.url;
+      item.append(link, element("p", step.why));
+      return item;
+    }));
+
+    const uri = new URL(location.href);
+    if (uri.searchParams.get("case") !== activeId) {
+      uri.searchParams.set("case", activeId);
+      history.replaceState(null, "", uri);
+    }
+    if (focus) {
+      listToggle.setAttribute("aria-expanded", "false");
+      byId("question-title").focus();
+    }
+  }
+
+  function showResults() {
+    const matches = catalog.findQuestions(questions, search.value, subject.value);
+    status.textContent = matches.length === 1 ? "1 question found" :
+      matches.length ? matches.length + " questions found" : "No questions found";
+    list.replaceChildren(...matches.map((question) => {
+      const item = document.createElement("li");
+      const button = element("button", question.title);
+      button.append(element("small", question.subject));
+      button.type = "button";
+      button.dataset.caseId = question.id;
+      button.addEventListener("click", () => showQuestion(question, true));
+      item.append(button);
+      return item;
+    }));
+    listToggle.setAttribute("aria-expanded", "false");
+    layout.classList.toggle("explore-single", matches.length === 1);
+    layout.hidden = matches.length === 0;
+    empty.hidden = matches.length > 0;
+    if (matches.length) {
+      showQuestion(matches.find((question) => question.id === activeId) || matches[0]);
+    }
+  }
+
+  listToggle.addEventListener("click", () => {
+    const isOpen = listToggle.getAttribute("aria-expanded") === "true";
+    listToggle.setAttribute("aria-expanded", String(!isOpen));
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    showResults();
+  });
+  subject.addEventListener("change", showResults);
+  search.addEventListener("input", () => {
+    if (!search.value) showResults();
+  });
+
+  async function loadQuestions() {
+    status.textContent = "Loading questions…";
+    try {
+      const response = await fetch(byId("catalog-source").href);
+      if (!response.ok) throw new Error("Could not load the question catalog.");
+      questions = catalog.readCatalog(await response.json());
+    } catch {
+      status.textContent = "The question catalog could not be loaded.";
+      return;
+    }
+
+    for (const name of Array.from(new Set(questions.map((question) => question.subject))).sort()) {
+      subject.append(new Option(name, name));
+    }
+    form.hidden = false;
+    fallback.hidden = true;
+    showResults();
+  }
+
+  loadQuestions();
+})();

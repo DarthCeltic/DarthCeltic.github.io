@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read the MathCase question catalog as versioned JSON. Find statements, evidence, source links, and ideas to try.">
+  <meta name="theme-color" content="#101e23">
+  <title>Public data · MathCase</title>
+  <link rel="canonical" href="https://darthceltic.github.io/mathcase/api/">
+  <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="../judging.css">
+  <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="../explore.css">
+</head>
+<body class="home">
+  <a class="home-skip" href="#public-data">Skip to the data</a>
+  <header class="home-header home-width">
+    <a class="brand" href="../" aria-label="MathCase home"><img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
+    <nav aria-label="Main navigation"><a href="../explore.html">Explore questions</a><a href="../explore.html#collaborate">Collaborate</a></nav>
+  </header>
+  <main class="home-width explore" id="public-data">
+    <section class="explore-intro" aria-labelledby="data-title">
+      <h1 id="data-title">Public question data</h1>
+      <p>Download the same questions, checks, and next steps that power the MathCase explorer.</p>
+      <a class="button button-primary" href="https://raw.githubusercontent.com/DarthCeltic/MathCase/main/research/public-question-catalog-v1/catalog.json">Open JSON catalog</a>
+    </section>
+    <section class="explore-detail data-read" aria-labelledby="data-read-title">
+      <h2 id="data-read-title">Fetch catalog v1</h2>
+      <p>Use an HTTP GET with no API key. Search and filter the returned <code>questions</code> array in your own code.</p>
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/DarthCeltic/MathCase/main/research/public-question-catalog-v1/catalog.json</code></pre>
+      <dl>
+        <dt>Find a question</dt><dd>Use <code>id</code>, <code>subject</code>, <code>problem_type</code>, <code>status</code>, and <code>keywords</code>.</dd>
+        <dt>Check what the evidence supports</dt><dd>Read <code>evidence.kind</code>, <code>evidence.scope</code>, and the linked source together.</dd>
+        <dt>Choose a next step</dt><dd><code>approaches</code> explains what each step would tell you and links to a public starting point.</dd>
+      </dl>
+      <p><a href="https://github.com/DarthCeltic/MathCase/tree/main/research/public-question-catalog-v1">Field reference</a> · <a href="../knowledge-graph.html">Proof library</a></p>
+    </section>
+    <section class="home-section" aria-labelledby="cite-title">
+      <h2 id="cite-title">Credit the source</h2>
+      <p>Cite the linked proof or paper for individual results and use the <a href="https://raw.githubusercontent.com/DarthCeltic/MathCase/main/CITATION.cff">project citation</a> when you use MathCase itself.</p>
+    </section>
+  </main>
+</body>
+</html>
