@@ -71,12 +71,13 @@
   }
 
   function setReceiptMessage(message, state = "ready") {
+    if (!receiptStatus) return;
     receiptStatus.textContent = message;
     receiptStatus.dataset.state = state;
   }
 
   function updateReceiptButton() {
-    saveReceipt.disabled = !(colors.size === edges.length && lastResult);
+    if (saveReceipt) saveReceipt.disabled = !(colors.size === edges.length && lastResult);
   }
 
   function markTriangle(result) {
@@ -243,7 +244,7 @@
     setReceiptMessage("You can save this checked coloring as a small replayable receipt.");
   });
 
-  saveReceipt.addEventListener("click", async () => {
+  saveReceipt?.addEventListener("click", async () => {
     if (colors.size !== edges.length || !lastResult) return;
     const receipt = {
       schema_version: receiptSchema,
@@ -264,8 +265,8 @@
     setReceiptMessage("Saved the checked coloring and its result. The receipt can be loaded in a clean session.");
   });
 
-  loadReceipt.addEventListener("click", () => receiptFile.click());
-  receiptFile.addEventListener("change", async event => {
+  loadReceipt?.addEventListener("click", () => receiptFile?.click());
+  receiptFile?.addEventListener("change", async event => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
