@@ -47,7 +47,7 @@
     container.append(details);
   }
 
-  function attachReceiptButtons(prefix, getReceipt) {
+  function attachReceiptButtons(prefix, getReceipt, saveStatus = $("#" + prefix + "-status")) {
     const download = $("#" + prefix + "-download");
     const save = $("#" + prefix + "-save");
     download.addEventListener("click", () => {
@@ -66,14 +66,15 @@
     save.addEventListener("click", () => {
       const receipt = getReceipt();
       if (!receipt) return;
+      saveStatus.hidden = false;
       try {
         const current = JSON.parse(localStorage.getItem(savedKey) || "[]");
         const records = Array.isArray(current) ? current.filter((item) => item?.receipt_sha256 !== receipt.receipt_sha256) : [];
         records.unshift(receipt);
         localStorage.setItem(savedKey, JSON.stringify(records.slice(0, 20)));
-        setStatus($("#" + prefix + "-status"), "Receipt saved in this browser only. It was not uploaded.", "success");
+        setStatus(saveStatus, "Receipt saved in this browser only. It was not uploaded.", "success");
       } catch {
-        setStatus($("#" + prefix + "-status"), "This browser blocked local storage. Use Download receipt instead.", "error");
+        setStatus(saveStatus, "This browser blocked local storage. Use Download receipt instead.", "error");
       }
     });
   }
@@ -201,26 +202,36 @@
     return new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
+  function clearEgyptResult() {
+    latestEgypt = null;
+    $("#egypt-download").disabled = true;
+    $("#egypt-save").disabled = true;
+    $("#egypt-save-status").hidden = true;
+    $("#egypt-result").replaceChildren();
+  }
+
   async function searchEgypt(event) {
     event.preventDefault();
     const status = $("#egypt-status");
     const result = $("#egypt-result");
+    const inputs = event.currentTarget.querySelectorAll("input");
     const run = $("#egypt-run");
     const cancel = $("#egypt-cancel");
     const download = $("#egypt-download");
     const save = $("#egypt-save");
     run.disabled = true;
     cancel.disabled = false;
-    download.disabled = true;
-    save.disabled = true;
+    clearEgyptResult();
+    inputs.forEach((input) => { input.disabled = true; });
     cancelEgypt = false;
-    latestEgypt = null;
-    result.replaceChildren();
-    setStatus(status, "Checking the selected finite bounds in this browser…", "working");
+    setStatus(status, "Checking the selected search range…", "working");
     try {
-      const d = readNatural($("#egypt-d").value, "Parameter d", 80);
-      if (d === 0n) throw new Error("Parameter d must be positive so n=12d+1 is greater than 1.");
-      const n = 12n * d + 1n;
+      const n = readNatural($("#egypt-n").value, "Denominator", 82);
+      if (n < 13n || n % 12n !== 1n) {
+        throw new Error("Choose a denominator that leaves 1 when divided by 12, such as 13, 25, or 37.");
+      }
+      const d = (n - 1n) / 12n;
+      if (d.toString().length > 80) throw new Error("Choose a smaller denominator.");
       const xLimit = readBound($("#egypt-x-budget").value, "x-value limit", 1, 100000);
       const yLimit = readBound($("#egypt-y-budget").value, "y-values per x", 1, 100000);
       const pairLimit = readBound($("#egypt-total-budget").value, "Total pair-check limit", 1, 1000000);
@@ -310,6 +321,7 @@
     } catch (error) {
       setStatus(status, error instanceof Error ? error.message : "The bounded search failed.", "error");
     } finally {
+      inputs.forEach((input) => { input.disabled = false; });
       run.disabled = false;
       cancel.disabled = true;
     }
@@ -318,13 +330,21 @@
   function wire() {
     wireCollatzMode();
     $("#visitor-collatz-form").addEventListener("submit", checkCollatz);
-    $("#visitor-egypt-form").addEventListener("submit", searchEgypt);
+    const egyptForm = $("#visitor-egypt-form");
+    egyptForm.addEventListener("submit", searchEgypt);
+    egyptForm.addEventListener("input", () => {
+      clearEgyptResult();
+      setStatus($("#egypt-status"), "Ready to check your denominator.", "ready");
+    });
+    if (window.location.hash === "#egypt-tool-title") {
+      $("#egypt-tool-title").closest("details").open = true;
+    }
     $("#egypt-cancel").addEventListener("click", () => {
       cancelEgypt = true;
       setStatus($("#egypt-status"), "Stopping at the next bounded-check boundary…", "working");
     });
     attachReceiptButtons("collatz", () => latestCollatz);
-    attachReceiptButtons("egypt", () => latestEgypt);
+    attachReceiptButtons("egypt", () => latestEgypt, $("#egypt-save-status"));
   }
 
   wire();

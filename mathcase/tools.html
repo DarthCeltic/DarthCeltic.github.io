@@ -15,9 +15,9 @@
   <link rel="stylesheet" href="home.css?v=20261124-portfolio-nav">
   <link rel="stylesheet" href="case-index.css">
   <script defer src="activities-core.js"></script>
-  <script defer src="triangle-game.js?v=20261124-line-picking"></script>
+  <script defer src="triangle-game.js?v=20261129-optional-receipts"></script>
   <script defer src="egyptian-identity.js"></script>
-  <script defer src="visitor-tools.js?v=20261124-results"></script>
+  <script defer src="visitor-tools.js?v=20261129-denominator"></script>
 </head>
 <body class="home">
   <a class="home-skip" href="#top">Skip to the activities</a>
@@ -160,40 +160,42 @@
       <details>
         <summary><span>Erdős–Straus · Further exploration</span><strong>Can you find a sum for another denominator?</strong></summary>
       <article class="activity-panel" aria-labelledby="egypt-tool-title">
-        <h2 id="egypt-tool-title">Choose a finite search range</h2>
-        <p class="tool-plain">For n = 12d+1, MathCase searches your finite denominator bounds for positive, strictly increasing x, y, z that satisfy the exact equation.</p>
+        <h2 id="egypt-tool-title">Find three fractions for your denominator</h2>
+        <p class="tool-plain">Each fraction has a 1 on top. Use a denominator that leaves 1 when divided by 12, such as 13, 25, or 37.</p>
         <p class="tool-formula">4/n = 1/x + 1/y + 1/z</p>
         <form id="visitor-egypt-form" class="visitor-form">
-          <div class="field-row">
+          <label class="visitor-field">
+            <span>Denominator</span>
+            <input id="egypt-n" type="text" inputmode="numeric" value="13" maxlength="82" autocomplete="off" required>
+          </label>
+          <details class="activity-advanced">
+            <summary>Search limits</summary>
+            <div class="field-row">
+              <label class="visitor-field">
+                <span>First denominator values (1–100,000)</span>
+                <input id="egypt-x-budget" type="text" inputmode="numeric" value="100" maxlength="6" autocomplete="off">
+              </label>
+              <label class="visitor-field">
+                <span>Second values per first value (1–100,000)</span>
+                <input id="egypt-y-budget" type="text" inputmode="numeric" value="1000" maxlength="6" autocomplete="off">
+              </label>
+            </div>
             <label class="visitor-field">
-              <span>Campaign parameter d (positive)</span>
-              <input id="egypt-d" type="text" inputmode="numeric" value="1" maxlength="80" autocomplete="off">
-            </label>
-            <label class="visitor-field">
-              <span>How many x values to try (1-100,000)</span>
-              <input id="egypt-x-budget" type="text" inputmode="numeric" value="100" maxlength="6" autocomplete="off">
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="visitor-field">
-              <span>y values per x (1-100,000)</span>
-              <input id="egypt-y-budget" type="text" inputmode="numeric" value="1000" maxlength="6" autocomplete="off">
-            </label>
-            <label class="visitor-field">
-              <span>Total pair checks (1-1,000,000)</span>
+              <span>Total pairs to check (1–1,000,000)</span>
               <input id="egypt-total-budget" type="text" inputmode="numeric" value="100000" maxlength="7" autocomplete="off">
             </label>
-          </div>
+          </details>
           <div class="visitor-actions">
-            <button class="button button-primary" id="egypt-run" type="submit">Search these bounds</button>
+            <button class="button button-primary" id="egypt-run" type="submit">Find three fractions</button>
             <button class="button button-secondary" id="egypt-cancel" type="button" disabled>Stop search</button>
             <button class="button button-secondary" id="egypt-download" type="button" disabled>Download receipt</button>
             <button class="button button-secondary" id="egypt-save" type="button" disabled>Save in this browser</button>
           </div>
         </form>
-        <p id="egypt-status" class="visitor-status" role="status" aria-live="polite">Ready. The search is bounded and stays in this browser.</p>
+        <p id="egypt-status" class="visitor-status" role="status" aria-live="polite">Ready to check your denominator.</p>
+        <p id="egypt-save-status" class="visitor-status" role="status" hidden></p>
         <div id="egypt-result" class="visitor-result" aria-live="polite"></div>
-        <p class="tool-limit"><strong>What a witness means:</strong> the displayed tuple satisfies the exact integer identity for this one n. A bounded miss means only that no witness appeared within the searched bounds; it is not a counterexample to the conjecture.</p>
+        <p class="tool-limit">A found sum checks this one denominator. If the search reaches its limit, the receipt records how far it looked.</p>
       </article>
       </details>
     </section>
