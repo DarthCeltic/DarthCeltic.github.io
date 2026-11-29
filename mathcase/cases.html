@@ -258,6 +258,16 @@ py -3 -B reproduction/collatz-twelve-of-twenty-v1/verify_count.py</pre>
       </article>
       </details>
       <details class="case-record">
+        <summary>What do the parity formulas say across many finite horizons?</summary>
+      <article class="case-card-page" id="collatz-finite-controls">
+        <span class="case-status checked">Collatz · finite arithmetic controls</span>
+
+        <p><strong>Plain finding:</strong> two independent checkers agree on the reusable parity arithmetic behind several bounded Collatz questions. The envelope audit covers every horizon <code>1 ≤ J ≤ 64</code>; the actual-state bridge recomputes every residue below <code>2<sup>J</sup></code> through <code>J = 20</code>, or <strong>2,097,150</strong> states.</p>
+        <p>The checks compare accelerated and ordinary steps, parity-word counts, endpoint inequalities, and damaged-input controls. They are finite arithmetic/state checks. They are not a new Lean proof, a proof of eventual convergence, or a claim that every Collatz sequence falls.</p>
+        <div class="case-actions"><a href="https://github.com/DarthCeltic/MathCase/tree/main/reproduction/collatz-envelope-frontier-v1">Open the envelope frontier replay ↗</a><a href="https://github.com/DarthCeltic/MathCase/tree/main/reproduction/collatz-parity-bridge-v1">Open the actual-state bridge replay ↗</a></div>
+      </article>
+      </details>
+      <details class="case-record">
         <summary>The 2,652 listed Collatz progressions</summary>
       <article class="case-card-page" id="collatz-listed-families">
         <span class="case-status pass">Compact Lean replay · separate from historical 363-module replay</span>
