@@ -106,6 +106,8 @@
             <li>Run the exact target and save a receipt; a draft is not a proof.</li>
           </ol>
           <button class="secondary" id="copy-formalization" type="button">Prepare an AI draft from this claim</button>
+          <button class="secondary" id="make-arithmetic" type="button">Interpret a simple arithmetic claim</button>
+          <p class="target-help">This recognizes only a concrete numeral equality such as <code>2 + 2 = 4</code>. Other wording stays a draft and uses the safe scaffold below; nothing is silently guessed.</p>
           <button class="secondary" id="make-starter" type="button">Generate a local Lean scaffold</button>
           <p class="target-help">The scaffold is starter code, not a translation or proof: it keeps your words in a comment and uses a harmless <code>True</code> example until you replace it with the exact proposition.</p>
           <p id="formalization-status" role="status" aria-live="polite"></p>

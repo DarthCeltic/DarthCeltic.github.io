@@ -44,3 +44,14 @@ test("the non-coder path offers a safe local Lean scaffold", () => {
   assert.match(workbenchJS, /theorem \$\{theoremName\} : True := by/);
   assert.match(workbenchJS, /Proof code already exists[\s\S]*will not overwrite it/);
 });
+
+test("the non-coder path conservatively interprets closed arithmetic only", () => {
+  assert.match(workbenchHTML, /id="make-arithmetic"[^>]*>Interpret a simple arithmetic claim</);
+  assert.match(workbenchHTML, /recognizes only a concrete numeral equality/);
+  assert.match(workbenchJS, /function parseConcreteNatEquality\(statement\)/);
+  assert.ok(workbenchJS.includes('.replace(/\\bplus\\b/gi, "+")'));
+  assert.ok(workbenchJS.includes('formalTarget: "(" + left + " : Nat) = (" + right + " : Nat)"'));
+  assert.match(workbenchJS, /theorem \$\{theoremName\} : \$\{parsed\.formalTarget\} := by/);
+  assert.ok(workbenchJS.includes('.replace(/\\/-/g, "/ -").replace(/-\\//g, "- /")'));
+  assert.match(workbenchJS, /outside the conservative arithmetic interpreter/);
+});

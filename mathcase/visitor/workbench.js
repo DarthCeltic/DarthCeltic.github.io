@@ -207,6 +207,43 @@ function starterSource(item, theoremName) {
   ].join("\n");
 }
 
+function parseConcreteNatEquality(statement) {
+  const normalized = String(statement || "")
+    .trim()
+    .replace(/[×·]/g, "*")
+    .replace(/\bis\s+equal\s+to\b/gi, "=")
+    .replace(/\bequals?\b/gi, "=")
+    .replace(/\bplus\b/gi, "+")
+    .replace(/\btimes\b|\bmultiplied\s+by\b/gi, "*")
+    .replace(/\s+/g, " ");
+  const pieces = normalized.split("=");
+  if (pieces.length !== 2) return null;
+  const expression = /^\d+(?:\s*[+*^]\s*\d+)*$/;
+  const left = pieces[0].trim();
+  const right = pieces[1].trim();
+  if (!expression.test(left) || !expression.test(right) || left.length > 64 || right.length > 64) return null;
+  return {
+    normalized: left + " = " + right,
+    formalTarget: "(" + left + " : Nat) = (" + right + " : Nat)"
+  };
+}
+
+function arithmeticSource(item, theoremName, parsed) {
+  const claim = item.statement.trim().replace(/\r\n?/g, "\n").replace(/\*\//g, "* /").replace(/\/-/g, "/ -").replace(/-\//g, "- /");
+  return [
+    "/-",
+    "MathCase conservative arithmetic interpretation — review before running Lean.",
+    "Original plain-language claim:",
+    claim,
+    "Recognized form: " + parsed.normalized,
+    "This handles only closed natural-number arithmetic; it is a candidate translation, not a proof of the English sentence.",
+    "-/",
+    `theorem ${theoremName} : ${parsed.formalTarget} := by`,
+    "  decide",
+    ""
+  ].join("\n");
+}
+
 function openCase(id) {
   activeId = id;
   closeEditor();
@@ -679,6 +716,33 @@ elements["make-starter"].addEventListener("click", () => {
   elements.lean.value = starterSource(item, name);
   elements.lean.dispatchEvent(new Event("input", { bubbles: true }));
   elements["formalization-status"].textContent = "Scaffold added. It is intentionally not your theorem; replace True with an exact proposition and review the translation before checking it.";
+  elements.lean.focus();
+});
+
+elements["make-arithmetic"].addEventListener("click", () => {
+  const item = active();
+  if (!item.statement.trim()) {
+    elements["formalization-status"].textContent = "Write the plain-language claim first.";
+    return;
+  }
+  if (item.source.trim()) {
+    elements["formalization-status"].textContent = "Proof code already exists. The arithmetic interpreter will not overwrite it.";
+    return;
+  }
+  const parsed = parseConcreteNatEquality(item.statement);
+  if (!parsed) {
+    elements["formalization-status"].textContent = "This claim is outside the conservative arithmetic interpreter. Nothing was guessed; use the scaffold or enter the exact Lean target yourself.";
+    return;
+  }
+  const currentName = item.theoremName.trim();
+  const name = validLeanName(currentName) ? currentName : starterName(item.title);
+  elements["formal-target"].value = parsed.formalTarget;
+  elements["formal-target"].dispatchEvent(new Event("input", { bubbles: true }));
+  elements["theorem-name"].value = name;
+  elements["theorem-name"].dispatchEvent(new Event("input", { bubbles: true }));
+  elements.lean.value = arithmeticSource(item, name, parsed);
+  elements.lean.dispatchEvent(new Event("input", { bubbles: true }));
+  elements["formalization-status"].textContent = "A closed natural-number equality was recognized. This is a candidate translation; review the target and run Lean before treating it as checked.";
   elements.lean.focus();
 });
 
