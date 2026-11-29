@@ -29,6 +29,12 @@
 .home-section h2 { margin: 0 0 1.2rem; color: #fcf2df; font: 400 clamp(1.85rem, 3vw, 2.8rem)/1.12 Georgia,serif; letter-spacing: -.035em; }
 .home-section p:not(.home-kicker), .judge-disclosure li { color: #c6d1cb; line-height: 1.6; }
 .home-paths, .home-links { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5.5vw, 5.5rem); }
+.home-start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.home-start-grid article { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; padding: 1.25rem; border: 1px solid #4f675e; border-radius: .55rem; background: #172a2b; }
+.home-start-grid h3 { margin: 0 0 .55rem; color: #f3ecdd; font: 400 clamp(1.3rem, 2vw, 1.6rem)/1.18 Georgia,serif; }
+.home-start-grid p:not(.home-kicker) { margin: 0 0 .8rem; }
+.home-start-grid a { margin-top: auto; }
+.home-start-grid + .home-links { margin-top: 1.5rem; }
 .home-paths article { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .home-paths h3 { max-width: 27ch; margin: 0 0 .65rem; color: #f3ecdd; font: 400 clamp(1.35rem, 2vw, 1.65rem)/1.18 Georgia,serif; }
 .home-paths p:not(.home-kicker), .research-strip p:not(.home-kicker) { max-width: 66ch; margin: 0 0 .8rem; }
@@ -49,7 +55,7 @@
 .home-footer { border-top: 1px solid #57645d; border-bottom: 0; margin-bottom: .5rem; color: #becac0; font-size: .85rem; }
 @media (max-width: 45rem) {
   .home-width { width: min(calc(100% - 2rem), 34rem); }
-  .puzzle, .home-paths, .research-strip, .home-links { grid-template-columns: 1fr; }
+  .puzzle, .home-paths, .home-start-grid, .research-strip, .home-links { grid-template-columns: 1fr; }
   .home-header { flex-wrap: wrap; gap: .25rem 1rem; padding-block: .5rem; }
   .home-header nav { flex: 1 1 100%; justify-content: flex-start; flex-wrap: wrap; gap: .2rem 1rem; }
   .home-header img { width: 33px; height: 33px; }
