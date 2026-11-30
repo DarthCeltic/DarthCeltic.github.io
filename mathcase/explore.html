@@ -55,7 +55,14 @@
         <div class="question-meta" id="question-meta"></div>
         <h2 id="question-title" tabindex="-1"></h2>
         <p class="explore-question" id="question-statement"></p>
-        <p class="explore-example" id="question-example"></p>
+        <div class="explore-example" aria-label="Worked example">
+          <p class="explore-example-label">Worked example</p>
+          <p id="question-example"></p>
+        </div>
+        <div id="question-primary-action" class="question-primary-action" hidden>
+          <a id="question-primary-link" class="button button-primary" href="#">Start with this check <span aria-hidden="true">→</span></a>
+          <p id="question-primary-why"></p>
+        </div>
         <section class="explore-section" aria-labelledby="checked-title">
           <h3 id="checked-title">What we know</h3>
           <p id="question-result"></p>
@@ -65,10 +72,10 @@
             <a id="question-source" href="cases.html">See the source</a>
           </details>
         </section>
-        <section class="explore-section" aria-labelledby="try-title">
-          <h3 id="try-title">What would you try?</h3>
+        <details class="explore-evidence explore-more" aria-labelledby="try-title">
+          <summary id="try-title">Choose another approach</summary>
           <ul id="question-approaches" class="explore-approaches"></ul>
-        </section>
+        </details>
       </article>
     </div>
 

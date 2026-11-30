@@ -37,6 +37,19 @@
     byId("question-title").textContent = question.title;
     byId("question-statement").textContent = question.question;
     byId("question-example").textContent = question.example;
+    const firstStep = question.approaches[0];
+    const primaryAction = byId("question-primary-action");
+    const primaryLink = byId("question-primary-link");
+    const primaryWhy = byId("question-primary-why");
+    if (firstStep) {
+      primaryLink.replaceChildren(document.createTextNode(firstStep.label + " "), element("span", "→"));
+      primaryLink.lastElementChild.setAttribute("aria-hidden", "true");
+      primaryLink.href = firstStep.site_path || firstStep.url;
+      primaryWhy.textContent = firstStep.why;
+      primaryAction.hidden = false;
+    } else {
+      primaryAction.hidden = true;
+    }
     byId("question-result").textContent = question.evidence.summary;
     byId("question-scope").textContent = question.evidence.scope;
     byId("question-source").textContent = question.evidence.source.label;
@@ -57,11 +70,14 @@
     }
     if (focus) {
       listToggle.setAttribute("aria-expanded", "false");
-      byId("question-title").focus();
+      const title = byId("question-title");
+      title.focus();
+      title.scrollIntoView({ block: "start", behavior: "auto" });
+      window.scrollTo(0, Math.max(0, title.getBoundingClientRect().top + window.scrollY - 16));
     }
   }
 
-  function showResults() {
+  function showResults(focusResult = false) {
     const matches = catalog.findQuestions(questions, search.value, subject.value);
     status.textContent = matches.length === 1 ? "1 question found" :
       matches.length ? matches.length + " questions found" : "No questions found";
@@ -80,7 +96,7 @@
     layout.hidden = matches.length === 0;
     empty.hidden = matches.length > 0;
     if (matches.length) {
-      showQuestion(matches.find((question) => question.id === activeId) || matches[0]);
+      showQuestion(matches.find((question) => question.id === activeId) || matches[0], focusResult);
     }
   }
 
@@ -90,9 +106,9 @@
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    showResults();
+    showResults(true);
   });
-  subject.addEventListener("change", showResults);
+  subject.addEventListener("change", () => showResults());
   search.addEventListener("input", () => {
     if (!search.value) showResults();
   });

@@ -188,6 +188,28 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn('requestedExample === "triangle-sample"', script)
         self.assertIn("section.open = true", script)
 
+    def test_question_and_activity_surfaces_lead_with_one_action_and_result(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        explore = (root / "explore.html").read_text(encoding="utf-8")
+        explore_js = (root / "explore.js").read_text(encoding="utf-8")
+        explore_css = (root / "explore.css").read_text(encoding="utf-8")
+        tools = (root / "tools.html").read_text(encoding="utf-8")
+
+        self.assertIn('id="question-primary-action"', explore)
+        self.assertIn('id="question-primary-link"', explore)
+        self.assertIn('const firstStep = question.approaches[0];', explore_js)
+        self.assertIn('primaryLink.href = firstStep.site_path || firstStep.url;', explore_js)
+        self.assertIn('showResults(true);', explore_js)
+        self.assertIn('title.scrollIntoView({ block: "start", behavior: "auto" });', explore_js)
+        self.assertIn('window.scrollTo(0, Math.max(0, title.getBoundingClientRect().top + window.scrollY - 16));', explore_js)
+        self.assertIn('subject.addEventListener("change", () => showResults());', explore_js)
+        self.assertIn(".question-primary-action", explore_css)
+        self.assertIn('id="question-example"', explore)
+        self.assertIn('Choose another approach', explore)
+        self.assertIn("Can six dots avoid a one-color triangle?", tools)
+        self.assertIn('id="triangle-check"', tools)
+        self.assertIn('id="triangle-status"', tools)
+
     def test_roadmap_does_not_call_live_geometry_planned(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         page = (root / "roadmap.html").read_text(encoding="utf-8")

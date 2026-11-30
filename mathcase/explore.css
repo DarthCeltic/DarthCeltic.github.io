@@ -36,13 +36,45 @@
 .question-open { color: #ffd7aa; }
 .question-answered { color: #b8ddc1; }
 .explore-question { margin: .75rem 0; font-size: 1.03rem; }
-p.explore-example { margin: .95rem 0; padding: .65rem .95rem; border-left: 3px solid #d7a779; color: #f0e4d3; background: #203734; }
+.explore-example {
+  margin: .95rem 0;
+  padding: .75rem .95rem;
+  border: 1px solid #6a806f;
+  border-left: 3px solid #d7a779;
+  border-radius: .45rem;
+  color: #f0e4d3;
+  background: #203734;
+}
+.explore-example p { margin: 0; }
+.explore-example-label {
+  margin-bottom: .35rem !important;
+  color: #f0c395;
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.question-primary-action {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .8rem;
+  align-items: center;
+  margin: 1rem 0 .25rem;
+  padding: .8rem .9rem;
+  border: 1px solid #6a806f;
+  border-radius: .5rem;
+  background: #203734;
+}
+.question-primary-action .button { white-space: nowrap; }
+.question-primary-action p { margin: 0; color: #d5e1d8; font-size: .9rem; }
 .explore-section { border-top: 1px solid #405b52; margin-top: 1.25rem; padding-top: 1rem; }
 .explore-section h3 { margin: 0 0 .45rem; color: #fff1da; font: 400 1.45rem Georgia, serif; }
 .explore-section p { margin: .4rem 0; }
 .explore-evidence { padding: .3rem .75rem .45rem; border-left: 1px solid #698579; }
 .explore-evidence summary { min-height: 38px; padding-block: .46rem; color: #f1ca9e; cursor: pointer; }
 .explore-evidence a { display: inline-block; margin-block: .35rem; }
+.explore-more { margin-top: 1.25rem; }
+.explore-more summary { font-weight: 650; }
 .explore-approaches li { margin-top: .8rem; }
 .explore-approaches a { font-weight: 650; }
 .explore-approaches p { margin: .15rem 0 .65rem; }
@@ -57,6 +89,11 @@ p.explore-example { margin: .95rem 0; padding: .65rem .95rem; border-left: 3px s
 .data-read dd { margin: .2rem 0 .65rem; color: #ced9d2; line-height: 1.55; }
 @media (max-width: 46rem) {
   .explore-filter, .explore-layout { grid-template-columns: minmax(0, 1fr); }
+  .question-primary-action { grid-template-columns: minmax(0, 1fr); }
+  .question-primary-action .button { width: 100%; text-align: center; }
+  .explore-layout { display: flex; flex-direction: column; }
+  .explore-detail { order: 1; }
+  .explore-directory { order: 2; width: 100%; }
   .explore-directory { border-block: 1px solid #3f564f; }
   .explore-single .explore-directory { display: none; }
   .explore-directory > .question-list-toggle { display: block; font-weight: 650; color: #f0c395; }
