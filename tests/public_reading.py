@@ -218,6 +218,19 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("available now", page)
         self.assertNotIn("planned geometry example", page.lower())
 
+    def test_judge_navigation_targets_visible_guide(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        home = (root / "index.html").read_text(encoding="utf-8")
+        anchor = (root / "judge-guide-anchor.js").read_text(encoding="utf-8")
+        self.assertIn('href="#judge-guide">Devpost judges</a>', home)
+        self.assertIn('id="judge-guide"', home)
+        self.assertIn('window.location.hash !== "#judge-guide"', anchor)
+        self.assertIn('guide.open = true', anchor)
+        for name in ("cases.html", "explore.html", "results-index.html", "roadmap.html", "tools.html", "work.html"):
+            with self.subTest(page=name):
+                page = (root / name).read_text(encoding="utf-8")
+                self.assertIn("index.html#judge-guide", page)
+
 
 if __name__ == "__main__":
     unittest.main()

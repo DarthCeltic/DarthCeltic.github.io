@@ -57,7 +57,8 @@ def run(viewport):
             quick_box = page.locator(".home-quick-doors").bounding_box()
             assert quick_box and quick_box["y"] >= board_box["y"] + board_box["height"] - 1, (board_box, quick_box)
             page.evaluate("window.scrollTo(0, 0)")
-            page.locator("#judge-guide > summary").click()
+            page.get_by_role("link", name="Devpost judges").click()
+            assert page.locator("#judge-guide").evaluate("element => element.open")
             expect(page.get_by_role("link", name="Watch the submitted walkthrough ↗")).to_be_visible()
 
             # A pointer click must color an SVG line, and the numbered controls
