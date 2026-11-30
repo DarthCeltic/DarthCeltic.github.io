@@ -34,6 +34,7 @@
     <nav aria-label="Main navigation">
       <a href="tools.html">Activities</a>
       <a href="explore.html">Explore questions</a>
+      <a href="#judge-guide">Devpost judges</a>
       <a href="/#projects">Projects</a>
       <details class="home-menu">
         <summary>More</summary>
@@ -65,18 +66,6 @@
         <p class="puzzle-question">Every pair of dots is connected. Can you color the lines so that every triangle uses both red and blue?</p>
         <p id="triangle-help">Tap a line to switch its color, then check your work. You can also edit each line by number.</p>
         <p class="byline"><a href="/#contact">About the creator · contact Ryan</a></p>
-        <section class="home-quick-doors" aria-labelledby="quick-doors-title">
-          <div>
-            <p class="home-kicker">Choose a next step</p>
-            <h2 id="quick-doors-title">Your first result is the beginning.</h2>
-            <p>Try another exact activity, find a question by subject, or bring a claim of your own.</p>
-          </div>
-          <div class="home-quick-grid">
-            <a href="tools.html"><strong>Try an activity</strong><span>Color a graph or check an exact fraction.</span></a>
-            <a href="explore.html"><strong>Find a question</strong><span>Browse Collatz, Ising, geometry, fractions, and graphs.</span></a>
-            <a id="your-workspace" href="visitor/"><strong id="workspace-title">Check your own claim</strong><span>Save the statement and make a replayable receipt.</span></a>
-          </div>
-        </section>
       </div>
       <div class="puzzle-board" data-start-coloring="sample">
         <div class="triangle-widget">
@@ -105,6 +94,18 @@
           </div>
           <noscript><p>Enable JavaScript to color the graph and check it in your browser.</p></noscript>
         </div>
+      </div>
+    </section>
+    <section class="home-quick-doors" aria-labelledby="quick-doors-title">
+      <div>
+        <p class="home-kicker">Choose a next step</p>
+        <h2 id="quick-doors-title">Your first result is the beginning.</h2>
+        <p>Try another exact activity, find a question by subject, or bring a claim of your own.</p>
+      </div>
+      <div class="home-quick-grid">
+        <a href="tools.html"><strong>Try an activity</strong><span>Color a graph or check an exact fraction.</span></a>
+        <a href="explore.html"><strong>Find a question</strong><span>Browse Collatz, Ising, geometry, fractions, and graphs.</span></a>
+        <a id="your-workspace" href="visitor/"><strong id="workspace-title">Check your own claim</strong><span>Save the statement and make a replayable receipt.</span></a>
       </div>
     </section>
 
@@ -146,7 +147,7 @@
         <div><a href="explore.html?case=ising-boundary-counts">See the Ising research <span aria-hidden="true">→</span></a><p>Compare a concrete board count with the broader research question.</p></div>
         <div><a href="explore.html#collaborate">Collaborate on MathCase <span aria-hidden="true">→</span></a><p>Suggest a question, help formalize a proof, or reproduce a result.</p></div>
       </div>
-      <details class="judge-disclosure">
+      <details id="judge-guide" class="judge-disclosure">
         <summary>Hackathon judge’s guide</summary>
         <p id="hero-title">MathCase pairs an AI proof attempt with Lean’s response. For a three-minute walkthrough, use the saved prime-divisibility case.</p>
         <ol>
@@ -154,7 +155,7 @@
           <li>Inspect the repaired proof in the same record. It uses the known Lean theorem <code>Nat.Prime.dvd_of_dvd_pow</code>.</li>
           <li><a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Remove the prime assumption.</a> The saved arithmetic example shows what fails when the divisor is 4.</li>
         </ol>
-        <p><a href="https://devpost.com/software/mathcase">MathCase on Devpost</a> · <a href="https://nebiusglobalaihackathon.devpost.com/details/dates">Official judging schedule</a></p>
+        <p><a href="https://devpost.com/software/mathcase">MathCase on Devpost</a> · <a href="https://youtu.be/-zTEJr35Q2k">Watch the submitted walkthrough ↗</a> · <a href="https://nebiusglobalaihackathon.devpost.com/details/dates">Official judging schedule</a></p>
       </details>
     </section>
   </main>

@@ -48,13 +48,17 @@ def run(viewport):
             page.goto(origin + "/mathcase/", wait_until="domcontentloaded")
             expect(page.locator("#triangle-check")).to_be_visible()
             expect(page.get_by_role("link", name="About the creator · contact Ryan")).to_be_visible()
-            initial_quick_box = page.locator(".home-quick-doors").bounding_box()
-            assert initial_quick_box and 0 <= initial_quick_box["y"] < viewport["height"], initial_quick_box
+            expect(page.get_by_role("link", name="Devpost judges")).to_be_visible()
+            board_box = page.locator(".puzzle-board").bounding_box()
+            assert board_box and 0 <= board_box["y"] < viewport["height"], board_box
             page.locator("#triangle-sample").click()
             check_status(page)
             sample_status = page.locator("#triangle-status").inner_text()
             quick_box = page.locator(".home-quick-doors").bounding_box()
-            assert quick_box and quick_box["y"] < viewport["height"], quick_box
+            assert quick_box and quick_box["y"] >= board_box["y"] + board_box["height"] - 1, (board_box, quick_box)
+            page.evaluate("window.scrollTo(0, 0)")
+            page.locator("#judge-guide > summary").click()
+            expect(page.get_by_role("link", name="Watch the submitted walkthrough ↗")).to_be_visible()
 
             # A pointer click must color an SVG line, and the numbered controls
             # must be able to complete a fresh coloring through the same state.
@@ -78,7 +82,8 @@ def run(viewport):
             result = {"viewport": [viewport["width"], viewport["height"]],
                       "sample": sample_status, "numbered": numbered_status,
                       "pointer_progress": "1 of 15 lines colored",
-                      "quick_doors_y": round(initial_quick_box["y"], 1)}
+                      "board_y": round(board_box["y"], 1),
+                      "quick_doors_y": round(quick_box["y"], 1)}
             context.close()
             browser.close()
             server.shutdown()

@@ -33,8 +33,6 @@
 .home-quick-grid a:hover { background: #203b37; }
 .home-quick-grid strong { font-size: .95rem; }
 .home-quick-grid span { color: #c6d1cb; font-size: .82rem; line-height: 1.35; }
-.puzzle-intro .home-quick-doors { display: block; margin-top: 1.35rem; padding: .85rem 1rem; }
-.puzzle-intro .home-quick-grid { grid-template-columns: 1fr; gap: .45rem; margin-top: .8rem; }
 .home-section { border-top: 1px solid #57645d; padding: clamp(1.6rem, 3.6vw, 2.8rem) 0; }
 .home-section h2 { margin: 0 0 1.2rem; color: #fcf2df; font: 400 clamp(1.85rem, 3vw, 2.8rem)/1.12 Georgia,serif; letter-spacing: -.035em; }
 .home-section p:not(.home-kicker), .judge-disclosure li { color: #c6d1cb; line-height: 1.6; }
@@ -78,6 +76,7 @@
   .byline { margin-top: .65rem; }
   .home-paths, .home-links { gap: 1.35rem; }
   .home-quick-grid { grid-template-columns: 1fr; }
+  .puzzle > .home-quick-doors .home-quick-grid { grid-template-columns: 1fr; }
   .research-notation { display: none; }
   .home-footer { flex-wrap: wrap; gap: .7rem; }
 }
