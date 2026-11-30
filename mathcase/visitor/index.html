@@ -8,11 +8,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="workbench.css?v=20261130-board">
+  <link rel="stylesheet" href="workbench.css?v=20261130-fraction">
   <link rel="stylesheet" href="../board-view.css?v=20261130-board">
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
-  <script defer src="workbench.js?v=20261130-board"></script>
+  <script defer src="fraction-receipt.js"></script>
+  <script defer src="workbench.js?v=20261130-fraction"></script>
 </head>
 <body>
   <a class="skip" href="#board">Skip to your board</a>
@@ -44,6 +45,18 @@
           </div>
         </div>
       </header>
+      <p id="fraction-open-status" class="feedback" role="status"></p>
+      <section id="fraction-result" class="fraction-result" aria-labelledby="fraction-result-title" hidden>
+        <h2 id="fraction-result-title" tabindex="-1">Fraction receipt</h2>
+        <p id="fraction-equation"></p>
+        <p id="fraction-verdict" role="status"></p>
+        <button type="button" class="secondary" id="download-fraction" disabled>Download fraction receipt</button>
+        <details id="fraction-calculation" hidden>
+          <summary>See the exact calculation</summary>
+          <p id="fraction-cross-products"></p>
+          <p>Receipt SHA-256 <code id="fraction-fingerprint"></code></p>
+        </details>
+      </section>
       <div class="paper board-surface">
         <div class="label-row">
           <label for="case-title">Short name for this claim</label>
@@ -58,8 +71,10 @@
       <div class="board-files" aria-label="Claim files">
         <button class="secondary" id="export-case" type="button">Save the whole claim</button>
         <button class="secondary" id="import-case" type="button">Open a saved claim</button>
+        <button class="secondary" id="import-fraction" type="button">Open a fraction receipt</button>
         <a href="#library-heading">Saved claims</a>
         <input type="file" accept=".json,application/json" id="case-file" hidden>
+        <input type="file" accept=".json,application/json" id="fraction-file" hidden>
         <p id="case-export-status" role="status"></p>
       </div>
       <details class="proof-workflow" id="proof-tools">

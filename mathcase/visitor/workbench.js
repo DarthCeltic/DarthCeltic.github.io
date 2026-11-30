@@ -46,6 +46,7 @@ const starters = {
 let activeId = "";
 let comparison = 0;
 let targetComparison = 0;
+let fractionComparison = 0;
 
 function readCase(value) {
   if (!value) return null;
@@ -261,7 +262,39 @@ function openCase(id) {
   updateActions();
   compareReceipt();
   compareTarget();
+  compareFractionReceipt();
+  fractionStatus();
   report();
+}
+
+async function compareFractionReceipt() {
+  const revision = ++fractionComparison;
+  const receipt = active()?.fractionReceipt;
+  elements["fraction-result"].hidden = !receipt;
+  elements["download-fraction"].disabled = true;
+  elements["fraction-calculation"].hidden = true;
+  if (!receipt) return;
+
+  elements["fraction-equation"].textContent = "";
+  elements["fraction-verdict"].textContent = "Checking the fraction receipt…";
+  try {
+    const result = await MathCaseFractionReceipt.verify(receipt);
+    if (revision !== fractionComparison) return;
+    const matches = result.receipt.verdict === "IDENTITY_VERIFIED";
+    elements["fraction-equation"].textContent = result.statement;
+    elements["fraction-verdict"].textContent = matches
+      ? "Verified. Both sides are equal."
+      : "Does not match. The two sides are unequal.";
+    elements["fraction-cross-products"].textContent = "After cross-multiplying: " +
+      result.left + (matches ? " = " : " ≠ ") + result.right;
+    elements["fraction-fingerprint"].textContent = result.receipt.receipt_sha256;
+    elements["download-fraction"].disabled = false;
+    elements["fraction-calculation"].hidden = false;
+  } catch {
+    if (revision === fractionComparison) {
+      elements["fraction-verdict"].textContent = "The saved fraction receipt could not be verified.";
+    }
+  }
 }
 
 async function compareTarget() {
@@ -591,6 +624,7 @@ elements["export-case"].addEventListener("click", () => {
     source: item.source,
     filename: filename(item),
     receipt: item.receipt || null,
+    ...(item.fractionReceipt ? { fraction_receipt: item.fractionReceipt } : {}),
     exported_at_utc: new Date().toISOString()
   };
   downloadText(filename(item).replace(/\.lean$/i, "") + ".mathcase.json", JSON.stringify(packet, null, 2) + "\n", "application/json;charset=utf-8");
@@ -618,12 +652,66 @@ elements["case-file"].addEventListener("change", async () => {
       typeof packet.theorem_name === "string" ? packet.theorem_name : "");
     item.notes = packet.working_notes || "";
     item.receipt = normalizeStoredReceipt(packet.receipt);
+    if (Object.hasOwn(packet, "fraction_receipt")) {
+      item.fractionReceipt = (await MathCaseFractionReceipt.verify(packet.fraction_receipt)).receipt;
+    }
     addCase(item);
     report("Imported as a new local case. Nothing in the file was executed.");
   } catch {
     report("Could not import this file as a MathCase case packet.", true);
   }
 });
+
+async function openFractionReceipt(value) {
+  const { receipt, statement } = await MathCaseFractionReceipt.verify(value);
+  const id = "fraction-" + receipt.receipt_sha256;
+  if (cases.has(id)) {
+    updateCase(id, { fractionReceipt: receipt });
+  } else {
+    const label = receipt.verdict === "IDENTITY_VERIFIED" ? "Equal fractions" : "Unequal fractions";
+    const item = newCase(label + " · 4/" + receipt.n, statement);
+    save({ ...item, id, fractionReceipt: receipt });
+  }
+  openCase(id);
+  elements["fraction-result-title"].focus();
+}
+
+function fractionStatus(message = "", error = false) {
+  elements["fraction-open-status"].textContent = message;
+  elements["fraction-open-status"].classList.toggle("error", error);
+}
+
+async function openLinkedFractionReceipt() {
+  if (!location.hash.startsWith("#fraction-receipt=")) return;
+  const hash = location.hash;
+  try {
+    await openFractionReceipt(MathCaseFractionReceipt.fromFragment(hash));
+    fractionStatus();
+  } catch {
+    fractionStatus("This fraction receipt link could not be verified.", true);
+  }
+  if (location.hash === hash) history.replaceState(null, "", location.pathname + location.search + "#board");
+}
+
+elements["import-fraction"].addEventListener("click", () => elements["fraction-file"].click());
+elements["fraction-file"].addEventListener("change", async () => {
+  const file = elements["fraction-file"].files[0];
+  elements["fraction-file"].value = "";
+  if (!file) return;
+  try {
+    if (file.size > 4096) throw new Error("Receipt is too large.");
+    await openFractionReceipt(JSON.parse(await file.text()));
+    fractionStatus();
+  } catch {
+    fractionStatus("This file could not be verified as a MathCase fraction receipt.", true);
+  }
+});
+elements["download-fraction"].addEventListener("click", () => {
+  const receipt = active()?.fractionReceipt;
+  if (receipt) downloadText("fraction-" + receipt.n + ".receipt.json",
+    JSON.stringify(receipt, null, 2) + "\n", "application/json;charset=utf-8");
+});
+window.addEventListener("hashchange", openLinkedFractionReceipt);
 
 function editorUrl() {
   const item = active();
@@ -821,6 +909,7 @@ window.addEventListener("storage", (event) => {
     updateActions();
     compareReceipt();
     compareTarget();
+    compareFractionReceipt();
   }
   renderCases();
 });
@@ -838,3 +927,4 @@ let savedGuideLevel = "new";
 try { savedGuideLevel = localStorage.getItem(guideLevelKey) || "new"; } catch { /* Use beginner guidance. */ }
 setGuideLevel(savedGuideLevel);
 restore();
+openLinkedFractionReceipt();
