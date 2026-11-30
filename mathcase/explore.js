@@ -73,7 +73,10 @@
       const title = byId("question-title");
       title.focus();
       title.scrollIntoView({ block: "start", behavior: "auto" });
-      window.scrollTo(0, Math.max(0, title.getBoundingClientRect().top + window.scrollY - 16));
+      window.scrollTo({
+        top: Math.max(0, title.getBoundingClientRect().top + window.scrollY - 16),
+        behavior: "instant",
+      });
     }
   }
 
