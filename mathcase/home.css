@@ -115,4 +115,5 @@
   .home-menu { position: static; }
   .home-menu > div { left: 0; right: auto; max-width: 100%; }
   .home-quick-doors { grid-template-columns: 1fr; gap: .8rem; }
+  .home-footer nav { flex-wrap: wrap; min-width: 0; max-width: 100%; }
 }
