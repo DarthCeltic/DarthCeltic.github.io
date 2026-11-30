@@ -60,3 +60,24 @@
   .proof-reader .case-number { width: 1.5rem; }
   .proof-reader .stage-head .result { margin-top: .3rem; }
 }
+
+.reader-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+}
+.proof-reader .reader-toolbar .case-nav { flex: 1 1 22rem; margin: 0 0 .75rem; }
+.proof-reader .reader-toolbar .board-view-switch { margin-bottom: .75rem; }
+.proof-reader .reader-nav .reader-board-link { border: 1px solid #d8be92; color: #ffdfa9; }
+:root[data-board-view="chalkboard"] .proof-reader .paper {
+  background: var(--chalk-surface);
+  color: var(--chalk-ink);
+  border-color: var(--chalk-line);
+  box-shadow: inset 0 0 0 4px #ffffff0a;
+}
+:root[data-board-view="chalkboard"] .proof-reader .paper :is(.math, .step h3) { color: var(--chalk-ink); }
+:root[data-board-view="chalkboard"] .proof-reader .paper :is(.statement, .step p) { color: var(--chalk-muted); }
+:root[data-board-view="chalkboard"] .proof-reader .paper :is(.step-kicker, .step .details summary) { color: var(--chalk-accent); }
+:root[data-board-view="chalkboard"] .proof-reader .paper .arithmetic-check { color: #203241; }

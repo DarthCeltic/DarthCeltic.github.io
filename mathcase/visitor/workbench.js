@@ -52,6 +52,7 @@ function readCase(value) {
   const item = JSON.parse(value);
   if (typeof item?.id !== "string" || typeof item.title !== "string" ||
       typeof item.statement !== "string" || typeof item.source !== "string") return null;
+  item.notes = typeof item.notes === "string" ? item.notes : "";
   item.formalTarget = typeof item.formalTarget === "string" ? item.formalTarget : "";
   item.theoremName = typeof item.theoremName === "string" ? item.theoremName : "";
   item.receipt = normalizeStoredReceipt(item.receipt);
@@ -60,7 +61,7 @@ function readCase(value) {
 
 function newCase(title = "", statement = "", source = "", filename = "", formalTarget = "", theoremName = "") {
   const id = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
-  return { id, title, statement, formalTarget, theoremName, source, filename, receipt: null };
+  return { id, title, statement, notes: "", formalTarget, theoremName, source, filename, receipt: null };
 }
 
 function save(item) {
@@ -77,7 +78,7 @@ function save(item) {
 
 function showSaveState() {
   const failed = unsaved.has(activeId);
-  elements["save-state"].textContent = failed ? "Browser save failed · copy your statement and download the source" : "Saved in this browser";
+  elements["save-state"].textContent = failed ? "Browser save failed. Save a claim file to keep your work." : "Saved in this browser";
   elements["save-state"].classList.toggle("error", failed);
 }
 
@@ -250,6 +251,7 @@ function openCase(id) {
   const item = active();
   elements["case-title"].value = item.title;
   elements.statement.value = item.statement;
+  elements["working-notes"].value = item.notes;
   elements["formal-target"].value = item.formalTarget || "";
   elements["theorem-name"].value = item.theoremName || "";
   elements.lean.value = item.source;
@@ -496,6 +498,10 @@ elements["case-title"].addEventListener("input", () => {
   renderCases();
   updateActions();
 });
+elements["working-notes"].addEventListener("input", () => {
+  updateCase(activeId, { notes: elements["working-notes"].value });
+});
+
 elements.statement.addEventListener("input", () => {
   updateCase(activeId, { statement: elements.statement.value });
   renderCases();
@@ -579,6 +585,7 @@ elements["export-case"].addEventListener("click", () => {
     id: item.id,
     title: item.title,
     statement: item.statement,
+    working_notes: item.notes,
     formal_target: item.formalTarget || "",
     theorem_name: item.theoremName || "",
     source: item.source,
@@ -587,7 +594,7 @@ elements["export-case"].addEventListener("click", () => {
     exported_at_utc: new Date().toISOString()
   };
   downloadText(filename(item).replace(/\.lean$/i, "") + ".mathcase.json", JSON.stringify(packet, null, 2) + "\n", "application/json;charset=utf-8");
-  elements["case-export-status"].textContent = "Case packet saved: plain claim, exact Lean proposition, proof draft (not a checked proof), and any visitor-supplied receipt.";
+  elements["case-export-status"].textContent = "Claim file saved with your notes, proof draft, and any attached receipt.";
 });
 
 elements["import-case"].addEventListener("click", () => elements["case-file"].click());
@@ -601,6 +608,7 @@ elements["case-file"].addEventListener("change", async () => {
     if (!new Set(["mathcase-visitor-case-v1", "mathcase-visitor-case-v2"]).has(packet?.schema_version) ||
         typeof packet.title !== "string" || typeof packet.statement !== "string" ||
         typeof packet.formal_target !== "string" || typeof packet.source !== "string" ||
+        (Object.hasOwn(packet, "working_notes") && (typeof packet.working_notes !== "string" || packet.working_notes.length > 40000)) ||
         packet.title.length > 400 || packet.statement.length > 40000 ||
         packet.formal_target.length > 40000 || packet.source.length > 2 * 1024 * 1024) {
       throw new Error("unsupported-shape");
@@ -608,6 +616,7 @@ elements["case-file"].addEventListener("change", async () => {
     const item = newCase(packet.title, packet.statement, packet.source,
       typeof packet.filename === "string" ? packet.filename : "ImportedCase.lean", packet.formal_target,
       typeof packet.theorem_name === "string" ? packet.theorem_name : "");
+    item.notes = packet.working_notes || "";
     item.receipt = normalizeStoredReceipt(packet.receipt);
     addCase(item);
     report("Imported as a new local case. Nothing in the file was executed.");
@@ -805,7 +814,7 @@ window.addEventListener("storage", (event) => {
   if (item.id === activeId && active().source !== item.source) closeEditor();
   cases.set(item.id, item);
   if (item.id === activeId) {
-    const fields = [[elements["case-title"], item.title], [elements.statement, item.statement], [elements["formal-target"], item.formalTarget || ""], [elements["theorem-name"], item.theoremName || ""], [elements.lean, item.source]];
+    const fields = [[elements["case-title"], item.title], [elements.statement, item.statement], [elements["working-notes"], item.notes], [elements["formal-target"], item.formalTarget || ""], [elements["theorem-name"], item.theoremName || ""], [elements.lean, item.source]];
     for (const [field, value] of fields) {
       if (field.value !== value.replace(/\r\n?/g, "\n")) field.value = value;
     }

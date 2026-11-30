@@ -220,3 +220,93 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
   .live-head .run-actions { width: 100%; max-width: 100%; justify-content: flex-start; }
   .lean-editor { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+.desk {
+  max-width: 75rem;
+  grid-template-areas: "library workspace";
+  grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.sheet { grid-area: workspace; border: 0; background: transparent; box-shadow: none; }
+.library { grid-area: library; padding-top: .65rem; }
+.board-current { font-weight: 750; text-decoration: underline !important; text-underline-offset: .25em; }
+#board { scroll-margin-block-start: 7rem; }
+#library-heading { scroll-margin-block-start: 1rem; }
+.board-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: .9rem;
+}
+.board-heading h1 { font: 600 clamp(1.75rem, 3.7vw, 2.55rem)/1.1 var(--serif); }
+.board-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.board-heading-actions .new-case { min-height: 2.7rem; }
+#board:focus-visible { outline: 2px solid #729180; outline-offset: .35rem; }
+.board-surface {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--paper);
+}
+.board-surface .label-row { flex-wrap: wrap; }
+.board-surface .title-input { margin-bottom: .65rem; }
+.board-surface .statement { min-height: 3.2em; }
+.board-surface .working-notes {
+  min-height: 5.2em;
+  margin-top: .45rem;
+  padding: .45rem .6rem;
+  border-color: var(--line);
+  font-family: var(--sans);
+  font-size: 1rem;
+}
+.board-surface label[for="working-notes"] { margin-top: .9rem; }
+:root[data-board-view="chalkboard"] .board-surface {
+  color-scheme: dark;
+  background: var(--chalk-surface);
+  color: var(--chalk-ink);
+  border-color: var(--chalk-line);
+}
+:root[data-board-view="chalkboard"] .board-surface :is(.title-input, .statement) { color: var(--chalk-ink); }
+:root[data-board-view="chalkboard"] .board-surface :is(label, .save-state),
+:root[data-board-view="chalkboard"] .board-surface input::placeholder,
+:root[data-board-view="chalkboard"] .board-surface textarea::placeholder { color: var(--chalk-muted); }
+:root[data-board-view="chalkboard"] .board-surface .save-state.error { color: #ffd09e; }
+:root[data-board-view="chalkboard"] .board-surface .working-notes { border-color: var(--chalk-line); background: #102c264a; }
+:root[data-board-view="chalkboard"] .board-surface :is(input, textarea):focus { outline-color: var(--chalk-accent); }
+.board-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .8rem;
+  margin: .75rem 0 1rem;
+}
+.board-files a { font-size: .9rem; }
+.board-files p { flex: 0 0 100%; font-size: .9rem; color: var(--muted); }
+#case-export-status:empty { display: none; }
+.proof-workflow { border: 1px solid var(--line); border-radius: .45rem; background: var(--paper); }
+.proof-workflow > summary { padding: .85rem 1rem; font-size: 1rem; }
+.proof-workflow > summary span { margin-left: .4rem; color: var(--muted); font-size: .84rem; font-weight: 400; }
+.proof-workflow[open] > summary { border-bottom: 1px solid var(--line); }
+.library .desk-welcome {
+  display: block;
+  padding: .8rem 0;
+  margin-top: .8rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+.library .desk-welcome p, .library .desk-help { margin-top: .6rem; }
+@media (max-width: 790px) {
+  .desk { grid-template-areas: "workspace" "library"; grid-template-columns: minmax(0, 1fr); }
+  .library { display: block; padding: .7rem 0 0; }
+  .cases { display: block; max-height: min(40vh, 22rem); border-top: 1px solid var(--line); }
+  .case-link { width: 100%; max-width: none; }
+}
+@media (max-width: 590px) {
+  .board-heading { margin-bottom: .75rem; }
+  .board-surface .statement { min-height: 3.6em; }
+  .board-surface .working-notes { min-height: 4.6em; }
+  .proof-workflow > summary span { margin-left: .3rem; }
+}

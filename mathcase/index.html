@@ -22,7 +22,7 @@
   <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="judging.css">
   <link rel="stylesheet" href="triangle.css">
-  <link rel="stylesheet" href="home.css?v=20261129-quick-doors">
+  <link rel="stylesheet" href="home.css?v=20261130-board-nav">
   <script defer src="activities-core.js"></script>
   <script defer src="triangle-game.js?v=20261129-hero-check"></script>
   <script defer src="case-desk-launch.js?v=20261123-case-routing"></script>
@@ -32,27 +32,27 @@
   <header class="home-header home-width">
     <a class="brand" href="/mathcase/" aria-label="MathCase home"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
     <nav aria-label="Main navigation">
+      <a class="main-board-link" href="visitor/#board">Your board</a>
       <a href="tools.html">Activities</a>
-      <a href="explore.html">Explore questions</a>
-      <a href="#judge-guide">Devpost judges</a>
-      <a href="/#projects">Projects</a>
+      <a href="explore.html">Explore</a>
+      <a href="work.html">Results</a>
+      <a href="#hero-title">Devpost judges</a>
       <details class="home-menu">
         <summary>More</summary>
         <div>
           <a href="cases.html">Math guide</a>
           <a href="results-index.html">Results and updates</a>
           <a href="subjects/">Research by subject</a>
-          <a href="work.html">Research results</a>
-          <a href="visitor/">Your proof</a>
-          <a href="visitor/teacher-guide.html">For teachers</a>
           <a href="frontier.html">Frontier math</a>
-          <a href="diagnostics.html">Diagnostics and lab notes</a>
+          <a href="replay.html">Replay explorer</a>
           <a href="knowledge-graph.html">Proof library</a>
           <a href="timeline.html">Timeline</a>
           <a href="roadmap.html">Open questions</a>
-          <a href="replay.html">Replay explorer</a>
-          <a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/INDEPENDENT_REVIEW_CHECKLIST.md" target="_blank" rel="noopener noreferrer">Reviewer checklist ↗</a>
-          <a href="#hero-title">Judge’s guide</a>
+          <a href="visitor/teacher-guide.html">For teachers</a>
+          <a href="diagnostics.html">Diagnostics and lab notes</a>
+          <a href="explore.html#collaborate">Collaborate</a>
+          <a href="/#projects">Portfolio</a>
+          <a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/INDEPENDENT_REVIEW_CHECKLIST.md">Reviewer checklist ↗</a>
         </div>
       </details>
     </nav>
@@ -65,7 +65,7 @@
         <h1 id="puzzle-title">Can six dots avoid a <em><span>one-color</span> triangle?</em></h1>
         <p class="puzzle-question">Every pair of dots is connected. Can you color the lines so that every triangle uses both red and blue?</p>
         <p id="triangle-help">Tap a line to switch its color, then check your work. You can also edit each line by number.</p>
-        <p class="byline"><a href="/#contact">About the creator · contact Ryan</a></p>
+        <a class="home-board-action" href="visitor/#board">Open your board <span aria-hidden="true">→</span></a>
       </div>
       <div class="puzzle-board" data-start-coloring="sample">
         <div class="triangle-widget">
@@ -98,14 +98,12 @@
     </section>
     <section class="home-quick-doors" aria-labelledby="quick-doors-title">
       <div>
-        <p class="home-kicker">Choose a next step</p>
-        <h2 id="quick-doors-title">Your first result is the beginning.</h2>
-        <p>Try another exact activity, find a question by subject, or bring a claim of your own.</p>
+        <h2 id="quick-doors-title">Keep going</h2>
       </div>
       <div class="home-quick-grid">
         <a href="tools.html"><strong>Try an activity</strong><span>Color a graph or check an exact fraction.</span></a>
         <a href="explore.html"><strong>Find a question</strong><span>Browse Collatz, Ising, geometry, fractions, and graphs.</span></a>
-        <a id="your-workspace" href="visitor/"><strong id="workspace-title">Check your own claim</strong><span>Save the statement and make a replayable receipt.</span></a>
+        <a id="your-workspace" href="visitor/#board"><strong id="workspace-title">Work on your own claim</strong><span>Write on your board and save a check.</span></a>
       </div>
     </section>
 
@@ -130,17 +128,16 @@
 
     <section class="home-section research-strip" aria-labelledby="latest-title">
       <div>
-        <p class="home-kicker">From the research notebook · November 29, 2026</p>
-        <h2 id="latest-title">What happens when the square grid gets diagonal links?</h2>
-        <p>On a 4×5 triangular grid that wraps at the edges, two exact methods agree on all 184,756 half-filled boards. Three neighboring counts fail the log-concavity test.</p>
-        <a href="ising-triangular-4x5/">See the counts and run the check <span aria-hidden="true">→</span></a> · <a href="work.html#collatz-13-of-22">Earlier update: Collatz first drop</a> · <a href="results-index.html">Browse dated updates <span aria-hidden="true">→</span></a>
+        <p class="home-kicker">Ising research · November 30, 2026</p>
+        <h2 id="latest-title">How narrow can the wrapped grid be?</h2>
+        <p>In the proof now open for review, the three boundary-count formulas for a 12-row triangular grid start at 16 columns. The packet includes the argument, exact counts near the boundary, and Python replay commands.</p>
+        <a href="https://github.com/DarthCeltic/MathCase/blob/50699bb045d4acfe4384f8a250133b5da305ef28/reproduction/ising-triangular-fixed-height-v1/uniform-presence-width-review-v1/START-HERE.md">Review the proof and run the checks <span aria-hidden="true">→</span></a> · <a href="ising-triangular-4x5/">Try the 4×5 example</a> · <a href="results-index.html">Dated updates</a>
       </div>
-      <div class="research-notation" aria-hidden="true"><span>40 → 204 → 1,160</span><small>Three neighboring counts on the wrapped grid</small></div>
+      <div class="research-notation" aria-hidden="true"><span>12 × 16</span><small>First covered board at height 12</small></div>
     </section>
 
     <section class="home-section home-library" aria-labelledby="browse-title">
-      <h2 id="browse-title">Choose your next step</h2>
-      <p>Read the guide, inspect the research, or work with the public evidence after you have tried the first check.</p>
+      <h2 id="browse-title">Guides and research</h2>
       <div class="home-links">
         <div><a href="cases.html">Read the math guide <span aria-hidden="true">→</span></a><p>Use familiar subject names and worked examples to choose a route.</p></div>
         <div><a href="work.html">Read the research results <span aria-hidden="true">→</span></a><p>See what was checked, what was only finite, and what remains open.</p></div>

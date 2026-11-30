@@ -1,0 +1,40 @@
+/* Shared board treatments for the saved proof and your own work. */
+:root {
+  --chalk-surface: #173a34;
+  --chalk-ink: #fff4dc;
+  --chalk-muted: #c9ddd0;
+  --chalk-line: #759a88;
+  --chalk-accent: #ffd6a6;
+}
+
+.board-view-switch {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: .25rem;
+  padding: .2rem;
+  border: 1px solid #759a88;
+  border-radius: .4rem;
+  background: #183630;
+  color: #eef1e3;
+}
+.board-view-switch[hidden] { display: none; }
+.board-view-switch button {
+  min-height: 2.4rem;
+  padding: .35rem .65rem;
+  border: 1px solid transparent;
+  border-radius: .25rem;
+  background: transparent;
+  color: inherit;
+  font: 650 .83rem/1.15 ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+}
+.board-view-switch button:hover { border-color: #c2bd9f; }
+.board-view-switch button[aria-pressed="true"] {
+  background: #fff0d6;
+  color: #203b33;
+}
+.board-view-switch button:focus-visible {
+  outline: 2px solid #ffd6a6;
+  outline-offset: 1px;
+}

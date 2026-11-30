@@ -105,7 +105,6 @@
       const summary = make("summary", "", "Read the rejected code and Lean’s error");
       const note = make("p", "", "First attempt by NVIDIA Nemotron on Nebius. The letter h stands for the fact that the divisor divides the square.");
       const errorLabel = make("p", "", "Saved Lean error excerpt");
-      errorLabel.style.color = "#334958";
       detail.append(summary, note, make("pre", "", failure.candidate), errorLabel, make("pre", "", failure.lean_error_excerpt));
       stepArea.append(detail);
     }

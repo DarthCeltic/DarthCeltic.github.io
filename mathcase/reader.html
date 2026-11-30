@@ -9,9 +9,11 @@
   <meta name="theme-color" content="#0b1a27">
   <title>MathCase · Saved proof journey</title>
   <link rel="icon" href="/mathcase/assets/mathcase-branding-kit/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/mathcase/app.css">
+  <link rel="stylesheet" href="/mathcase/app.css?v=20261130-board">
+  <link rel="stylesheet" href="/mathcase/board-view.css?v=20261130-board">
   <script defer src="/mathcase/saved-demo/public-reader-data.js"></script>
-  <script defer src="/mathcase/app.js?v=20261124-reading"></script>
+  <script defer src="/mathcase/board-view.js?v=20261130-board"></script>
+  <script defer src="/mathcase/app.js?v=20261130-board"></script>
 </head>
 <body class="proof-reader">
   <a class="skip-reader" id="skip-reader" href="#case-stage">Skip to the proof</a>
@@ -22,10 +24,10 @@
         <span>Math<span class="brand-accent">Case</span><small>Saved proof journey</small></span>
       </a>
       <nav class="reader-nav" aria-label="Site navigation">
-        <a href="/mathcase/">Home</a>
-        <a href="/mathcase/cases.html">Math guide</a>
+        <a class="reader-board-link" href="/mathcase/visitor/#board">Your board</a>
+        <a href="/mathcase/tools.html">Activities</a>
+        <a href="/mathcase/explore.html">Explore</a>
         <a href="/mathcase/work.html">Results</a>
-        <a href="/mathcase/visitor/">Try your own proof</a>
       </nav>
     </header>
 
@@ -37,7 +39,13 @@
       </div>
     </section>
 
-    <nav class="case-nav" id="case-nav" aria-label="Saved cases"></nav>
+    <div class="reader-toolbar">
+      <nav class="case-nav" id="case-nav" aria-label="Saved cases"></nav>
+      <div class="board-view-switch" role="group" aria-label="Board appearance" data-board-view-switch hidden>
+        <button type="button" data-board-mode="chalkboard" aria-pressed="false">Chalkboard</button>
+        <button type="button" data-board-mode="whiteboard" aria-pressed="false">Whiteboard</button>
+      </div>
+    </div>
 
     <main class="case-stage" id="case-stage" tabindex="-1"></main>
     <noscript><p><a href="/mathcase/cases.html#five-levels">Read the prime-number explanation</a>. Turn on JavaScript to step through the saved attempts.</p></noscript>

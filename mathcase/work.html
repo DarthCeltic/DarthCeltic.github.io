@@ -9,7 +9,7 @@
   <title>MathCase | Math results and worked examples</title>
   <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="judging.css">
-  <link rel="stylesheet" href="home.css?v=20261124-portfolio-nav">
+  <link rel="stylesheet" href="home.css?v=20261130-board-nav">
   <link rel="stylesheet" href="results.css">
   <script defer src="collatz-step-example.js"></script>
   <script defer src="public-evidence.js"></script>
@@ -23,22 +23,27 @@
   <header class="home-header home-width">
     <a class="brand" href="/mathcase/" aria-label="MathCase home"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
     <nav aria-label="Main navigation">
+      <a class="main-board-link" href="visitor/#board">Your board</a>
       <a href="tools.html">Activities</a>
-      <a href="cases.html">Math guide</a>
+      <a href="explore.html">Explore</a>
+      <a aria-current="page" href="work.html">Results</a>
+      <a href="index.html#hero-title">Devpost judges</a>
       <details class="home-menu">
         <summary>More</summary>
         <div>
+          <a href="cases.html">Math guide</a>
           <a href="results-index.html">Results and updates</a>
-          <a aria-current="page" href="work.html">Research results</a>
-          <a href="visitor/">Your proof</a>
-          <a href="visitor/teacher-guide.html">For teachers</a>
+          <a href="subjects/">Research by subject</a>
           <a href="frontier.html">Frontier math</a>
-          <a href="diagnostics.html">Diagnostics and lab notes</a>
+          <a href="replay.html">Replay explorer</a>
+          <a href="knowledge-graph.html">Proof library</a>
           <a href="timeline.html">Timeline</a>
           <a href="roadmap.html">Open questions</a>
-          <a href="replay.html">Replay explorer</a>
-          <a href="index.html#hero-title">Judge’s guide</a>
-          <a href="/#projects">About Ryan</a>
+          <a href="visitor/teacher-guide.html">For teachers</a>
+          <a href="diagnostics.html">Diagnostics and lab notes</a>
+          <a href="explore.html#collaborate">Collaborate</a>
+          <a href="/#projects">Portfolio</a>
+          <a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/INDEPENDENT_REVIEW_CHECKLIST.md">Reviewer checklist ↗</a>
         </div>
       </details>
     </nav>
@@ -423,6 +428,7 @@
       <div class="result-reading">
         <div>
           <h2 id="ising-counts-title">What do all configurations of a small Ising grid look like?</h2>
+          <p><strong>Triangular grids.</strong> The new review draft extends the three half-filled boundary counts to even widths <var>C</var> ≥ <var>h</var> + 3. The written argument and finite checks are ready for outside proof review. <a href="https://github.com/DarthCeltic/MathCase/blob/50699bb045d4acfe4384f8a250133b5da305ef28/reproduction/ising-triangular-fixed-height-v1/uniform-presence-width-review-v1/START-HERE.md">Start the independent replay <span aria-hidden="true">→</span></a></p>
           <p>On a fixed periodic 3×10 grid, two exact methods counted every one of the 1,073,741,824 spin configurations by energy and magnetization. All six minimum-energy configurations have fifteen spins up and fifteen spins down.</p>
           <p>Finite Ising energy counts are established work. MathCase’s public contribution here is an exact joint energy/magnetization table and a reproducible check of that table.</p>
           <p>On a periodic 4×3 grid with five spins up, <a href="https://github.com/DarthCeltic/MathCase/tree/2464aeb30a9192adbd9227996ab7d933ef8dff00/reproduction/ising-profile-log-concavity-counterexample-v1">the counts at 14, 16, and 18 broken bonds are 276, 60, and 24</a>, giving a finite counterexample to log-concavity.</p>
