@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\title{Failure of boundary-count log-concavity\\at fixed density on discrete tori}
+\author{Ryan (DarthCeltic)\\Independent researcher, MathCase}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a fixed number of marked vertices of a discrete torus, count the
+configurations at each attainable edge-boundary size. On every rectangular
+square-lattice torus with both periods even and at least six, the half-filled histogram fails
+log-concavity at three consecutive even boundary sizes whose counts are
+strictly positive. We prove this by counting small balanced perturbations of a
+checkerboard; only leading and trailing zero bins are trimmed, and every
+interior bin (including an interior zero) is retained. If both periods are at
+least eight, we give exact counts at all three positions. A second argument at
+the minimum-boundary end gives a gap at any fixed rational density along a
+suitable family of growing rectangles. The fixed-magnetization energy-counting
+context has published antecedents. The underlying historical rows remain
+unavailable for direct comparison.
+\end{abstract}
+
+\section{Setup}
+
+Let \(G=C_r\square C_c\) be a simple rectangular torus with \(r,c\geq 3\)
+and \(N=rc\). For \(S\subseteq V(G)\), write \(\partial S\) for the edges
+with exactly one endpoint in \(S\). For \(0<k<N\) and an even integer \(b\),
+set
+\[
+A_k(b)=\#\{S\subseteq V(G): |S|=k,\ |\partial S|=b\}.
+\]
+Every vertex has degree four, so \(|\partial S|=4k-2|E(G[S])|\).
+We test log-concavity on the even boundary lattice by the inequality
+\(A_k(b)^2\geq A_k(b-2)A_k(b+2)\). Zero bins between occupied bins are
+included. The main theorem uses three strictly positive bins and hence also
+gives a failure if empty bins are omitted.
+
+These are joint energy and magnetization counts for the Ising model.
+Meissner et al.\ \cite{meissner} give a low-temperature expansion and periodic
+square counts at a fixed number of marked vertices. Hwang et al.\ \cite{hwang}
+describe the joint density of states \(g(M,E)\) for square and triangular
+lattices. Their exact periodic-square joint counts extend through side length
+10, with the 10x10 exact results displayed in Fig.~1(a), and their exact
+triangular counts extend through side length 9; larger systems use
+Wang--Landau estimates. This includes the 6x6, 8x8, and 10x10 half-filled
+quantities independently re-enumerated here, but the underlying historical rows
+were unavailable for direct comparison.
+For the square lattice the \(M=0\) slice has \(E=2N-2b\), where \(b\)
+is the cut size. With \(d=2N-b\) this is \(E=2d-2N\). The MathCase
+fixed-cardinality note \cite{fixedcard} recovers eleven of the periodic
+coefficient rows reported by Meissner et al.\ \cite{meissner} and studies
+the additional wrap effects of short periods. Here we
+hold the marked fraction at one half while both periods can grow.
+
+\section{An all-positive failure at half filling}
+
+\begin{theorem}\label{thm:half}
+Suppose \(r,c\) are even and at least six. Set
+\(B_d=A_{N/2}(2N-d)\). Then
+\[
+B_8=\frac{N^2}{2}-2N,\qquad B_{10}=32N,\qquad
+B_{12}\geq 2N(2N-32),\qquad B_{10}^2<B_8B_{12}.
+\]
+\end{theorem}
+
+\begin{proof}
+Take the black checkerboard class as the marked set and let \(F\) be the
+vertices whose marks change. The resulting set still has \(N/2\) marks
+exactly when \(F\) contains equally many vertices of both colors. Call such
+a set balanced. All \(2N\) edges cross the original checkerboard cut. An
+edge ceases to cross it exactly when one endpoint lies in \(F\). Thus the
+boundary deficit \(d\) equals \(|\partial F|\).
+
+Let \(p\) and \(q\) denote the numbers of rows and columns that contain both
+a member and a nonmember of \(F\). Each such cyclic line contributes at
+least two edges to \(\partial F\), so \(p+q\leq d/2\). At \(d=8,10\) there
+is a constant row and a constant column. Their values agree where they
+meet. Choose \(T=F\) or \(F^c\) so that the constant lines are empty in
+\(T\). The set \(T\) is balanced and lies in the intersection of the \(p\)
+mixed rows and \(q\) mixed columns. In particular
+\[
+ |T|\leq pq\leq \left\lfloor\frac{d^2}{16}\right\rfloor .
+\]
+Here \(T\) is the unique smaller representative of the complementary pair,
+since the upper bound is at most six and \(N\geq36\). Every such small
+set therefore represents two counted configurations.
+
+At \(d=8\), the even size of \(T\) is either two or four. The size-two
+sets consist of a black and a white vertex with no edge between them.
+There are \((N/2)^2-2N\) such pairs. At size four, the footprint bound
+forces a filled two-by-two footprint. Each occupied row and column has
+exactly two boundary edges, so the projections are consecutive pairs.
+There are \(N\) unit squares. Doubling the sum gives \(B_8\).
+
+At \(d=10\), size two gives at most eight boundary edges, so the size is
+four or six. Four vertices have three internal edges. The torus has no
+triangles, so the induced subgraph is a tree. A three-leaf star is
+unbalanced, leaving an induced path of length three. From each vertex there
+are \(4\cdot3\cdot3\) oriented non-backtracking walks of length three.
+They have four distinct vertices. Exactly eight of them have an edge
+joining their endpoints, since that edge closes a unit square.
+The remaining 28 walks count each induced path twice, giving \(14N\)
+balanced four-vertex sets. At size six the footprint has dimensions
+two by three or three by two and is filled. Each line contributes exactly
+two boundary edges, so the filled projections are consecutive. This gives
+\(2N\) balanced rectangles. Doubling the combined count gives \(B_{10}=32N\).
+
+For \(d=12\), take two graph edges such that their endpoints are distinct
+and there is no edge between the two pairs. Their four vertices are
+balanced and have boundary \(4\cdot4-2\cdot2=12\).
+For any first edge, the closed neighborhoods of its endpoints have
+at most eight vertices. At most 32 edges have an endpoint in their union.
+There are therefore at least \(2N-32\) choices for the second edge.
+Divide the ordered count by two to choose an unordered pair and multiply
+by two for complementary sets. This proves the stated bound on \(B_{12}\).
+
+Since \(N\geq36\), \(B_8\geq16N\) and \(B_{12}\geq80N\).
+Hence \(B_8B_{12}\geq1280N^2>1024N^2=B_{10}^2\).
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+If both periods are even and at least eight, then \(B_{12}=10N^2-54N\).
+\end{theorem}
+
+\begin{proof}
+For \(d=12\), the same mixed-line argument applies, with
+\(p+q\leq6\), since both side lengths exceed six. The even size of
+the smaller representative \(T\) is four, six, or eight.
+Write \(j\) for its number of induced edges.
+
+For four vertices, \(j=2\). Two disjoint edges with no edge between
+them give \(N(2N-23)=2N^2-23N\) sets. Indeed, the two closed
+neighborhoods of an edge cover eight vertices inducing nine edges.
+They are incident with \(4\cdot8-9=23\) distinct edges. The other
+possibility is a three-vertex path plus an isolated vertex. The isolated
+vertex must have the same checkerboard color as the center of the path.
+For a straight path, its two endpoints have seven neighbors in their
+union. For a right-angle path they have six. These unions are exactly
+the forbidden choices in the center's color class, including the center.
+There are \(2N\) straight paths and \(4N\) right-angle paths. This gives
+\(3N^2-38N\) path-plus-isolated sets and a total of \(5N^2-61N\)
+four-vertex sets.
+
+For six vertices, \(j=6\). A subset of five vertices induces at most
+five edges because a bipartite graph on five vertices with six edges is
+\(K_{2,3}\), and two vertices of this torus have at most two common
+neighbors. A largest component of size four contributes at most four edges and
+the remaining two vertices at most one. If the largest component has
+size three, each group of three contributes at most two edges.
+Thus \(T\) is connected and has a unique cycle. A six-cycle lifts to the
+square lattice, where it bounds a \(1\)-by-\(2\) rectangle of cells and has
+a chord. The unique cycle is therefore a unit square.
+The two additional vertices must have opposite colors.
+The eight outside neighbors of a square split four and four by color.
+From the 16 opposite-color pairs, exclude the four adjacent pairs.
+This gives 12 choices of two leaves. Alternatively choose one of the
+eight outside neighbors and then one of its two neighbors that lies outside
+the square and has no adjacency to the square. This gives 16 two-edge
+tails. The unique square identifies the placement, giving \(28N\) sets.
+
+For eight vertices, the footprint has dimensions \(2\) by \(4\), \(4\)
+by \(2\), or \(3\) by \(3\). The first two shapes must be full rectangles
+with consecutive projections. In the \(3\)-by-\(3\) case there is one
+missing vertex. The full rows and columns force consecutive projections,
+since every occupied line contributes exactly two boundary edges.
+The missing vertex must be a corner to keep each line within one run.
+Each of the four corner choices is balanced. This gives \(6N\) sets.
+
+Summing across the three sizes and doubling gives
+\(B_{12}=2(5N^2-61N+28N+6N)=10N^2-54N\).
+\end{proof}
+
+\section{A strip-boundary gap at other fixed densities}
+
+\begin{theorem}\label{thm:strip}
+Let \(c\geq r+2\), \(2\leq m\leq c-2\), and \(k=mr\).
+If
+\[
+ \min(k,rc-k)>\left\lfloor (r+1)^2/4\right\rfloor ,
+\]
+then \(A_k(2r)=c\), \(A_k(2r+2)=0\), and both \(A_k(2r+4)\) and
+\(A_k(2r+6)\) are positive. There are no configurations below boundary \(2r\).
+\end{theorem}
+
+\begin{proof}
+For a boundary at most \(2r+2\), the mixed row and column counts satisfy
+\(p+q\leq r+1\). There is a constant column because \(c>r+1\).
+If there is a constant row, the vertices of the opposite value all lie in
+the mixed-row/mixed-column intersection. Their number is at most
+\(\lfloor(r+1)^2/4\rfloor\), a contradiction.
+Thus all \(r\) rows are mixed and at most one column is mixed.
+A single mixed column would make the size of \(S\) indivisible by \(r\).
+All columns are consequently constant and the boundary is \(r\) times
+the number of transitions in their cyclic word. This number is positive
+and even, and \(4r>2r+2\). The word has exactly two transitions, so \(S\)
+is a stripe of \(m\) contiguous columns. There are \(c\) translations.
+
+In a stripe, a site on either side of an interface has three neighbors
+of its own type and one of the other type. Exchange one marked and one
+unmarked interface site that are nonadjacent to add four to the boundary.
+Exchange two adjacent sites across one interface to add six.
+In the latter case their common edge remains a disagreement, while each
+of the other six incident edges becomes a disagreement.
+Both exchanges preserve \(k\). The occupied bins at \(2r+4\) and \(2r+6\)
+also show that the missing bin is on the natural even lattice.
+\end{proof}
+
+\begin{corollary}
+For each rational \(0<\rho<1\), there is a family of tori with both periods
+growing and exactly \(\rho rc\) marks whose boundary counts fail
+log-concavity.
+\end{corollary}
+\begin{proof}
+Choose an integer \(a\geq2\) such that
+\(a\min(\rho,1-\rho)>1/4\). Take \(c=ar\) and let \(r\) grow through
+multiples of the denominator of \(\rho\). Then \(m=\rho c\) is an integer.
+For large enough \(r\), the area condition and all other hypotheses of
+Theorem~\ref{thm:strip} hold.
+\end{proof}
+
+\section{Checks, related results, and scope}
+
+A finite executable companion groups cyclic row and column supports by
+their induced adjacencies and their checkerboard parities. It enumerates
+every eligible small balanced set and independently counts stripe bins by
+cyclic transfer in the original spin coordinates. For example on \(8\)
+by \(8\), the counts at boundary sizes \(116,118,120\) are
+\(37504,2048,1920\). Separately, the \(6\)-by-\(6\) checker gives
+\(B_8=576\), \(B_{10}=1152\), and the matching lower bound
+\(B_{12}\geq3528\). The proofs above give the uniform
+statements. The computations check specific cases and their implementation.
+
+This is a finite-histogram statement. Edge isoperimetry on discrete
+tori has an extensive literature, including Carlson \cite{carlson}.
+Luo and Tian's recent preprints \cite{luooct,luonov} concern a different
+observable. In their November Theorem 1 the square-lattice pressure and
+magnetization satisfy no algebraic differential equation in the coupling
+at each fixed real nonzero dimensionless field.
+Here the fixed-density failure occurs near a boundary-count extreme.
+Behavior in the central region of the histogram at fixed density is
+a separate question.
+
+Related directions include the exact three-mark profiles, shortest cycles
+on other lattices, and the return to log-concavity at widths 25 through 27
+on the five-row, five-mark board. The high-boundary argument above
+uses bipartiteness and half occupancy. Extending its positive-bin
+mechanism to other densities requires additional work.
+
+Salas \cite{salas} studies rectangular triangular tori at zero field.
+A companion finite check fixes ten marked sites on a \(4\times5\) triangular torus, with
+periodic right, down, and down-right edges. In the cut formulation of the
+bivariate Ising polynomial \cite{andrenmarkstrom}, two exact counts give
+\(A_{10}(18)=40\), \(A_{10}(20)=204\), and \(A_{10}(22)=1160\).
+Thus \(204^2<40\cdot1160\) on that graph.
+The \href{https://darthceltic.github.io/mathcase/ising-triangular-4x5/}
+{triangular-grid note} gives the histogram, executable check, and historical
+scope.
+
+\paragraph{Reproduction and research process.}
+The source, replay command, and citation metadata are available in
+\href{https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-fixed-density-log-concavity-v1}{the MathCase reproduction package}.
+A Lean 4.33.1 file checks the checkerboard cut identity and the strict
+inequality from the count hypotheses. The counting arguments are given
+in the written proof.
+OpenAI Codex agents assisted with discovery of the proofs, implementation
+of the exact checks, adversarial review, and preparation of the manuscript.
+Independent human proof review and priority review remain open.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{meissner}
+K.\,A. Meissner, D. Ircha, W. Olszewski, J. Ruta, and A. S{\l}apek,
+\emph{Ising Model with a Magnetic Field}, Journal of Statistical Physics
+190, 152 (2023).
+\href{https://doi.org/10.1007/s10955-023-03161-z}{doi:10.1007/s10955-023-03161-z}.
+
+\bibitem{fixedcard}
+Ryan (DarthCeltic), \emph{Fixed-cardinality edge histograms on wrapped
+rectangles}, MathCase research note, version 1 (2026).
+\href{https://github.com/DarthCeltic/MathCase/tree/1c9974b7cf3d9827046695b81702070d26583c89/reproduction/ising-fixed-cardinality-log-concavity-v1}{Repository and replay}.
+
+\bibitem{hwang}
+C.-O. Hwang, S.-Y. Kim, D. Kang, and J. M. Kim,
+\emph{Ising antiferromagnets in a nonzero uniform magnetic field},
+Journal of Statistical Mechanics: Theory and Experiment (2007), L05001.
+\href{https://doi.org/10.1088/1742-5468/2007/05/L05001}{doi:10.1088/1742-5468/2007/05/L05001}.
+
+\bibitem{andrenmarkstrom}
+D. Andr\'en and K. Markstr\"om,
+\emph{The bivariate Ising polynomial of a graph},
+Discrete Applied Mathematics 157 (2009), 2515--2524.
+doi:10.1016/j.dam.2009.02.021.
+
+\bibitem{salas}
+J. Salas,
+\emph{Exact finite-size-scaling corrections to the critical two-dimensional
+Ising model on a torus: II. Triangular and hexagonal lattices},
+Journal of Physics A 35 (2002), 1833.
+doi:10.1088/0305-4470/35/8/304.
+
+\bibitem{carlson}
+T.\,A. Carlson, \emph{The edge-isoperimetric problem for discrete tori},
+Discrete Mathematics 254 (2002), 33--49.
+\href{https://doi.org/10.1016/S0012-365X(01)00432-0}{doi:10.1016/S0012-365X(01)00432-0}.
+
+\bibitem{luooct}
+R. Luo and J. Tian, \emph{Droplets obstruct Onsager-type solutions of
+the Ising model in a magnetic field}, preprint (2026).
+\href{https://arxiv.org/abs/2610.20569}{arXiv:2610.20569}.
+
+\bibitem{luonov}
+R. Luo and J. Tian, \emph{Galois conjugation, droplet growth, and the
+differential transcendence of the Ising model in nonzero field},
+preprint (2026).
+\href{https://arxiv.org/abs/2611.08033}{arXiv:2611.08033}.
+\end{thebibliography}
+
+\end{document}

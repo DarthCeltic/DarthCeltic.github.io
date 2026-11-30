@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "all_vertices_degree_6": true,
+    "damaged_control_differs": true,
+    "damaged_same_total": true,
+    "direct_transfer_match": true,
+    "edge_count": 60,
+    "expected_dip_bins": {
+      "18": 40,
+      "20": 204,
+      "22": 1160
+    },
+    "expected_dip_match": {
+      "18": true,
+      "20": true,
+      "22": true
+    },
+    "half_filled_total": true,
+    "vertex_count": 20
+  },
+  "damaged_without_diagonals_histogram": {
+    "10": 44,
+    "12": 260,
+    "14": 2960,
+    "16": 10380,
+    "18": 30880,
+    "20": 48442,
+    "22": 46640,
+    "24": 29000,
+    "26": 11740,
+    "28": 3200,
+    "30": 960,
+    "32": 200,
+    "34": 40,
+    "36": 10
+  },
+  "direct_histogram": {
+    "18": 40,
+    "20": 204,
+    "22": 1160,
+    "24": 5240,
+    "26": 12160,
+    "28": 20940,
+    "30": 35080,
+    "32": 42040,
+    "34": 39360,
+    "36": 22500,
+    "38": 5680,
+    "40": 352
+  },
+  "graph": {
+    "cols": 5,
+    "directions": [
+      "right",
+      "down",
+      "down-right"
+    ],
+    "edges": 60,
+    "marked_vertices": 10,
+    "rows": 4
+  },
+  "schema": "mathcase-triangular-torus-4x5-half-fill-v1",
+  "source_sha256": "2dd75ecdf34959e01b60707518650fbbd2c04d30471f1d52d3f6af864d9c8fcb",
+  "status": "PASS_EXACT_INDEPENDENT_TRIANGULAR_ENUMERATION",
+  "transfer_histogram": {
+    "18": 40,
+    "20": 204,
+    "22": 1160,
+    "24": 5240,
+    "26": 12160,
+    "28": 20940,
+    "30": 35080,
+    "32": 42040,
+    "34": 39360,
+    "36": 22500,
+    "38": 5680,
+    "40": 352
+  }
+}

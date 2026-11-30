@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1823">
+  <meta name="author" content="Ryan (DarthCeltic)">
+  <meta name="description" content="An exact Ising count on a 4×5 triangular torus, with a Python replay, receipt, and references to earlier enumeration.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Ising counts on a 4×5 triangular grid · MathCase">
+  <meta property="og:description" content="Two exact methods agree on all 184,756 half-filled boards. See the three counts that fail the log-concavity test.">
+  <meta property="og:url" content="https://darthceltic.github.io/mathcase/ising-triangular-4x5/">
+  <link rel="canonical" href="https://darthceltic.github.io/mathcase/ising-triangular-4x5/">
+  <title>Ising counts on a 4×5 triangular grid · MathCase</title>
+  <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="../judging.css">
+  <link rel="stylesheet" href="../research.css">
+  <link rel="stylesheet" href="../research-reading.css">
+  <style>
+    .count-table { border-collapse: collapse; margin: 1rem 0; max-width: 100%; font-variant-numeric: tabular-nums; }
+    .count-table caption { text-align: left; margin-bottom: .45rem; }
+    .count-table th, .count-table td { padding: .45rem .75rem; border-bottom: 1px solid #51675c; text-align: right; }
+    .count-table th:first-child { text-align: left; }
+    .record-section .record-command { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="../" aria-label="MathCase home">
+      <img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42">
+      <span>MathCase<small>Research notebook</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="../">Home</a>
+      <a href="../results-index.html">Results</a>
+      <a href="../api/">Public data</a>
+    </nav>
+  </header>
+  <main class="shell reading-guide" id="main">
+    <article>
+      <header class="research-hero">
+        <p class="eyebrow">Ising model · Exact finite count</p>
+        <h1>Ising counts on a 4×5 triangular grid</h1>
+        <p>Mark 10 of 20 sites on a board that wraps at both edges. Count each link with one marked and one unmarked endpoint. Two exact counting methods agree across all 184,756 ways to mark the board.</p>
+        <p>Ryan (DarthCeltic) · <time datetime="2026-11-29">November 29, 2026</time></p>
+      </header>
+
+      <section class="record-section" aria-labelledby="three-counts">
+        <h2 id="three-counts">Three neighboring counts fail the test</h2>
+        <table class="count-table">
+          <caption>Even cut sizes around the failure</caption>
+          <thead><tr><th scope="col">Links that cross</th><th scope="col">18</th><th scope="col">20</th><th scope="col">22</th></tr></thead>
+          <tbody><tr><th scope="row">Ways to mark the board</th><td>40</td><td>204</td><td>1,160</td></tr></tbody>
+        </table>
+        <p>Log-concavity asks whether the middle count squared is at least the product of its neighbors. Here <strong>204² = 41,616 &lt; 46,400 = 40 × 1,160</strong>. This is a failure on this specific board.</p>
+        <details class="reading-details">
+          <summary>Which links count?</summary>
+          <p>From each site draw links right, down, and down-right, wrapping rows and columns. Count each undirected link once. The graph has 60 links and six at every site, so every cut size is even. With ten marked sites the magnetization is zero. In the convention where each equal-spin link contributes +1 and each unequal-spin link contributes −1, a cut of size <var>b</var> has exchange variable <var>E</var> = 60 − 2<var>b</var>.</p>
+        </details>
+      </section>
+
+      <section class="record-section" aria-labelledby="replay">
+        <h2 id="replay">Run the check</h2>
+        <p>Download the three files into one folder and run with Python 3.10 or later. The first command counts by listing all sets of ten sites and by building the same histograms from row masks. The second checks the published receipt.</p>
+        <div class="record-links">
+          <a href="verify_triangular_4x5.py" download>Python count</a>
+          <a href="verify_receipt.py" download>Receipt checker</a>
+          <a href="receipt.json" download>Full histogram and receipt</a>
+          <a href="SHA256SUMS">File checksums</a>
+        </div>
+        <pre class="record-command"><code>python -I -B verify_triangular_4x5.py
+python -I -B verify_receipt.py receipt.json --source verify_triangular_4x5.py</code></pre>
+        <p>Removing all 20 diagonal links preserves the number of ways to mark the board and changes the histogram. Altering the saved count at 20 also makes the receipt checker reject it.</p>
+      </section>
+
+      <section class="record-section" aria-labelledby="earlier-work">
+        <h2 id="earlier-work">Where this fits</h2>
+        <p>Hwang and colleagues used exact transfer calculations for the joint distribution of energy and magnetization on periodic <var>L</var> × <var>L</var> triangular lattices through side length nine. Andrén and Markström give the graph-polynomial interpretation of the same cut-size and marked-set-size counts. <a href="https://doi.org/10.1088/1742-5468/2007/05/L05001">Hwang et al. (2007)</a> · <a href="https://doi.org/10.1016/j.dam.2009.02.021">Andrén and Markström (2009)</a></p>
+        <details class="reading-details">
+          <summary>Earlier work on the geometry and energy counts</summary>
+          <p>Salas studied rectangular triangular tori at zero field, where the partition function sums over all spin counts. Beale computed exact energy distributions for the square lattice. <a href="https://doi.org/10.1088/0305-4470/35/8/304">Salas (2002), Section 2</a> · <a href="https://doi.org/10.1103/PhysRevLett.76.78">Beale (1996)</a></p>
+        </details>
+        <p>This MathCase note gives a fixed-spin-count example on one 4×5 triangular board. Historical priority for the example remains open.</p>
+        <p>The related MathCase paper derives results for rectangular <em>square-lattice</em> tori. The November 29 author revision adds the historical attribution and this separate triangular computation. <a href="../papers/ising-fixed-density/2026-11-29/paper.pdf">Read the revised manuscript (PDF)</a> · <a href="../papers/ising-fixed-density/2026-11-29/paper.tex">LaTeX source</a> · <a href="../papers/ising-fixed-density/2026-11-29/SHA256SUMS">Manuscript checksums</a> · <a href="https://aixiv.online/abs/2611.03408">aiXiv paper record</a></p>
+      </section>
+
+      <section class="record-section" aria-labelledby="cite">
+        <h2 id="cite">Cite this check</h2>
+        <p>Ryan (DarthCeltic), “Ising counts on a 4×5 triangular grid,” MathCase, November 29, 2026.</p>
+        <p>MathCase used OpenAI Codex to implement and check the computation. The Python files are provided under the site's Apache 2.0 license, and the manuscript is available under CC BY 4.0. <a href="/LICENSE">Apache 2.0</a> · <a href="/NOTICE">Project notice</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
