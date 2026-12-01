@@ -4,10 +4,12 @@ const SOURCE_SHA256 = "5c681f34857d51e38e23f8de86aeea29a38eb685c20a5d692d09ff32c
 const SOURCE_URL = "https://github.com/DarthCeltic/MathCase/blob/94d1f2cb9c7768df31e0766f5ef986cd5b270da9/reproduction/coordinate-right-triangle-midpoint-general-v1/GeometryGeneral.lean";
 const CHECKER_VERSION = "mathcase-coordinate-midpoint-case-v1";
 const DRAFT_KEY = "mathcase.visitor.midpoint.v1.draft";
+const FRAGMENT_PREFIX = "#midpoint-receipt=";
 const LIMIT = 1000000;
 const IDS = ["ax", "ay", "bx", "by", "cx", "cy"];
 const elements = Object.fromEntries(Array.from(document.querySelectorAll("[id]"), node => [node.id, node]));
 let lastReceipt = null;
+let fragmentLoadId = 0;
 
 function sortKeys(value) {
   if (Array.isArray(value)) return value.map(sortKeys);
@@ -19,6 +21,16 @@ function canonical(value) {
   const copy = JSON.parse(JSON.stringify(value));
   delete copy.receipt_sha256;
   return JSON.stringify(sortKeys(copy));
+}
+
+function fromFragment(hash) {
+  if (!hash.startsWith(FRAGMENT_PREFIX)) return null;
+  const token = hash.slice(FRAGMENT_PREFIX.length);
+  if (!/^[A-Za-z0-9_-]{1,4096}$/.test(token)) throw new Error("The midpoint receipt link is malformed.");
+  const normalized = token.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  const bytes = Uint8Array.from(atob(padded), character => character.charCodeAt(0));
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
 async function sha256(text) {
@@ -152,19 +164,34 @@ async function downloadReceipt() {
   elements["receipt-status"].textContent = "Saved the compact result receipt with the exact input, source hash, and arithmetic output.";
 }
 
+async function applyReceipt(receipt, isCurrent = () => true) {
+  if (!receipt || typeof receipt !== "object" ||
+      !/^[0-9a-f]{64}$/.test(String(receipt.receipt_sha256 || "").toLowerCase()) ||
+      receipt.schema_version !== "mathcase-coordinate-midpoint-receipt-v1" ||
+      receipt.checker_version !== CHECKER_VERSION) {
+    throw new Error("This is not a recognized MathCase midpoint receipt.");
+  }
+  if (await sha256(canonical(receipt)) !== String(receipt.receipt_sha256).toLowerCase()) {
+    throw new Error("The receipt fingerprint does not match its contents; it may be altered or incomplete.");
+  }
+  if (!isCurrent()) return;
+  if (receipt.theorem?.source_sha256 !== SOURCE_SHA256) throw new Error("This receipt was made by a different theorem source.");
+  const coordinates = [receipt.input?.A, receipt.input?.B, receipt.input?.C];
+  if (coordinates.some(point => !Array.isArray(point) || point.length !== 2) ||
+      coordinates.flat().some(value => !Number.isSafeInteger(value) || value < -LIMIT || value > LIMIT)) {
+    throw new Error("The receipt is missing valid integer coordinates.");
+  }
+  const points = { ax: receipt.input.A[0], ay: receipt.input.A[1], bx: receipt.input.B[0], by: receipt.input.B[1], cx: receipt.input.C[0], cy: receipt.input.C[1] };
+  const expected = receiptFor(points, calculate(points));
+  if (!expected || canonical(expected) !== canonical(receipt)) throw new Error("The stored result does not match a fresh calculation for its coordinates.");
+  for (const id of IDS) elements[id].value = points[id];
+  lastReceipt = receipt;
+  render(calculate(points), true);
+}
+
 async function loadReceipt(file) {
   try {
-    const receipt = JSON.parse(await file.text());
-    if (!receipt.receipt_sha256 || receipt.schema_version !== "mathcase-coordinate-midpoint-receipt-v1" || receipt.checker_version !== CHECKER_VERSION) throw new Error("This is not a recognized MathCase midpoint receipt.");
-    if (await sha256(canonical(receipt)) !== String(receipt.receipt_sha256).toLowerCase()) throw new Error("The receipt fingerprint does not match its contents; it may be altered or incomplete.");
-    if (receipt.theorem?.source_sha256 !== SOURCE_SHA256) throw new Error("This receipt was made by a different theorem source.");
-    if (!Array.isArray(receipt.input?.A) || !Array.isArray(receipt.input?.B) || !Array.isArray(receipt.input?.C) || [...receipt.input.A, ...receipt.input.B, ...receipt.input.C].some(value => !Number.isSafeInteger(value) || value < -LIMIT || value > LIMIT)) throw new Error("The receipt is missing valid integer coordinates.");
-    const points = { ax: receipt.input.A[0], ay: receipt.input.A[1], bx: receipt.input.B[0], by: receipt.input.B[1], cx: receipt.input.C[0], cy: receipt.input.C[1] };
-    const expected = receiptFor(points, calculate(points));
-    if (!expected || JSON.stringify(sortKeys(expected)) !== JSON.stringify(sortKeys(Object.fromEntries(Object.entries(receipt).filter(([key]) => key !== "receipt_sha256"))))) throw new Error("The stored result does not match a fresh calculation for its coordinates.");
-    for (const id of IDS) elements[id].value = points[id];
-    lastReceipt = receipt;
-    render(calculate(points), true);
+    await applyReceipt(JSON.parse(await file.text()));
   } catch (error) {
     elements["receipt-status"].textContent = error.message || "The receipt could not be loaded.";
     elements["receipt-status"].classList.add("error");
@@ -182,3 +209,19 @@ try {
   for (const id of IDS) if (typeof draft?.[id] === "string") elements[id].value = draft[id];
 } catch { /* Keep the visible worked example when browser storage is unavailable. */ }
 calculateAndRender();
+async function applyLinkedFragment() {
+  const hash = location.hash;
+  const requestId = ++fragmentLoadId;
+  if (!hash.startsWith(FRAGMENT_PREFIX)) return;
+  const isCurrent = () => requestId === fragmentLoadId && location.hash === hash;
+  try {
+    await applyReceipt(fromFragment(hash), isCurrent);
+  } catch (error) {
+    if (isCurrent()) {
+      elements["receipt-status"].textContent = error.message || "The receipt link could not be loaded.";
+      elements["receipt-status"].classList.add("error");
+    }
+  }
+}
+void applyLinkedFragment();
+window.addEventListener("hashchange", applyLinkedFragment);
