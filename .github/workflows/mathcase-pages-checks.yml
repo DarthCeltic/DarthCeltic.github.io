@@ -1,0 +1,40 @@
+name: MathCase Pages checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mathcase/**"
+      - "tests/**"
+      - "scripts/**"
+      - "test-*.cjs"
+      - ".github/workflows/mathcase-pages-checks.yml"
+  pull_request:
+    paths:
+      - "mathcase/**"
+      - "tests/**"
+      - "scripts/**"
+      - "test-*.cjs"
+      - ".github/workflows/mathcase-pages-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run MathCase public-reading checks
+        run: python -B tests/public_reading.py
+      - name: Run MathCase JavaScript checks
+        run: node --test tests/*.cjs test-*.cjs
