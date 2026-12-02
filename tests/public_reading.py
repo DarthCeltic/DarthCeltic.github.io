@@ -236,6 +236,27 @@ class PublicReadingTests(unittest.TestCase):
                 page = (root / name).read_text(encoding="utf-8")
                 self.assertIn("index.html#judge-guide", page)
 
+    def test_prime_examples_and_collatz_exponents_survive_plain_text_reading(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        prime = (root / "visitor" / "prime-envelope.html").read_text(encoding="utf-8")
+        home = (root / "index.html").read_text(encoding="utf-8")
+        intro = prime.split('class="prime-next-action"', 1)[1].split("</p>", 1)[0]
+        without_controls = re.sub(r"<button\b.*?</button>", "", intro, flags=re.S)
+        self.assertIn("p = 881", without_controls)
+        self.assertIn("p = 883", without_controls)
+        lift = home.split('id="c2-p1"', 1)[1].split("</div>", 1)[0]
+        self.assertIn("6^a &lt; 2^d", lift)
+
+    def test_homepage_exposes_contact_and_the_public_case_desk(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        home = (root / "index.html").read_text(encoding="utf-8")
+        hero = home.split('class="sc-hero"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('href="/#contact">Work with Ryan', hero)
+        self.assertIn('id="case-desk"', hero)
+        self.assertIn('href="reader.html?scope=public#case/hero-prime-divisibility-r1"', hero)
+        self.assertIn("Open the public Case Desk", hero)
+        self.assertIn("The full Case Desk workspace runs locally", hero)
+
 
 if __name__ == "__main__":
     unittest.main()

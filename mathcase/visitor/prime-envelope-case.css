@@ -4,7 +4,6 @@
 .prime-intro h1 { max-width: 23ch; font: 600 clamp(1.8rem, 4vw, 3.35rem)/1.08 Georgia, Cambria, serif; letter-spacing: -.035em; }
 .prime-lead { max-width: 75ch; font: 1.08rem/1.55 Georgia, Cambria, serif; }
 .prime-next-action { max-width: 75ch; padding: 12px 14px; border-left: 3px solid #c37732; background: #fffaf0; line-height: 1.55; }
-.example-link { border: 0; padding: 0; background: none; color: #075b60; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
 .prime-explain { max-width: 82ch; border-top: 1px solid #b7c4b8; padding-top: 11px; }
 .prime-explain summary { color: #075b60; font-weight: 700; }
 .prime-explain-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 12px; }

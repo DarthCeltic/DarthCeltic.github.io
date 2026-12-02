@@ -50,6 +50,7 @@
     <section class="explore-intro" aria-labelledby="explore-title">
       <h1 id="explore-title">Explore a math question</h1>
       <p>Try a small example, see how far the evidence goes, then choose what to investigate next.</p>
+      <p><a href="visitor/#board">Bring your own question to the board</a> · <a href="#collaborate">Collaborate</a></p>
     </section>
 
     <form id="question-filter" class="explore-filter" hidden>
@@ -63,7 +64,15 @@
     </form>
 
     <p id="catalog-status" role="status" aria-live="polite"></p>
-    <p id="catalog-fallback"><a href="cases.html">Open the math guide</a> to browse by subject.</p>
+    <section id="catalog-fallback" aria-labelledby="fallback-title">
+      <h2 id="fallback-title">Start with a worked question</h2>
+      <ul>
+        <li><a href="visitor/prime-envelope.html">Prime denominators</a> — compare a checked triple and a bounded exclusion.</li>
+        <li><a href="visitor/midpoint.html">Right-triangle midpoint</a> — test the distance from the midpoint to each vertex.</li>
+        <li><a href="tools.html#triangle-game">Six-dot triangle puzzle</a> — color the edges and check for a monochromatic triangle.</li>
+      </ul>
+      <p><a href="cases.html">Open the math guide</a> to browse by subject.</p>
+    </section>
     <div id="catalog-layout" class="explore-layout" hidden>
       <section class="explore-directory" aria-label="Matching questions">
         <button id="question-list-toggle" class="question-list-toggle" type="button" aria-expanded="false" aria-controls="question-list">Choose a question</button>
