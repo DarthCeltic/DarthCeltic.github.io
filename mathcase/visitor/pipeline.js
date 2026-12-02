@@ -161,6 +161,127 @@ window.MathCasePipeline = (() => {
     return names;
   }
 
+  // ---- Crossing routes ---------------------------------------------------
+  const MILE_KM = rat(1609344n, 1000000n); // exact by definition
+  const SPEED_TO_KMH = { "km/h": rat(1n), mph: MILE_KM, "m/s": rat(18n, 5n) };
+  const DISTANCE_TO_KM = { km: rat(1n), mi: MILE_KM, m: rat(1n, 1000n) };
+  const CROSSING_WORDS = /\b(intersect\w*|cross(?:es|ing)?|junction)\b/iu;
+  const MIDPOINT_WORDS = /\b(mid-?point|half-?way|middle)\b/iu;
+
+  function travelerMentions(text) {
+    const mentions = [];
+    const pattern = /\b(train|car|bus|truck|cyclist|bike|runner|walker|plane|ship|boat)\s+([A-Z0-9])\b/giu;
+    for (const match of text.matchAll(pattern)) {
+      // "the route of train A" refers to train A without making it the subject.
+      const before = text.slice(Math.max(0, match.index - 12), match.index).toLowerCase();
+      const object = /\b(of|with|than|past|to|toward|towards|behind|from)\s+(the\s+)?$/u.test(before);
+      mentions.push({ name: `${match[1].toLowerCase()} ${match[2].toUpperCase()}`, index: match.index, object });
+    }
+    return mentions;
+  }
+
+  // Attach each quantity to the traveler named most recently before it.
+  function quantitiesByTraveler(text, quantities) {
+    const mentions = travelerMentions(text);
+    const owners = new Map();
+    for (const q of quantities) {
+      const owner = mentions.filter((m) => m.index < q.index && !m.object).pop();
+      if (!owner) continue;
+      if (!owners.has(owner.name)) owners.set(owner.name, []);
+      owners.get(owner.name).push(q);
+    }
+    return owners;
+  }
+
+  const hoursAndMinutes = (hours) => {
+    const total = Math.round(hours * 60);
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return h ? `${h} h ${m} min` : `${m} min`;
+  };
+  const km = (x) => `${Math.round(x * 100) / 100} km`;
+
+  function crossingRoutes(text, quantities, base) {
+    if (!CROSSING_WORDS.test(text)) return null;
+    const owners = quantitiesByTraveler(text, quantities);
+    const travelers = [...owners.entries()]
+      .map(([name, list]) => ({
+        name,
+        speeds: list.filter((q) => q.kind === "speed"),
+        lengths: list.filter((q) => q.kind === "distance")
+      }))
+      .filter((t) => t.speeds.length === 1 && t.lengths.length === 1);
+    if (travelers.length !== 2 || !MIDPOINT_WORDS.test(text)) return null;
+    const angle = quantities.find((q) => q.kind === "angle");
+    const [A, B] = travelers;
+    const leg = (t) => {
+      const speedKmh = mul(t.speeds[0].value, SPEED_TO_KMH[t.speeds[0].unit]);
+      const routeKm = mul(t.lengths[0].value, DISTANCE_TO_KM[t.lengths[0].unit]);
+      const toCrossing = div(routeKm, rat(2n));
+      return { ...t, speedKmh, routeKm, toCrossing, arrival: div(toCrossing, speedKmh) };
+    };
+    const a = leg(A);
+    const b = leg(B);
+    const value = (x) => Number(x.n) / Number(x.d);
+    const cap = (s) => s[0].toUpperCase() + s.slice(1);
+    const converted = [a, b].filter((t) => t.speeds[0].unit !== "km/h")
+      .map((t) => `${t.speeds[0].raw} ${t.speeds[0].unit} = ${Math.round(value(t.speedKmh) * 1000) / 1000} km/h`);
+    const comparison = a.arrival.n * b.arrival.d - b.arrival.n * a.arrival.d;
+    const lhs = (t) => `(${leanNumber(t.toCrossing)} : ℚ) / (${leanNumber(t.speeds[0].value)} * ${leanNumber(SPEED_TO_KMH[t.speeds[0].unit])})`;
+    const rhs = (t) => `${leanNumber(t.toCrossing)} / (${leanNumber(t.speeds[0].value)} * ${leanNumber(SPEED_TO_KMH[t.speeds[0].unit])})`;
+    let target;
+    let verdictText;
+    let answer;
+    if (comparison === 0n) {
+      target = `${lhs(a)} = ${rhs(b)}`;
+      verdictText = "They collide at the crossing.";
+      answer = `Both reach town I after ${show(a.arrival)} hours (${hoursAndMinutes(value(a.arrival))}), so they collide there: ${cap(a.name)} has gone ${show(a.toCrossing)} km and ${b.name} ${show(b.toCrossing)} km.`;
+    } else {
+      const [first, second] = comparison < 0n ? [a, b] : [b, a];
+      target = `${lhs(first)} < ${rhs(second)}`;
+      const gapHours = value(second.arrival) - value(first.arrival);
+      const secondLeft = value(second.toCrossing) - value(second.speedKmh) * value(first.arrival);
+      verdictText = "They do not collide if they leave at the same time.";
+      answer = `${cap(first.name)} reaches town I after about ${hoursAndMinutes(value(first.arrival))}; ${second.name} needs about ${hoursAndMinutes(value(second.arrival))}. So ${first.name} passes the crossing about ${hoursAndMinutes(gapHours)} before ${second.name} arrives, when ${second.name} is still about ${km(secondLeft)} short of town I. They would collide only if ${first.name} left about ${hoursAndMinutes(gapHours)} later.`;
+    }
+    let closest = "";
+    if (angle) {
+      // Signed distances to the crossing; separation by the law of cosines.
+      const c = Math.cos((value(angle.value) * Math.PI) / 180);
+      const p0 = value(a.toCrossing); const pv = value(a.speedKmh);
+      const q0 = value(b.toCrossing); const qv = value(b.speedKmh);
+      const A2 = pv * pv + qv * qv - 2 * c * pv * qv;
+      const B1 = -2 * p0 * pv - 2 * q0 * qv + 2 * c * (p0 * qv + q0 * pv);
+      const C0 = p0 * p0 + q0 * q0 - 2 * c * p0 * q0;
+      const tStar = Math.max(0, -B1 / (2 * A2));
+      const sep = Math.sqrt(Math.max(0, A2 * tStar * tStar + B1 * tStar + C0));
+      closest = `Using the ${angle.raw}° angle between the routes (the law of cosines), the trains are closest after about ${hoursAndMinutes(tStar)}, about ${km(sep)} apart. This uses cos ${angle.raw}°, so it is approximate.`;
+    }
+    const source = `import Mathlib\n\n-- ${a.name}: ${a.speeds[0].raw} ${a.speeds[0].unit}, route ${a.lengths[0].raw} ${a.lengths[0].unit}; ${b.name}: ${b.speeds[0].raw} ${b.speeds[0].unit}, route ${b.lengths[0].raw} ${b.lengths[0].unit}.\n-- Town I is the midpoint of each route; 1 mile = 1.609344 km exactly.\n-- Each side is a train's time in hours to reach town I.\ntheorem mathcase_pipeline_claim : ${target} := by\n  norm_num\n`;
+    return {
+      ...base,
+      problemSubcategory: "rate, distance, time · crossing routes",
+      status: "READY_FOR_LEAN_CHECK",
+      deterministicVerdict: "DETERMINISTIC_SOLVED",
+      formalTarget: target,
+      leanSource: source,
+      teaching: `${verdictText} I read the routes as crossing at town I, the midpoint of each, with both trains leaving at the same time at constant speed. ${answer} ${closest} The arrival-time comparison is exact; the Lean candidate checks it.`.replace(/\s+/gu, " ").trim(),
+      breakdown: [
+        `${cap(a.name)}: ${a.speeds[0].raw} ${a.speeds[0].unit}, route ${a.lengths[0].raw} ${a.lengths[0].unit}. ${cap(b.name)}: ${b.speeds[0].raw} ${b.speeds[0].unit}, route ${b.lengths[0].raw} ${b.lengths[0].unit}.`,
+        ...(converted.length ? [`Same units: 1 mile = 1.609344 km exactly, so ${converted.join(" and ")}.`] : []),
+        `Distance to town I (the midpoint): ${a.name} ${show(a.toCrossing)} km; ${b.name} ${show(b.toCrossing)} km.`,
+        `Time to town I = distance ÷ speed: ${a.name} ≈ ${Math.round(value(a.arrival) * 1000) / 1000} h; ${b.name} ≈ ${Math.round(value(b.arrival) * 1000) / 1000} h.`,
+        `A collision needs both at town I at the same moment. ${verdictText}`,
+        ...(closest ? [closest] : [])
+      ],
+      questions: [
+        "Do both trains leave at the same time?",
+        "Is town I the midpoint of both routes, or only of one?",
+        ...(angle ? [`Is ${angle.raw}° the angle between the two routes where they cross?`] : [])
+      ]
+    };
+  }
+
   // ---- Motion: rate x time = distance ----------------------------------
   const MOTION_WORDS = /\b(train|car|bus|truck|cyclist|runner|walker|plane|ship|boat|travel(?:s|ing|led|ed)?|speed|velocity|km\/h|mph|meet|meets|collide|collision|crash|towards?|approach|catch(?:es)?\s+up|overtake)\b/iu;
   const SAME_DIRECTION = /\b(same\s+direction|catch(?:es|ing)?\s+up|overtake|overtakes|behind|ahead\s+of)\b/iu;
@@ -198,6 +319,13 @@ window.MathCasePipeline = (() => {
       aiGuidance: AI_GUIDANCE,
       events: [{ type: "intake", claim: text }]
     };
+
+    const crossing = crossingRoutes(text, quantities, base);
+    if (crossing) return crossing;
+    if (CROSSING_WORDS.test(text) && distances.length === 2) {
+      const index = missing.indexOf("which distance separates the starting points (I found more than one)");
+      if (index >= 0) missing[index] = "where each route meets the crossing (for example, its midpoint), so I can tell how far each train is from it";
+    }
 
     if (missing.length || angles.length) {
       const notes = [];

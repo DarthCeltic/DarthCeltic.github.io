@@ -73,3 +73,26 @@ test("arithmetic claims still use the exact arithmetic path", async () => {
   assert.equal(other.deterministicVerdict, "NOT_INTERPRETED");
   assert.ok(other.breakdown.length > 0);
 });
+
+test("crossing routes use the midpoint, convert miles exactly, and compare arrival times", async () => {
+  const state = await pipeline.start(
+    "If train a leaves city x at 26.66 mph, and travels the length of its route a total of 785 km, and train b leaves city y at 32.44 mph, and intersects the route of train a, while traveling a total of 940 km. The degree at which they intersect is the midpoint and it is represented at 32 degrees. The intersection is town l. Please indicate the distances and point of collision of both trains"
+  );
+  assert.equal(state.status, "READY_FOR_LEAN_CHECK");
+  assert.equal(state.deterministicVerdict, "DETERMINISTIC_SOLVED");
+  assert.equal(state.problemSubcategory, "rate, distance, time · crossing routes");
+  assert.equal(state.formalTarget, "(470 : ℚ) / ((811 / 25) * (25146 / 15625)) < (785 / 2) / ((1333 / 50) * (25146 / 15625))");
+  assert.match(state.teaching, /do not collide if they leave at the same time/);
+  assert.match(state.teaching, /Train B reaches town I after about 9 h 0 min; train A needs about 9 h 9 min/);
+  assert.match(state.teaching, /about 6\.24 km short of town I/);
+  assert.ok(state.breakdown.some((step) => /26\.66 mph = 42\.905 km\/h/.test(step)));
+});
+
+test("crossing trains that arrive together collide at the crossing", async () => {
+  const state = await pipeline.start(
+    "Train A travels at 60 km/h on a 240 km route and train B travels at 30 km/h on a 120 km route. Their routes intersect at the midpoint of each route. Where do they collide?"
+  );
+  assert.equal(state.deterministicVerdict, "DETERMINISTIC_SOLVED");
+  assert.equal(state.formalTarget, "(120 : ℚ) / (60 * 1) = 60 / (30 * 1)");
+  assert.match(state.teaching, /collide there/);
+});

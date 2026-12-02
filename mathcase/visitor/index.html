@@ -13,7 +13,7 @@
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
   <script defer src="fraction-receipt.js"></script>
-  <script defer src="pipeline.js?v=20261202-word-problems"></script>
+  <script defer src="pipeline.js?v=20261202-crossing-routes"></script>
   <script defer src="workbench.js?v=20261130-fraction"></script>
 </head>
 <body>
@@ -89,8 +89,9 @@
             <summary>Lean candidate and exact target</summary>
             <pre id="pipeline-target"></pre>
             <pre id="pipeline-source"></pre>
+            <button id="pipeline-open-lean" class="primary" type="button">Check it in Lean on this page</button>
             <button id="pipeline-copy-source" class="secondary" type="button">Copy Lean candidate</button>
-            <button id="pipeline-open-lean" class="secondary" type="button">Open in Lean editor</button>
+            <p class="pipeline-events">Checking sends this Lean code to the public editor at live.lean-lang.org. Read its Messages panel for Lean's verdict.</p>
           </details>
           <details>
             <summary>Keep going: add a result or report a problem</summary>

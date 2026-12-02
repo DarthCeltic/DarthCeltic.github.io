@@ -700,7 +700,20 @@ elements["pipeline-copy-source"]?.addEventListener("click", async () => {
   }
 });
 elements["pipeline-open-lean"]?.addEventListener("click", () => {
-  if (active()?.pipeline?.leanSource) window.open("https://live.lean-lang.org/#code=" + encodeURIComponent(active().pipeline.leanSource), "_blank", "noopener,noreferrer");
+  const item = active();
+  if (!item?.pipeline?.leanSource) return;
+  if (item.source !== item.pipeline.leanSource) {
+    updateCase(activeId, {
+      source: item.pipeline.leanSource,
+      formalTarget: item.pipeline.formalTarget || "",
+      theoremName: item.pipeline.formalTarget ? "mathcase_pipeline_claim" : ""
+    });
+    openCase(activeId);
+  }
+  const tools = document.getElementById("proof-tools");
+  if (tools) tools.open = true;
+  loadEditor("Checking the pipeline's Lean candidate in the embedded editor. Read its Messages panel: no errors and an axiom list without sorryAx means Lean accepted the exact statement.");
+  document.getElementById("live-panel")?.scrollIntoView({ block: "start" });
 });
 elements.cases.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-case-id]");
