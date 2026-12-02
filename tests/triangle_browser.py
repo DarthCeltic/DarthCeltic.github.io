@@ -49,13 +49,16 @@ def run(viewport):
             expect(page.locator("#triangle-check")).to_be_visible()
             expect(page.get_by_role("link", name="About the creator · contact Ryan")).to_be_visible()
             expect(page.get_by_role("link", name="Devpost judges")).to_be_visible()
+            # The verified-proof receipt leads the page; the puzzle follows the
+            # proof exchange further down.
+            receipt_box = page.locator(".sc-receipt").bounding_box()
+            assert receipt_box and 0 <= receipt_box["y"] < viewport["height"], receipt_box
             board_box = page.locator(".puzzle-board").bounding_box()
-            assert board_box and 0 <= board_box["y"] < viewport["height"], board_box
+            exchange_box = page.locator("#exchange").bounding_box()
+            assert board_box and exchange_box and board_box["y"] > exchange_box["y"], (exchange_box, board_box)
             page.locator("#triangle-sample").click()
             check_status(page)
             sample_status = page.locator("#triangle-status").inner_text()
-            quick_box = page.locator(".home-quick-doors").bounding_box()
-            assert quick_box and quick_box["y"] >= board_box["y"] + board_box["height"] - 1, (board_box, quick_box)
             page.evaluate("window.scrollTo(0, 0)")
             page.get_by_role("link", name="Devpost judges").click()
             assert page.locator("#judge-guide").evaluate("element => element.open")
@@ -84,7 +87,7 @@ def run(viewport):
                       "sample": sample_status, "numbered": numbered_status,
                       "pointer_progress": "1 of 15 lines colored",
                       "board_y": round(board_box["y"], 1),
-                      "quick_doors_y": round(quick_box["y"], 1)}
+                      "receipt_y": round(receipt_box["y"], 1)}
             context.close()
             browser.close()
             server.shutdown()
