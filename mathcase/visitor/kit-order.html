@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check the smallest number of packs to order, compare one pack fewer, and share a receipt anyone can replay.">
+  <meta name="theme-color" content="#122b36">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>How many packs should we order? · MathCase</title>
+  <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="workbench.css">
+  <link rel="stylesheet" href="kit-order.css">
+  <script defer src="kit-order.js"></script>
+</head>
+<body>
+  <a class="skip" href="#case-title">Skip to the case</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <a href="../" class="brand" aria-label="MathCase home"><img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" width="38" height="38" alt=""><span>Math<span>Case</span></span></a>
+      <nav class="tool-nav kit-nav" aria-label="MathCase pages">
+        <a href="./#board">Your board</a>
+        <a href="../explore.html">Explore</a>
+        <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">Connect your AI</a>
+      </nav>
+    </div>
+  </header>
+  <main class="kit-desk" aria-labelledby="case-title">
+    <header class="kit-intro">
+      <h1 id="case-title">How many packs should we order?</h1>
+      <p>Find the smallest order that covers your event. Try changing 120 usable kits to 130.</p>
+    </header>
+    <div class="kit-grid">
+      <section class="kit-panel kit-result" aria-labelledby="kit-answer">
+        <h2 id="kit-answer" tabindex="-1">Minimum order</h2>
+        <p class="kit-verification" id="kit-verification" role="status"></p>
+      </section>
+      <form id="kit-form" class="kit-panel" novalidate>
+        <h2>Your numbers</h2>
+        <div class="kit-inputs">
+          <label for="target-kits">Usable kits needed
+            <input id="target-kits" name="target_kits" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="120">
+          </label>
+          <label for="on-hand-kits">Usable kits on hand
+            <input id="on-hand-kits" name="on_hand_kits" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="9">
+          </label>
+          <label for="kits-per-pack">Kits per pack
+            <input id="kits-per-pack" name="kits_per_pack" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="18">
+          </label>
+          <label for="unusable-per-pack">Unusable kits per pack
+            <input id="unusable-per-pack" name="unusable_per_pack" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="3">
+          </label>
+        </div>
+        <label class="kit-assumption" for="loss-assumption">What does the unusable count mean?
+          <select id="loss-assumption" name="loss_assumption" aria-describedby="loss-help">
+            <option value="fixed-per-pack">Exactly this many in every pack</option>
+            <option value="average-or-unknown">Average or unknown</option>
+          </select>
+        </label>
+        <p class="kit-note" id="loss-help">A fixed count gives an exact minimum. An average alone cannot guarantee enough kits.</p>
+        <button class="primary" type="submit">Check minimum order</button>
+        <p class="kit-error" id="kit-error" role="alert" hidden></p>
+      </form>
+      <section class="kit-panel kit-evidence" id="kit-details" aria-label="Exact calculation and receipt" hidden>
+          <dl class="kit-steps">
+            <div><dt>Usable kits per pack</dt><dd id="kit-yield"></dd></div>
+            <div><dt>Usable kits still needed</dt><dd id="kit-deficit"></dd></div>
+            <div><dt>With the minimum order</dt><dd id="kit-total"></dd></div>
+            <div><dt>With one fewer pack</dt><dd id="kit-comparison"></dd></div>
+          </dl>
+          <details class="kit-share">
+            <summary>Share the checked result</summary>
+            <p class="kit-note">The link contains these inputs and steps. The board checks them again when opened.</p>
+            <label for="kit-link">Receipt link
+              <textarea id="kit-link" readonly rows="2" wrap="soft" spellcheck="false"></textarea>
+            </label>
+            <div class="kit-share-actions">
+              <button class="secondary" id="kit-copy" type="button">Copy link</button>
+              <a id="kit-open">Open receipt</a>
+            </div>
+            <p class="kit-note" id="kit-copy-status" role="status"></p>
+            <p class="kit-note">SHA-256 <code id="kit-hash"></code></p>
+          </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
