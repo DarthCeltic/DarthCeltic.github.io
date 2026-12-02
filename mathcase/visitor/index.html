@@ -13,7 +13,7 @@
   <meta property="og:description" content="Open the board to replay a shared result and see the exact calculation.">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="workbench.css?v=26723751">
+  <link rel="stylesheet" href="workbench.css?v=20261202-mobile1">
   <link rel="stylesheet" href="../board-view.css?v=20261130-board">
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
@@ -65,18 +65,6 @@
           <p id="fraction-cross-products"></p>
           <p>Receipt SHA-256 <code id="fraction-fingerprint"></code></p>
         </details>
-      </section>
-      <section class="board-start" id="board-start" aria-labelledby="board-start-title">
-        <div>
-          <h2 id="board-start-title">Start here</h2>
-          <p id="board-start-copy">Try a worked example, or type a question below. MathCase shows what it understood and how to check the answer.</p>
-        </div>
-        <div class="board-start-actions">
-          <a class="welcome-action" href="?starter=counterexample#case-title">Try the 4 and 2 example</a>
-          <a href="?starter=prime#case-title">Try the prime example</a>
-          <button class="text-action" id="start-formalize" type="button">Prepare a draft request</button>
-          <button class="text-action" id="start-new-case" type="button">Start a new claim</button>
-        </div>
       </section>
       <section class="pipeline-panel" aria-labelledby="pipeline-heading">
         <details id="pipeline-entry" open>
@@ -177,6 +165,18 @@
             <div id="pipeline-lean-content"></div>
           </details>
           <p class="pipeline-boundary">MathCase's arithmetic is exact, but an answer counts as verified only after Lean accepts it. MathCase never changes your words.</p>
+        </div>
+      </section>
+      <section class="board-start" id="board-start" aria-labelledby="board-start-title">
+        <div>
+          <h2 id="board-start-title">Start here</h2>
+          <p id="board-start-copy">Try a worked example, or type a question below. MathCase shows what it understood and how to check the answer.</p>
+        </div>
+        <div class="board-start-actions">
+          <a class="welcome-action" href="?starter=counterexample#case-title">Try the 4 and 2 example</a>
+          <a href="?starter=prime#case-title">Try the prime example</a>
+          <button class="text-action" id="start-formalize" type="button">Prepare a draft request</button>
+          <button class="text-action" id="start-new-case" type="button">Start a new claim</button>
         </div>
       </section>
       <div class="paper board-surface">

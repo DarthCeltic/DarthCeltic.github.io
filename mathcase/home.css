@@ -117,3 +117,54 @@
   .home-quick-doors { grid-template-columns: 1fr; gap: .8rem; }
   .home-footer nav { flex-wrap: wrap; min-width: 0; max-width: 100%; }
 }
+
+/* Compact first-screen layout for narrow phones. Keep every primary door visible
+   without forcing the page wider than the viewport. */
+.home { min-width: 0; overflow-x: visible; }
+.judge-disclosure-front {
+  margin: 0 0 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid #4f675e;
+  border-radius: .55rem;
+  background: #172a2b;
+}
+.judge-disclosure-front summary { color: #fcf2df; font-weight: 700; }
+.judge-disclosure-front p { margin: .8rem 0; }
+.sc-button-quiet { border-color: #60796d; color: #d6ddd4; }
+@media (max-width: 45rem) {
+  .home-width { width: calc(100% - 1.25rem); }
+  .home-header { align-items: center; gap: .45rem .7rem; }
+  .home-header .brand { min-width: 0; gap: .45rem; font-size: 1.15rem; }
+  .home-header nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    flex: 1 0 100%;
+    gap: .25rem;
+    margin: 0;
+  }
+  .home-header nav a, .home-header summary {
+    display: flex;
+    min-width: 0;
+    min-height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    padding: .45rem .2rem;
+    font-size: .72rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .home-header nav .main-board-link { padding: .45rem .2rem; }
+  .home-menu { min-width: 0; }
+  .home-menu > div { top: calc(100% + .25rem); left: 0; right: auto; width: min(20rem, calc(100vw - 1.25rem)); }
+  .judge-disclosure-front { margin-bottom: .75rem; padding: .65rem .75rem; }
+  .judge-disclosure-front p { margin: .65rem 0; }
+  .byline { display: flex; flex-wrap: wrap; gap: .3rem .65rem; line-height: 1.35; }
+  .byline-links, .byline-date { min-width: 0; }
+}
+@media (max-width: 22rem) {
+  .home-width { width: calc(100% - 1rem); }
+  .home-header nav a, .home-header summary { font-size: .68rem; }
+}

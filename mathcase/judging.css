@@ -21,9 +21,8 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   max-width: 100%;
-  overflow-x: hidden;
   background:
     radial-gradient(ellipse at 84% 0%, #a76d3d21 0, transparent 34rem),
     radial-gradient(ellipse at 6% 28%, #24516a30 0, transparent 33rem),

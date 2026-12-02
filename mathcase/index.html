@@ -20,10 +20,10 @@
   <meta name="twitter:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta name="twitter:image:alt" content="MathCase wordmark">
   <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="judging.css">
+  <link rel="stylesheet" href="judging.css?v=20261202-mobile1">
   <link rel="stylesheet" href="triangle.css">
-  <link rel="stylesheet" href="home.css?v=20261130-board-nav2">
-  <link rel="stylesheet" href="showcase.css?v=reader-release">
+  <link rel="stylesheet" href="home.css?v=20261202-mobile1">
+  <link rel="stylesheet" href="showcase.css?v=20261202-mobile1">
   <script defer src="activities-core.js"></script>
   <script defer src="triangle-game.js?v=20261129-hero-check"></script>
   <script defer src="case-desk-launch.js?v=20261123-case-routing"></script>
@@ -74,10 +74,19 @@
           <a class="sc-button sc-button-primary" href="visitor/#board">Try the board <span aria-hidden="true">→</span></a>
           <a class="sc-button" href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">Connect your AI</a>
           <a class="sc-button" href="#results">Browse results</a>
-        <a class="sc-button sc-button-quiet" href="#judge-guide">For judges: open the guide</a>
+          <a class="sc-button sc-button-quiet" href="#judge-guide">For judges: open the guide</a>
         </div>
-        <p class="byline"><a href="/#contact">Work with Ryan</a> · <a href="about.html">What Ryan built</a> · <a href="https://github.com/DarthCeltic/MathCase">Open source on GitHub</a> · <a href="api/">Data and replay routes</a><br>
-        Updated <time datetime="2026-12-02">Dec 2, 2026</time> · <a href="#judge-guide">Devpost judging deadline · <time datetime="2026-12-04T15:00:00-05:00">Friday, Dec 4 at 3 p.m. ET</time></a></p>
+        <p class="byline"><span class="byline-links"><a href="/#contact">Work with Ryan</a> · <a href="about.html">What Ryan built</a> · <a href="https://github.com/DarthCeltic/MathCase">Open source on GitHub</a> · <a href="api/">Data and replay routes</a></span> <span class="byline-date">Updated <time datetime="2026-12-02">Dec 2, 2026</time></span></p>
+        <details id="judge-guide" class="judge-disclosure judge-disclosure-front">
+          <summary>Judges: three-minute walkthrough</summary>
+          <p id="hero-title">MathCase pairs an AI proof attempt with Lean’s response. Use the saved prime-divisibility case for a short, evidence-first walkthrough.</p>
+          <ol>
+            <li><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Read the claim and the rejected attempt.</a> The candidate supplied divisibility where Lean expected primality.</li>
+            <li>Inspect the repaired proof in the same record. It uses the known Lean theorem <code>Nat.Prime.dvd_of_dvd_pow</code>.</li>
+            <li><a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Remove the prime assumption.</a> The saved arithmetic example shows what fails when the divisor is 4.</li>
+          </ol>
+          <p><a href="https://devpost.com/software/mathcase">MathCase on Devpost</a> · <a href="https://youtu.be/-zTEJr35Q2k">Watch the submitted walkthrough ↗</a> · <a href="https://nebiusglobalaihackathon.devpost.com/details/dates">Official judging schedule</a></p>
+        </details>
       </div>
 
       <aside class="sc-receipt" id="case-desk" aria-labelledby="receipt-heading">
@@ -96,17 +105,6 @@
         <p class="byline">Read selected saved cases here. The full Case Desk workspace runs locally.</p>
       </aside>
     </section>
-
-    <details id="judge-guide" class="judge-disclosure judge-disclosure-front">
-      <summary>Judges: three-minute walkthrough</summary>
-      <p id="hero-title">MathCase pairs an AI proof attempt with Lean’s response. Use the saved prime-divisibility case for a short, evidence-first walkthrough.</p>
-      <ol>
-        <li><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Read the claim and the rejected attempt.</a> The candidate supplied divisibility where Lean expected primality.</li>
-        <li>Inspect the repaired proof in the same record. It uses the known Lean theorem <code>Nat.Prime.dvd_of_dvd_pow</code>.</li>
-        <li><a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Remove the prime assumption.</a> The saved arithmetic example shows what fails when the divisor is 4.</li>
-      </ol>
-      <p><a href="https://devpost.com/software/mathcase">MathCase on Devpost</a> · <a href="https://youtu.be/-zTEJr35Q2k">Watch the submitted walkthrough ↗</a> · <a href="https://nebiusglobalaihackathon.devpost.com/details/dates">Official judging schedule</a></p>
-    </details>
 
     <section class="home-section sc-exchange" id="exchange" aria-labelledby="exchange-heading">
       <p class="home-kicker">The exchange, step by step</p>

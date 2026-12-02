@@ -413,3 +413,54 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
 .pipeline-local-setup ol { margin: 6px 0; padding-left: 1.2rem; display: grid; gap: 4px; }
 .pipeline-local-setup code { overflow-wrap: anywhere; }
 .pipeline-local-setup code, .pipeline-local code { padding: 1px 5px; border-radius: 4px; background: #e7ece4; color: var(--ink); font-size: .82rem; }
+
+/* Keep the board a working surface on narrow phones: the question and its
+   action come first, while examples, files, and proof detail remain reachable
+   without squeezing controls into a single line. */
+@media (max-width: 590px) {
+  .mast-inner { gap: 8px; padding-inline: 12px; }
+  .tool-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    flex: 0 0 100%;
+    gap: 4px;
+    margin: 0;
+  }
+  .tool-nav a {
+    display: flex;
+    min-width: 0;
+    min-height: 2.35rem;
+    align-items: center;
+    justify-content: center;
+    padding: .5rem .25rem;
+    font-size: .74rem;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .desk-link {
+    order: 0;
+    width: auto;
+    margin-left: auto;
+    padding: .25rem 0;
+    text-align: right;
+    font-size: .76rem;
+    white-space: nowrap;
+  }
+  .board-heading { align-items: flex-start; gap: .55rem; }
+  .board-heading h1 { font-size: 1.6rem; }
+  .board-heading-actions { width: 100%; display: grid; grid-template-columns: 1fr; gap: .4rem; }
+  .board-heading-actions .new-case { width: 100%; }
+  .board-view-switch { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+  .board-view-switch button { min-width: 0; padding: .55rem .3rem; font-size: .78rem; }
+  .pipeline-panel { padding: 10px 11px; }
+  .pipeline-entry-actions { display: grid; gap: 5px; }
+  .pipeline-entry-actions .welcome-action { width: 100%; text-align: center; }
+  .board-start-actions { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .board-start-actions > * { width: 100%; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+  .board-files { display: grid; grid-template-columns: 1fr; align-items: stretch; }
+  .board-files > * { width: 100%; text-align: center; }
+  .board-files p { width: auto; }
+  .fraction-result button { width: 100%; margin-top: .35rem; }
+}

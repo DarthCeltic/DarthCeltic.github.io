@@ -81,3 +81,20 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(roadmapHTML, /Read the public wiki/);
   assert.match(showcaseCSS, /font: 400 clamp\(1\.8rem, 3vw, 2\.75rem\)/);
 });
+
+test("the narrow first screen keeps the guide and board actions in a readable order", () => {
+  const homeHTML = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const homeCSS = fs.readFileSync(path.join(root, "home.css"), "utf8");
+  const judgingCSS = fs.readFileSync(path.join(root, "judging.css"), "utf8");
+  const workbenchCSS = fs.readFileSync(path.join(root, "visitor/workbench.css"), "utf8");
+
+  assert.equal((homeHTML.match(/id="judge-guide"/g) || []).length, 1);
+  assert.ok(homeHTML.indexOf('id="judge-guide"') < homeHTML.indexOf('<aside class="sc-receipt"'));
+  assert.match(homeHTML, /class="byline-links"/);
+  assert.match(homeHTML, /class="byline-date"/);
+  assert.doesNotMatch(judgingCSS, /min-width:\s*320px/);
+  assert.doesNotMatch(judgingCSS, /overflow-x:\s*hidden/);
+  assert.match(homeCSS, /\.home-header nav\s*\{[\s\S]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)/);
+  assert.match(workbenchCSS, /\.board-heading-actions\s*\{[\s\S]*grid-template-columns:\s*1fr/);
+  assert.match(workbenchCSS, /\.board-start-actions\s*\{[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+});
