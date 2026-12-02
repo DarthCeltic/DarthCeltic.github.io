@@ -71,7 +71,16 @@ window.MathCasePipeline = (() => {
     return Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
 
+  const AI_GUIDANCE = {
+    role: "Helper for the person, not a judge",
+    mustPreserve: ["the original wording", "every number and unit", "the stated assumptions"],
+    mayDo: ["explain each step", "ask about missing information", "propose an exact Lean statement for review"],
+    mustNotDo: ["invent missing numbers", "change the question", "call an answer verified without a Lean receipt"]
+  };
+
   function review(claim) {
+    const quantities = extractQuantities(claim);
+    const found = quantities.map(describeQuantity);
     return {
       schema: "mathcase-plain-pipeline-v1",
       claim,
@@ -79,15 +88,204 @@ window.MathCasePipeline = (() => {
       deterministicVerdict: "NOT_INTERPRETED",
       formalTarget: "",
       leanSource: "",
-      teaching: "I did not find a unique safe proposition. Define the objects, assumptions, and exact conclusion before asking Lean to check it.",
+      teaching: "I could not turn this into one exact statement yet. Name the objects, the assumptions, and the exact conclusion you want, and MathCase can propose a Lean statement for review.",
+      breakdown: [
+        found.length ? "Numbers I found: " + found.join("; ") + "." : "I found no numbers with units.",
+        "Next: say what each number measures and what you want to know.",
+        "Then: write the conclusion as one exact sentence, such as an equation or an inequality."
+      ],
       questions: ["What are the variables and domains?", "Which assumptions matter?", "What exact statement should Lean check?"],
+      aiGuidance: AI_GUIDANCE,
       events: [{ type: "intake", claim }]
     };
+  }
+
+  // ---- Exact rationals for word problems -------------------------------
+  const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+  const rat = (n, d = 1n) => { if (d === 0n) throw new Error("division by zero"); if (d < 0n) { n = -n; d = -d; } const g = gcd(n, d) || 1n; return { n: n / g, d: d / g }; };
+  const add = (x, y) => rat(x.n * y.d + y.n * x.d, x.d * y.d);
+  const sub = (x, y) => rat(x.n * y.d - y.n * x.d, x.d * y.d);
+  const mul = (x, y) => rat(x.n * y.n, x.d * y.d);
+  const div = (x, y) => rat(x.n * y.d, x.d * y.n);
+  const positive = (x) => x.n > 0n;
+  function parseDecimal(text) {
+    const [whole, fraction = ""] = text.split(".");
+    if (whole.length + fraction.length > 18) throw new Error("number too long");
+    return rat(BigInt(whole + fraction), 10n ** BigInt(fraction.length));
+  }
+  function show(x) {
+    if (x.d === 1n) return String(x.n);
+    const approx = Number(x.n) / Number(x.d);
+    const rounded = Math.round(approx * 1000) / 1000;
+    return `${x.n}/${x.d} (about ${rounded})`;
+  }
+  const leanNumber = (x) => (x.d === 1n ? String(x.n) : `(${x.n} / ${x.d})`);
+
+  // ---- Quantities with units -------------------------------------------
+  const UNIT_PATTERN = /(\d+(?:\.\d+)?)\s*(km\/h|km\/hr|kmh|kph|kilomet(?:er|re)s?\s+per\s+hour|mph|miles?\s+per\s+hour|m\/s|met(?:er|re)s?\s+per\s+second|kilomet(?:er|re)s?|km|miles?|mi|met(?:er|re)s?|m|hours?|hrs?|h|minutes?|mins?|degrees?|°)(?![a-z])/giu;
+  const UNIT_KIND = [
+    [/^(km\/h|km\/hr|kmh|kph|kilomet(er|re)s? per hour)$/u, "speed", "km/h"],
+    [/^(mph|miles? per hour)$/u, "speed", "mph"],
+    [/^(m\/s|met(er|re)s? per second)$/u, "speed", "m/s"],
+    [/^(km|kilomet(er|re)s?)$/u, "distance", "km"],
+    [/^(mi|miles?)$/u, "distance", "mi"],
+    [/^(m|met(er|re)s?)$/u, "distance", "m"],
+    [/^(h|hrs?|hours?)$/u, "time", "h"],
+    [/^(mins?|minutes?)$/u, "time", "min"],
+    [/^(°|degrees?)$/u, "angle", "°"]
+  ];
+  function extractQuantities(text) {
+    const result = [];
+    for (const match of String(text).matchAll(UNIT_PATTERN)) {
+      const unitText = match[2].toLowerCase().replace(/\s+/gu, " ");
+      const kind = UNIT_KIND.find(([pattern]) => pattern.test(unitText));
+      if (!kind) continue;
+      try {
+        result.push({ value: parseDecimal(match[1]), raw: match[1], kind: kind[1], unit: kind[2], index: match.index });
+      } catch { /* An oversized number stays in the text for review. */ }
+    }
+    return result;
+  }
+  const KIND_NAME = { speed: "a speed", distance: "a distance", time: "a time", angle: "an angle" };
+  const describeQuantity = (q) => `${q.raw}${q.unit === "°" ? "" : " "}${q.unit} (${KIND_NAME[q.kind]})`;
+  const SPEED_DISTANCE = { "km/h": "km", mph: "mi", "m/s": "m" };
+  const TIME_UNIT = { "km/h": "hours", mph: "hours", "m/s": "seconds" };
+
+  function travelerNames(text) {
+    const names = [];
+    const pattern = /\b(train|car|bus|truck|cyclist|bike|runner|walker|plane|ship|boat)\s+([A-Z0-9])\b/giu;
+    for (const match of text.matchAll(pattern)) {
+      const name = `${match[1].toLowerCase()} ${match[2].toUpperCase()}`;
+      if (!names.includes(name)) names.push(name);
+    }
+    return names;
+  }
+
+  // ---- Motion: rate x time = distance ----------------------------------
+  const MOTION_WORDS = /\b(train|car|bus|truck|cyclist|runner|walker|plane|ship|boat|travel(?:s|ing|led|ed)?|speed|velocity|km\/h|mph|meet|meets|collide|collision|crash|towards?|approach|catch(?:es)?\s+up|overtake)\b/iu;
+  const SAME_DIRECTION = /\b(same\s+direction|catch(?:es|ing)?\s+up|overtake|overtakes|behind|ahead\s+of)\b/iu;
+  const STAGGERED_START = /\b(later|earlier|head\s+start|after\s+\d|before\s+\d|leaves?\s+at|departs?\s+at|o'clock|\d{1,2}:\d{2})\b/iu;
+
+  function motion(text) {
+    if (!MOTION_WORDS.test(text)) return null;
+    const quantities = extractQuantities(text);
+    const speeds = quantities.filter((q) => q.kind === "speed");
+    const distances = quantities.filter((q) => q.kind === "distance");
+    const angles = quantities.filter((q) => q.kind === "angle");
+    const names = travelerNames(text);
+    const first = names[0] || "the first traveler";
+    const second = names[1] || "the second traveler";
+    const found = quantities.map(describeQuantity);
+    const missing = [];
+    if (speeds.length < 2) missing.push(`${speeds.length === 1 ? "the other traveler's" : "each traveler's"} speed`);
+    if (speeds.length > 2) missing.push("which two speeds belong to the two travelers (I found more than two)");
+    if (distances.length === 0) missing.push("the distance between the two starting points");
+    if (distances.length > 1) missing.push("which distance separates the starting points (I found more than one)");
+    const units = new Set(speeds.map((q) => q.unit));
+    if (units.size > 1) missing.push("one unit for both speeds (they are given in different units)");
+    const speedUnit = speeds[0]?.unit;
+    if (speedUnit && distances.length === 1 && distances[0].unit !== SPEED_DISTANCE[speedUnit]) {
+      missing.push(`the distance in ${SPEED_DISTANCE[speedUnit]} to match the speeds in ${speedUnit}`);
+    }
+    if (STAGGERED_START.test(text)) missing.push("each start time, since the travelers may not leave together");
+    const sameDirection = SAME_DIRECTION.test(text);
+
+    const base = {
+      schema: "mathcase-plain-pipeline-v1",
+      claim: text,
+      problemCategory: "Motion",
+      problemSubcategory: sameDirection ? "rate, distance, time · one catches up" : "rate, distance, time · two travelers",
+      aiGuidance: AI_GUIDANCE,
+      events: [{ type: "intake", claim: text }]
+    };
+
+    if (missing.length || angles.length) {
+      const notes = [];
+      if (angles.length) {
+        notes.push(`The ${angles.map((q) => q.raw + "°").join(", ")} angle suggests two routes that cross rather than one straight track. On crossing routes, the trains only collide if both reach the crossing at the same moment, so I need each train's distance to the crossing and its speed.`);
+      }
+      return {
+        ...base,
+        status: "NEEDS_FORMALIZATION_REVIEW",
+        deterministicVerdict: "NEEDS_MORE_INFORMATION",
+        formalTarget: "",
+        leanSource: "",
+        teaching: `This is a motion problem: distance = speed × time. ${found.length ? "I found " + found.join("; ") + "." : "I found no numbers with units."} ${missing.length ? "To answer it exactly I still need " + missing.join("; ") + "." : ""} ${notes.join(" ")}`.replace(/\s+/gu, " ").trim(),
+        breakdown: [
+          found.length ? "Given: " + found.join("; ") + "." : "Given: no numbers with units yet.",
+          ...(missing.length ? ["Missing: " + missing.join("; ") + "."] : []),
+          ...notes,
+          `Template you can fill in: "${first[0].toUpperCase() + first.slice(1)} and ${second} start at the same time, ___ ${speedUnit ? SPEED_DISTANCE[speedUnit] : "km"} apart on one straight track, and travel toward each other at ___ and ___ ${speedUnit || "km/h"}. Where and when do they meet?"`,
+          "Once the blanks are filled, start the pipeline again and MathCase will solve it exactly and propose a Lean check."
+        ],
+        questions: [
+          "Do both travelers start at the same time?",
+          "Do they move toward each other on one straight track, or along two routes that cross?",
+          "What is each traveler's speed, and the distance between their starting points?"
+        ]
+      };
+    }
+
+    const v1 = speeds[0].value;
+    const v2 = speeds[1].value;
+    const gap = distances[0].value;
+    const firstFaster = v1.n * v2.d >= v2.n * v1.d;
+    const fast = firstFaster ? v1 : v2;
+    const slow = firstFaster ? v2 : v1;
+    const closing = sameDirection ? sub(fast, slow) : add(v1, v2);
+    if (!positive(closing)) {
+      return { ...review(text), ...base, status: "NEEDS_FORMALIZATION_REVIEW", deterministicVerdict: "NO_SOLUTION",
+        teaching: "Both travelers move at the same speed in the same direction, so the gap never closes and they never meet." };
+    }
+    const time = div(gap, closing);
+    const d1 = mul(v1, time);
+    const d2 = mul(v2, time);
+    const unit = speedUnit;
+    const distanceUnit = SPEED_DISTANCE[unit];
+    const timeUnit = TIME_UNIT[unit];
+    const target = sameDirection
+      ? `(${leanNumber(fast)} : ℚ) * ${leanNumber(time)} - ${leanNumber(slow)} * ${leanNumber(time)} = ${leanNumber(gap)}`
+      : `(${leanNumber(v1)} : ℚ) * ${leanNumber(time)} + ${leanNumber(v2)} * ${leanNumber(time)} = ${leanNumber(gap)}`;
+    const source = `import Mathlib\n\n-- ${first} at ${speeds[0].raw} ${unit}, ${second} at ${speeds[1].raw} ${unit}, ${distances[0].raw} ${distanceUnit} apart.\n-- Meeting time: ${show(time)} ${timeUnit}.\ntheorem mathcase_pipeline_claim : ${target} := by\n  norm_num\n`;
+    const explanation = sameDirection
+      ? `I read this as ${first} and ${second} starting together, ${distances[0].raw} ${distanceUnit} apart, moving the same way at ${speeds[0].raw} and ${speeds[1].raw} ${unit}. The faster one gains ${show(closing)} ${unit}, so it closes the gap after ${show(time)} ${timeUnit}. By then ${first} has gone ${show(d1)} ${distanceUnit} and ${second} ${show(d2)} ${distanceUnit}.`
+      : `I read this as ${first} and ${second} starting at the same time from the two ends of a ${distances[0].raw} ${distanceUnit} straight route and moving toward each other at ${speeds[0].raw} and ${speeds[1].raw} ${unit}. The gap closes at ${show(closing)} ${unit}, so they meet after ${show(time)} ${timeUnit}. ${first[0].toUpperCase() + first.slice(1)} has gone ${show(d1)} ${distanceUnit} and ${second} ${show(d2)} ${distanceUnit}, so they meet ${show(d1)} ${distanceUnit} from ${first}'s start.`;
+    const state = {
+      ...base,
+      status: "READY_FOR_LEAN_CHECK",
+      deterministicVerdict: "DETERMINISTIC_SOLVED",
+      formalTarget: target,
+      leanSource: source,
+      teaching: explanation + " This is exact arithmetic, not yet a Lean kernel receipt; the Lean candidate below checks it.",
+      breakdown: [
+        `Given: ${found.join("; ")}.`,
+        sameDirection ? "Assumption: both start together and move the same way at constant speeds." : "Assumption: both start together at opposite ends of one straight track and move toward each other at constant speeds.",
+        `${sameDirection ? "Gaining" : "Closing"} speed: ${sameDirection ? "difference" : "sum"} of the speeds = ${show(closing)} ${unit}.`,
+        `Time: distance ÷ ${sameDirection ? "gaining" : "closing"} speed = ${distances[0].raw} ÷ ${show(closing)} = ${show(time)} ${timeUnit}.`,
+        `Distances: ${first} = ${speeds[0].raw} × ${show(time)} = ${show(d1)} ${distanceUnit}; ${second} = ${speeds[1].raw} × ${show(time)} = ${show(d2)} ${distanceUnit}.`,
+        sameDirection ? `Check: ${show(mul(fast, time))} − ${show(mul(slow, time))} = ${distances[0].raw} ${distanceUnit}, the starting gap.` : `Check: ${show(d1)} + ${show(d2)} = ${distances[0].raw} ${distanceUnit}, the whole route.`
+      ],
+      questions: [
+        "Do both travelers start at the same time and keep constant speeds?",
+        sameDirection ? "Is the faster one behind the slower one at the start?" : "Do they travel toward each other on one straight track?",
+        "Run the Lean candidate to turn this arithmetic check into a kernel receipt."
+      ]
+    };
+    return state;
   }
 
   async function start(claim) {
     const text = String(claim || "").trim();
     if (!text || text.length > 4000) throw new Error("Write between 1 and 4000 characters.");
+    const motionState = motion(text);
+    if (motionState) {
+      motionState.claimSha256 = await digest(text);
+      if (motionState.formalTarget) {
+        motionState.formalTargetSha256 = await digest(motionState.formalTarget);
+        motionState.leanSourceSha256 = await digest(motionState.leanSource);
+      }
+      return motionState;
+    }
     let match = equality.exec(text);
     if (!match) {
       const question = expressionQuestion.exec(text);
