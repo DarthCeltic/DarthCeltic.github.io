@@ -13,6 +13,7 @@
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
   <script defer src="fraction-receipt.js"></script>
+  <script defer src="pipeline.js?v=20261206-pipeline"></script>
   <script defer src="workbench.js?v=20261130-fraction"></script>
 </head>
 <body>
@@ -49,13 +50,59 @@
       <section class="board-start" id="board-start" aria-labelledby="board-start-title">
         <div>
           <h2 id="board-start-title">Start here</h2>
-          <p id="board-start-copy">Write one plain-language claim, or choose a worked example. Prepare a draft request from these words, then review the exact Lean target before anything is checked.</p>
+          <p id="board-start-copy">Write one plain-language claim, or choose a worked example. Start the local pipeline for a teaching explanation and conservative arithmetic candidate, then review the exact Lean target before anything is checked.</p>
         </div>
         <div class="board-start-actions">
           <a class="welcome-action" href="?starter=counterexample#case-title">Try the 4 and 2 example</a>
           <a href="?starter=prime#case-title">Try the prime example</a>
           <button class="secondary" id="start-formalize" type="button">Prepare a draft request</button>
           <button class="text-action" id="start-new-case" type="button">Start a new claim</button>
+        </div>
+      </section>
+      <section class="pipeline-panel" aria-labelledby="pipeline-heading">
+        <div class="pipeline-head">
+          <div>
+            <p class="pipeline-kicker">Paul Erdős mode · local first</p>
+            <h2 id="pipeline-heading">Put the problem in your words</h2>
+            <p>MathCase teaches back what it understood, makes a conservative Lean candidate for small exact arithmetic, and keeps your results and debugging notes visible. This path uses no provider and no paid credits.</p>
+          </div>
+          <button id="pipeline-run" class="welcome-action" type="button">Start the local pipeline</button>
+        </div>
+        <label for="pipeline-claim">What would you like to investigate?</label>
+        <textarea id="pipeline-claim" rows="2" placeholder="Example: What is 2 + 2? Or: Every prime that divides n² divides n."></textarea>
+        <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
+        <div id="pipeline-result" class="pipeline-result" hidden>
+          <h3>What MathCase understood</h3>
+          <p id="pipeline-teaching"></p>
+          <dl class="pipeline-summary">
+            <dt>Problem category</dt><dd id="pipeline-category"></dd>
+            <dt>Stage</dt><dd id="pipeline-stage"></dd>
+            <dt>Deterministic check</dt><dd id="pipeline-verdict"></dd>
+            <dt>Claim digest</dt><dd><code id="pipeline-claim-hash"></code></dd>
+          </dl>
+          <details>
+            <summary>Breakdown for you and your AI</summary>
+            <ol id="pipeline-breakdown"></ol>
+            <p id="pipeline-ai-guidance" class="pipeline-events"></p>
+          </details>
+          <details id="pipeline-lean-details">
+            <summary>Lean candidate and exact target</summary>
+            <pre id="pipeline-target"></pre>
+            <pre id="pipeline-source"></pre>
+            <button id="pipeline-copy-source" class="secondary" type="button">Copy Lean candidate</button>
+            <button id="pipeline-open-lean" class="secondary" type="button">Open in Lean editor</button>
+          </details>
+          <details>
+            <summary>Keep going: add a result or report a problem</summary>
+            <textarea id="pipeline-note" rows="2" placeholder="What did you try, learn, or debug?"></textarea>
+            <div class="pipeline-actions">
+              <button id="pipeline-add-result" class="secondary" type="button">Add result</button>
+              <button id="pipeline-report-issue" class="secondary" type="button">Report issue</button>
+              <button id="pipeline-explain" class="secondary" type="button">Explain next</button>
+            </div>
+            <p id="pipeline-events" class="pipeline-events"></p>
+          </details>
+          <p class="pipeline-boundary">A generated target is a proposal until the pinned Lean checker produces a receipt. General English stays a review step; MathCase never silently changes your claim.</p>
         </div>
       </section>
       <section id="fraction-result" class="fraction-result" aria-labelledby="fraction-result-title" hidden>
@@ -99,7 +146,7 @@
             <ul id="claim-review-checks"></ul>
           </aside>
           <div class="formalization-helper">
-            <p>New to Lean? MathCase does not auto-convert arbitrary English into Lean. Write the claim in your own words, then prepare a reviewable draft request for an AI you choose. MathCase copies the request; it does not send your words to an AI or verify that the proposed Lean statement says the same thing.</p>
+            <p>New to Lean? MathCase can start a local, bounded interpretation for simple exact arithmetic and teach back what it understood. General English remains a reviewable request for an AI or person; MathCase never silently changes your words or spends provider credits.</p>
             <p>If you are unsure how to phrase it, start with the objects, what you are allowed to assume, and the result you want to prove.</p>
             <button class="secondary" id="add-claim-outline" type="button">Add a claim outline</button>
             <ol class="formalization-steps" aria-label="Three steps to a checked claim">
@@ -109,7 +156,7 @@
             </ol>
             <button class="secondary" id="copy-formalization" type="button">Prepare an AI draft from this claim</button>
             <button class="secondary" id="make-arithmetic" type="button">Interpret a simple arithmetic claim</button>
-            <p class="target-help">This recognizes only a concrete numeral equality such as <code>2 + 2 = 4</code>. Other wording stays a draft and uses the safe scaffold below; nothing is silently guessed.</p>
+            <p class="target-help">The local pipeline recognizes only a concrete numeral equality such as <code>2 + 2 = 4</code>. Other wording stays a teaching/review stage and uses the safe scaffold below; nothing is silently guessed.</p>
             <button class="secondary" id="make-starter" type="button">Generate a local Lean scaffold</button>
             <p class="target-help">The scaffold is starter code, not a translation or proof: it keeps your words in a comment and uses a harmless <code>True</code> example until you replace it with the exact proposition.</p>
             <p id="formalization-status" role="status" aria-live="polite"></p>

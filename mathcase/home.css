@@ -16,8 +16,8 @@
 .home-menu > div { position: absolute; z-index: 4; top: 100%; right: 0; display: grid; width: 13rem; padding: .5rem .85rem; border: 1px solid #767e72; border-radius: .35rem; background: #192b30; box-shadow: 0 .8rem 2rem #0005; }
 .home-menu:not([open]) > div { display: none; }
 .home-kicker { margin: 0 0 .75rem; color: #f4bc88; font: 650 .76rem/1.4 ui-sans-serif,system-ui,sans-serif; text-transform: uppercase; letter-spacing: .13em; }
-.puzzle { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.7rem, 5.5vw, 5.5rem); align-items: center; padding: clamp(2rem, 5vw, 4.5rem) 0; }
-.puzzle h1 { max-width: 13ch; text-wrap: balance; margin: .5rem 0 1rem; color: #fff4e1; font: 400 clamp(3rem, 5.7vw, 5.25rem)/1 Georgia,serif; letter-spacing: -.052em; }
+.puzzle { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.7rem, 5.5vw, 5.5rem); align-items: center; padding: clamp(1.7rem, 3.5vw, 3.2rem) 0; }
+.puzzle h1 { max-width: 15ch; text-wrap: balance; margin: .35rem 0 .8rem; color: #fff4e1; font: 400 clamp(2.45rem, 4.2vw, 4rem)/1.05 Georgia,serif; letter-spacing: -.045em; }
 .puzzle h1 span { white-space: nowrap; }
 .puzzle h1 em { color: #f0bf92; font-weight: 400; }
 .puzzle-question { margin: 0 0 .85rem; max-width: 41ch; color: #e2e5dc; font-size: clamp(1.02rem, 1.65vw, 1.23rem); line-height: 1.55; }
@@ -70,7 +70,7 @@
   .home-header .brand { font-size: 1.25rem; }
   .home-header nav a, .home-header summary { padding-block: .4rem; font-size: .85rem; }
   .puzzle { gap: 1.1rem; padding: 1.6rem 0; }
-  .puzzle h1 { max-width: 15ch; font-size: clamp(2.65rem, 9vw, 3.8rem); }
+  .puzzle h1 { max-width: 16ch; font-size: clamp(2.25rem, 8vw, 3.1rem); }
   .puzzle .home-kicker { margin-bottom: .45rem; }
   .puzzle-question { margin-bottom: .4rem; }
   .byline { margin-top: .65rem; }

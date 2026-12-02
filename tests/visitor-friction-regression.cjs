@@ -9,6 +9,8 @@ const classroomCSS = fs.readFileSync(path.join(root, "visitor/tools.css"), "utf8
 const triangleJS = fs.readFileSync(path.join(root, "triangle-game.js"), "utf8");
 const workbenchHTML = fs.readFileSync(path.join(root, "visitor/index.html"), "utf8");
 const workbenchJS = fs.readFileSync(path.join(root, "visitor/workbench.js"), "utf8");
+const roadmapHTML = fs.readFileSync(path.join(root, "roadmap.html"), "utf8");
+const showcaseCSS = fs.readFileSync(path.join(root, "showcase.css"), "utf8");
 
 test("populated classroom SHA-256 fingerprints stay inside a 390px layout", () => {
   const digest = "a".repeat(64);
@@ -59,4 +61,23 @@ test("the non-coder path conservatively interprets closed arithmetic only", () =
   assert.match(workbenchJS, /theorem \$\{theoremName\} : \$\{parsed\.formalTarget\} := by/);
   assert.ok(workbenchJS.includes('.replace(/\\/-/g, "/ -").replace(/-\\//g, "- /")'));
   assert.match(workbenchJS, /outside the conservative arithmetic interpreter/);
+});
+
+test("the plain-text pipeline teaches, stays local, and hydrates shared claims", () => {
+  const pipelineJS = fs.readFileSync(path.join(root, "visitor/pipeline.js"), "utf8");
+  assert.match(workbenchHTML, /id="pipeline-claim"/);
+  assert.match(workbenchHTML, /id="pipeline-run"[^>]*>Start the local pipeline/);
+  assert.match(workbenchHTML, /no provider and no paid credits/);
+  assert.match(workbenchHTML, /General English stays a review step/);
+  assert.match(workbenchJS, /function decodePipelineShare()/);
+  assert.match(workbenchJS, /function startLocalPipeline()/);
+  assert.match(workbenchJS, /shared_link_opened/);
+  assert.match(pipelineJS, /window\.MathCasePipeline/);
+  assert.match(pipelineJS, /DETERMINISTIC_CHECKED_TRUE/);
+  assert.match(pipelineJS, /NEEDS_FORMALIZATION_REVIEW/);
+  assert.match(workbenchHTML, /Problem category/);
+  assert.match(workbenchHTML, /Breakdown for you and your AI/);
+  assert.match(workbenchJS, /It must not:/);
+  assert.match(roadmapHTML, /Read the public wiki/);
+  assert.match(showcaseCSS, /font: 400 clamp\(2rem, 3\.5vw, 3\.35rem\)/);
 });
