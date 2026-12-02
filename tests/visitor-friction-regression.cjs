@@ -79,5 +79,5 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchHTML, /How MathCase worked it out/);
   assert.match(workbenchJS, /It must not:/);
   assert.match(roadmapHTML, /Read the public wiki/);
-  assert.match(showcaseCSS, /font: 400 clamp\(2rem, 3\.5vw, 3\.35rem\)/);
+  assert.match(showcaseCSS, /font: 400 clamp\(1\.8rem, 3vw, 2\.75rem\)/);
 });

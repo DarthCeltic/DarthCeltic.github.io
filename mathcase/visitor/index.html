@@ -62,19 +62,21 @@
       <section class="pipeline-panel" aria-labelledby="pipeline-heading">
         <div class="pipeline-head">
           <div>
-            <p class="pipeline-kicker">Paul Erdős mode · local first</p>
+            <p class="pipeline-kicker">Plain words → a checked math case</p>
             <h2 id="pipeline-heading">Put the problem in your words</h2>
-            <p>Write a math question or word problem. MathCase works it out in your browser, shows each step, and writes an exact statement you can check with Lean. It uses no provider and no paid credits, and nothing is sent anywhere until you choose to check it.</p>
+            <p>Write a math question or word problem. MathCase explains what it understood, labels the subject, saves the case on this board, and proposes an exact statement when it can. It uses no provider and no paid credits; nothing leaves this browser unless you choose a checker.</p>
           </div>
           <button id="pipeline-run" class="welcome-action" type="button">Start the local pipeline</button>
         </div>
         <label for="pipeline-claim">What would you like to investigate?</label>
         <textarea id="pipeline-claim" rows="4" placeholder="Example: What is 2 + 2? Or: Every prime that divides n² divides n."></textarea>
+        <p class="pipeline-input-hint">MathCase interprets locally after you pause. Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (or use the button) to run it now. Your wording stays visible.</p>
         <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
         <div id="pipeline-result" class="pipeline-result" hidden>
           <section class="pipeline-answer" aria-labelledby="pipeline-answer-headline">
             <p class="pipeline-answer-label">Answer</p>
             <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
+            <p id="pipeline-case-meta" class="pipeline-case-meta"></p>
             <dl id="pipeline-answer-rows" class="pipeline-answer-rows"></dl>
             <p id="pipeline-lean-verdict" class="pipeline-lean-verdict" role="status" aria-live="polite" hidden></p>
             <div id="pipeline-lean-download" class="pipeline-answer-actions" hidden>
@@ -110,6 +112,7 @@
                 <li>In the panel beside or below the code, open <strong>All Messages</strong>.</li>
                 <li><strong>It worked</strong> if nothing is underlined in red and a message lists the axioms it depends on, with no <code>sorryAx</code>.</li>
               </ol>
+              <p class="pipeline-lean-fallback"><strong>If the online editor says “No connection”:</strong> the answer and draft are still saved here. Use <strong>Check with my Lean</strong> or copy the code into your own pinned project; an editor connection is not a verdict.</p>
               <div class="pipeline-local">
                 <p class="pipeline-local-title">Have Lean on your computer? Get the verdict here automatically.</p>
                 <p>The online editor can't report back to this page, but your own Lean can. Run the <a href="lean-helper.py" download="mathcase-lean-helper.py">MathCase Lean helper</a> (one Python file), then:</p>
@@ -128,7 +131,7 @@
             </section>
           </div>
           <div id="pipeline-lean-frame" class="pipeline-lean-frame" hidden></div>
-          <details class="pipeline-more">
+          <details id="pipeline-technical-details" class="pipeline-more">
             <summary>Full explanation and technical details</summary>
             <p id="pipeline-teaching"></p>
             <dl class="pipeline-summary">
@@ -139,11 +142,11 @@
             </dl>
             <p class="pipeline-more-label">Complete Lean file</p>
             <pre id="pipeline-source"></pre>
-            <p class="pipeline-more-label">Instructions for an AI helping you</p>
+            <p class="pipeline-more-label">How another tool can help</p>
             <p id="pipeline-ai-guidance" class="pipeline-events"></p>
           </details>
-          <details class="pipeline-more">
-            <summary>Keep going: add a result or report a problem</summary>
+          <details id="pipeline-continue-details" class="pipeline-more">
+            <summary>Next step: add a result or report a problem</summary>
             <textarea id="pipeline-note" rows="2" placeholder="What did you try, learn, or debug?"></textarea>
             <div class="pipeline-actions">
               <button id="pipeline-add-result" class="secondary" type="button">Add result</button>

@@ -355,11 +355,14 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
 
 /* Pipeline result: answer first, then steps beside the Lean check. */
 #pipeline-claim { min-height: 6.5rem; }
+.pipeline-input-hint { margin: 5px 0 0; color: var(--muted); font-size: .78rem; }
+.pipeline-input-hint kbd { padding: 1px 5px; border: 1px solid #c4d0c7; border-radius: 4px; background: #f8faf5; color: var(--ink); font: 650 .75rem/1.2 var(--sans); }
 .pipeline-panel #pipeline-status { margin: 6px 0 0; font-weight: 600; }
 .pipeline-result { display: grid; gap: 14px; }
 .pipeline-answer { padding: 14px 16px; border: 1px solid #0f5d5a33; border-radius: 10px; background: #fff; box-shadow: 0 1px 0 #0f5d5a14; }
 .pipeline-answer-label { margin: 0 0 2px; color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .pipeline-answer h3 { margin: 0 0 10px; font: 650 clamp(1.2rem, 2.2vw, 1.55rem)/1.25 var(--serif); color: var(--ink); outline: none; }
+.pipeline-case-meta { margin: 0 0 11px; color: var(--muted); font-size: .84rem; line-height: 1.45; }
 .pipeline-answer-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0; margin: 0; border-top: 1px solid #dfe5dc; }
 .pipeline-answer-rows dt, .pipeline-answer-rows dd { margin: 0; padding: 7px 0; border-bottom: 1px solid #dfe5dc; font-size: .93rem; line-height: 1.4; }
 .pipeline-answer-rows dt { padding-right: 18px; color: var(--muted); font-weight: 650; }
@@ -376,6 +379,7 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
 .pipeline-lean .pipeline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .pipeline-lean-steps { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; color: var(--muted); font-size: .84rem; line-height: 1.4; }
 .pipeline-lean-steps strong { color: var(--ink); }
+.pipeline-lean-fallback { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid #c49556; border-radius: 0 6px 6px 0; background: #fbf6ec; color: #6b522b; font-size: .82rem; line-height: 1.45; }
 .pipeline-lean-frame { border: 1px solid #9eb2a4; border-radius: 10px; overflow: hidden; background: #fff; }
 .pipeline-lean-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 7px 12px; border-bottom: 1px solid #c4d0c7; background: #eef3ec; font-size: .84rem; }
 .pipeline-lean-bar span { margin-right: auto; color: var(--muted); font-weight: 650; }

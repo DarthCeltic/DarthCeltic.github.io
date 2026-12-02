@@ -10,13 +10,13 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
   gap: clamp(1.25rem, 3.5vw, 3rem);
   align-items: center;
-  padding: clamp(1.1rem, 2.5vw, 2.1rem) 0 clamp(1.1rem, 2.3vw, 1.9rem);
+  padding: clamp(.7rem, 1.5vw, 1.2rem) 0 clamp(.8rem, 1.7vw, 1.35rem);
 }
 .sc-hero h1 {
   margin: .25rem 0 .8rem;
   max-width: 16ch;
   color: #fff4e1;
-  font: 400 clamp(2rem, 3.5vw, 3.35rem)/1.06 Georgia, serif;
+  font: 400 clamp(1.8rem, 3vw, 2.75rem)/1.06 Georgia, serif;
   letter-spacing: -.04em;
   text-wrap: balance;
 }
@@ -25,16 +25,16 @@
   margin: 0;
   max-width: 46ch;
   color: #dfe4dc;
-  font-size: clamp(.96rem, 1.25vw, 1.08rem);
-  line-height: 1.52;
+  font-size: clamp(.92rem, 1.08vw, 1rem);
+  line-height: 1.48;
 }
-.sc-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.15rem; }
+.sc-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .85rem; }
 .sc-button {
   display: inline-flex;
   align-items: center;
   gap: .45rem;
-  min-height: 2.75rem;
-  padding: .7rem 1.15rem;
+  min-height: 2.45rem;
+  padding: .55rem .95rem;
   border: 1px solid #7d8f84;
   border-radius: .45rem;
   color: #fcf2df;
@@ -49,7 +49,7 @@
 /* Receipt card */
 .sc-receipt {
   position: relative;
-  padding: 1.35rem 1.35rem 1.15rem;
+  padding: 1rem 1.05rem .9rem;
   border: 1px solid #5f776b;
   border-radius: .7rem;
   background: linear-gradient(180deg, #1c3430, #172a2b);
@@ -62,28 +62,28 @@
   border-top: 2px dashed #f0bf9266;
 }
 .sc-receipt-label {
-  margin: 0 0 .7rem;
+  margin: 0 0 .5rem;
   color: #9bd1ae;
   font: 650 .72rem/1.4 ui-monospace, Consolas, monospace;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
 .sc-receipt-claim {
-  margin: 0 0 1rem;
+  margin: 0 0 .7rem;
   color: #fff4e1;
-  font: 400 clamp(1.25rem, 2.1vw, 1.55rem)/1.3 Georgia, serif;
+  font: 400 clamp(1.15rem, 1.8vw, 1.35rem)/1.28 Georgia, serif;
   letter-spacing: -.01em;
 }
-.sc-receipt-rows { display: grid; gap: .1rem; margin: 0 0 1.05rem; }
+.sc-receipt-rows { display: grid; gap: .1rem; margin: 0 0 .75rem; }
 .sc-receipt-rows div {
   display: grid;
   grid-template-columns: 6.2rem minmax(0, 1fr);
   gap: .75rem;
-  padding: .5rem 0;
+  padding: .35rem 0;
   border-top: 1px solid #3e5550;
 }
 .sc-receipt-rows dt { color: #9fb3ab; font-size: .8rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; padding-top: .1rem; }
-.sc-receipt-rows dd { margin: 0; color: #e6ebe2; font-size: .93rem; line-height: 1.45; }
+.sc-receipt-rows dd { margin: 0; color: #e6ebe2; font-size: .86rem; line-height: 1.35; }
 .sc-receipt-rows code { font-size: .8rem; color: #fcf2df; background: #0f1f1f; padding: .08rem .3rem; border-radius: .25rem; }
 .sc-mark { display: inline-block; width: 1.1rem; font-weight: 800; }
 .sc-row-fail dd { color: #f3b8a9; }

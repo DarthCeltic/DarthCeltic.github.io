@@ -47,6 +47,8 @@ let activeId = "";
 let comparison = 0;
 let targetComparison = 0;
 let fractionComparison = 0;
+let pipelineAutoTimer = 0;
+let pipelineRunning = false;
 
 function readCase(value) {
   if (!value) return null;
@@ -299,6 +301,14 @@ function renderPipeline(state) {
     return [dt, dd];
   }));
   elements["pipeline-answer-rows"].hidden = !(answer.rows || []).length;
+  const category = state.problemCategory
+    ? state.problemCategory + (state.problemSubcategory ? " · " + state.problemSubcategory : "")
+    : "Not classified yet";
+  if (elements["pipeline-case-meta"]) {
+    elements["pipeline-case-meta"].textContent = state.formalTarget
+      ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.`
+      : `Saved to this board · ${category}. MathCase needs your interpretation before it can propose an exact statement.`;
+  }
   elements["pipeline-answer-actions"].hidden = !state.formalTarget;
   const localLean = leanHelperRemembered();
   elements["pipeline-answer-check"].textContent = localLean ? "Check this answer with my Lean" : "Check this answer with Lean";
@@ -314,9 +324,7 @@ function renderPipeline(state) {
     const li = document.createElement("li"); li.textContent = question; return li;
   }));
   elements["pipeline-questions-box"].hidden = !questions.length;
-  elements["pipeline-category"].textContent = state.problemCategory
-    ? state.problemCategory + (state.problemSubcategory ? " · " + state.problemSubcategory : "")
-    : "Not classified";
+  elements["pipeline-category"].textContent = category;
   elements["pipeline-stage"].textContent = state.status || "Review";
   elements["pipeline-verdict"].textContent = state.deterministicVerdict || "Not interpreted";
   elements["pipeline-teaching"].textContent = state.teaching || "Review the interpretation before continuing.";
@@ -337,8 +345,8 @@ function renderPipeline(state) {
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
     : "No continuation events yet.";
   elements["pipeline-status"].textContent = state.formalTarget
-    ? "Done. The answer is below, with each step and an exact Lean statement you can check."
-    : "MathCase needs a little more information. See what it found and what is missing below.";
+    ? "Saved. The answer, subject, assumptions, and exact Lean candidate are below. A candidate is not a proof until Lean accepts it."
+    : "Saved. MathCase needs a little more information; the missing assumptions and next explanation are below.";
   if (elements["pipeline-local-status"] && leanCheckRunning !== state.formalTarget) {
     elements["pipeline-local-status"].textContent = "";
   }
@@ -544,6 +552,8 @@ async function checkWithLocalLean({ automatic = false } = {}) {
 }
 
 async function startLocalPipeline() {
+  if (pipelineRunning) return;
+  window.clearTimeout(pipelineAutoTimer);
   const claim = elements["pipeline-claim"].value.trim();
   if (!claim) {
     elements["pipeline-status"].textContent = "Write the problem first, in your own words.";
@@ -551,6 +561,7 @@ async function startLocalPipeline() {
     return;
   }
   const button = elements["pipeline-run"];
+  pipelineRunning = true;
   button.disabled = true;
   elements["pipeline-status"].textContent = "Reading the claim locally…";
   try {
@@ -587,6 +598,7 @@ async function startLocalPipeline() {
   } catch (error) {
     elements["pipeline-status"].textContent = error?.message || "The local pipeline could not start.";
   } finally {
+    pipelineRunning = false;
     button.disabled = false;
   }
 }
@@ -617,6 +629,8 @@ async function appendPipelineEvent(type) {
   updateCase(activeId, { pipeline: next });
   elements["pipeline-note"].value = "";
   renderPipeline(next);
+  const continuation = document.getElementById("pipeline-continue-details");
+  if (continuation) continuation.open = true;
 }
 
 function decodePipelineShare() {
@@ -926,6 +940,20 @@ elements["start-formalize"]?.addEventListener("click", () => {
   elements["copy-formalization"]?.click();
 });
 elements["pipeline-run"]?.addEventListener("click", startLocalPipeline);
+elements["pipeline-claim"]?.addEventListener("input", () => {
+  window.clearTimeout(pipelineAutoTimer);
+  const claim = elements["pipeline-claim"].value.trim();
+  if (claim.length < 12) return;
+  pipelineAutoTimer = window.setTimeout(() => {
+    if (elements["pipeline-claim"].value.trim() === claim) startLocalPipeline();
+  }, 1400);
+});
+elements["pipeline-claim"]?.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    startLocalPipeline();
+  }
+});
 elements["pipeline-add-result"]?.addEventListener("click", () => appendPipelineEvent("add_result"));
 elements["pipeline-report-issue"]?.addEventListener("click", () => appendPipelineEvent("report_issue"));
 elements["pipeline-explain"]?.addEventListener("click", () => appendPipelineEvent("request_explanation"));
