@@ -50,7 +50,7 @@ class ValidateTarget(unittest.TestCase):
 
     def test_source_is_a_fixed_template(self):
         source = helper.lean_source(TRAINS)
-        self.assertTrue(source.startswith("import Mathlib\n\ntheorem mathcase_pipeline_claim : "))
+        self.assertTrue(source.startswith("import Mathlib.Tactic.NormNum\n\ntheorem mathcase_pipeline_claim : "))
         self.assertIn("  norm_num\n\n#print axioms mathcase_pipeline_claim\n", source)
         self.assertEqual(source.count("\n#"), 1)
 

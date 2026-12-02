@@ -83,7 +83,7 @@ def validate_target(target: object) -> str:
 
 def lean_source(statement: str) -> str:
     return (
-        "import Mathlib\n\n"
+        "import Mathlib.Tactic.NormNum\n\n"
         f"theorem mathcase_pipeline_claim : {statement} := by\n"
         "  norm_num\n\n"
         "#print axioms mathcase_pipeline_claim\n"
@@ -322,16 +322,19 @@ def main() -> None:
     parser.add_argument("--timeout", type=float, default=300.0, help="seconds allowed per Lean run")
     parser.add_argument("--allow-origin", action="append", default=[], help="extra page origin to answer")
     parser.add_argument("--check", help="check one statement in the terminal and exit")
-    parser.add_argument("--no-warm", action="store_true", help="skip pre-reading Mathlib at start")
+    warm_options = parser.add_mutually_exclusive_group()
+    warm_options.add_argument("--warm", action="store_true", help="pre-read built Lean modules at startup")
+    warm_options.add_argument("--no-warm", action="store_false", dest="warm", help="skip pre-reading modules (default)")
+    parser.set_defaults(warm=False)
     arguments = parser.parse_args()
     runner = LeanRunner(arguments.project.resolve(), arguments.timeout)
     if arguments.check:
         statement = validate_target(arguments.check)
-        if not arguments.no_warm:
+        if arguments.warm:
             runner.warm()
         print(json.dumps(runner.check(statement), ensure_ascii=False, indent=2))
         return
-    if not arguments.no_warm:
+    if arguments.warm:
         print("Reading Mathlib into memory in the background so the first check is faster...", flush=True)
         threading.Thread(target=runner.warm, daemon=True).start()
     origins = set(DEFAULT_ORIGINS) | set(arguments.allow_origin)
