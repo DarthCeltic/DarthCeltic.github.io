@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Write a math question in plain language, follow its local interpretation, and inspect the exact evidence or limits beside the answer.">
+  <meta name="description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
   <meta name="theme-color" content="#0b1823">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>MathCase | Put a problem on the board</title>
   <link rel="canonical" href="https://darthceltic.github.io/mathcase/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="MathCase | Put a problem on the board">
-  <meta property="og:description" content="Write a math question in plain language, follow its local interpretation, and inspect the exact evidence or limits beside the answer.">
+  <meta property="og:description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
   <meta property="og:url" content="https://darthceltic.github.io/mathcase/">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta property="og:image:alt" content="MathCase wordmark">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MathCase | Put a problem on the board">
-  <meta name="twitter:description" content="Write a math question in plain language, follow its local interpretation, and inspect the exact evidence or limits beside the answer.">
+  <meta name="twitter:description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
   <meta name="twitter:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta name="twitter:image:alt" content="MathCase wordmark">
   <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="judging.css">
   <link rel="stylesheet" href="triangle.css">
   <link rel="stylesheet" href="home.css?v=20261130-board-nav2">
-  <link rel="stylesheet" href="showcase.css?v=20261201-r5">
+  <link rel="stylesheet" href="showcase.css?v=reader-release">
   <script defer src="activities-core.js"></script>
   <script defer src="triangle-game.js?v=20261129-hero-check"></script>
   <script defer src="case-desk-launch.js?v=20261123-case-routing"></script>
@@ -36,16 +36,16 @@
     <a class="brand" href="/mathcase/" aria-label="MathCase home"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
     <nav aria-label="Main navigation">
       <a class="main-board-link" href="visitor/#board">Your board</a>
-      <a href="#exchange">How it works</a>
-      <a href="#results">Results</a>
-      <a href="#try-math">Try it</a>
+      <a href="tools.html">Activities</a>
+      <a href="explore.html">Explore</a>
+      <a href="work.html">Results</a>
       <a href="#judge-guide">Devpost judges</a>
       <details class="home-menu">
         <summary>More</summary>
         <div>
-          <a href="tools.html">Activities</a>
-          <a href="explore.html">Explore questions</a>
-          <a href="work.html">Research results</a>
+          <a href="#exchange">How the proof check works</a>
+          <a href="#try-math">Try the six-dot board</a>
+          <a href="about.html">About Ryan</a>
           <a href="cases.html">Math guide</a>
           <a href="results-index.html">Results and updates</a>
           <a href="subjects/">Research by subject</a>
@@ -67,16 +67,16 @@
   <main class="home-width">
     <section class="sc-hero" aria-labelledby="hero-heading">
       <div class="sc-hero-copy">
-        <p class="home-kicker">A local math workbench with replayable evidence</p>
-        <h1 id="hero-heading">Put a problem on the board. <em>Follow it to evidence.</em></h1>
-        <p class="sc-lede">Write a question in plain language. MathCase explains what it understood, classifies the subject, proposes an exact statement when it can, and keeps the checker, source, and limits beside the answer. The local route uses no provider and no paid credits unless you deliberately add one.</p>
+        <p class="home-kicker">MathCase · Interactive math workbench</p>
+        <h1 id="hero-heading">Check a math claim. <em>See why it holds.</em></h1>
+        <p class="sc-lede">Try a fraction on the board, change one number, and share a receipt someone else can check. For a proof, follow a saved example through Lean, the program that checks each mathematical step.</p>
         <div class="sc-actions">
           <a class="sc-button sc-button-primary" href="visitor/#board">Try the board <span aria-hidden="true">→</span></a>
-          <a class="sc-button" href="#exchange">See the method</a>
+          <a class="sc-button" href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">Connect your AI</a>
           <a class="sc-button" href="#results">Browse results</a>
         </div>
-        <p class="byline"><a href="/#contact">Work with Ryan</a> · <a href="https://github.com/DarthCeltic/MathCase">Open source on GitHub</a> · <a href="api/">Data and replay routes</a><br>
-        Updated <time datetime="2026-12-02">Dec 2, 2026</time> · <a href="#judge-guide">Devpost judging ends <time datetime="2026-12-04T15:00:00-05:00">Friday, Dec 4 at 3 p.m. ET</time></a></p>
+        <p class="byline"><a href="/#contact">Work with Ryan</a> · <a href="about.html">What Ryan built</a> · <a href="https://github.com/DarthCeltic/MathCase">Open source on GitHub</a> · <a href="api/">Data and replay routes</a><br>
+        Updated <time datetime="2026-12-02">Dec 2, 2026</time> · <a href="#judge-guide">Devpost judging deadline · <time datetime="2026-12-04T15:00:00-05:00">Friday, Dec 4 at 3 p.m. ET</time></a></p>
       </div>
 
       <aside class="sc-receipt" id="case-desk" aria-labelledby="receipt-heading">
@@ -87,7 +87,7 @@
           <div class="sc-row-fail"><dt>Attempt 1</dt><dd><span class="sc-mark" aria-hidden="true">✗</span> Rejected by the Lean kernel</dd></div>
           <div class="sc-row-pass"><dt>Attempt 2</dt><dd><span class="sc-mark" aria-hidden="true">✓</span> Verified by the Lean kernel</dd></div>
           <div><dt>Axioms</dt><dd><code>propext</code> <code>Classical.choice</code> <code>Quot.sound</code> · no <code>sorry</code></dd></div>
-          <div><dt>Checker</dt><dd>Lean 4.33.1 · core commit <code>819816b2e0a3bf405af45ae5c7af2491d8f5bee6</code> · Mathlib <code>0df444a360eaa60ab8c11dca51a86af692955474</code> · image <code>sha256:ec3377f34aaf0b83502e6755d5403ca36382adb99e4c7ab1470d42a1ac5abdc7</code> · network off</dd></div>
+          <div><dt>Checker</dt><dd><details><summary>Lean 4.33.1 · build details</summary>Lean 4.33.1 · core commit <code>819816b2e0a3bf405af45ae5c7af2491d8f5bee6</code> · Mathlib <code>0df444a360eaa60ab8c11dca51a86af692955474</code> · image <code>sha256:ec3377f34aaf0b83502e6755d5403ca36382adb99e4c7ab1470d42a1ac5abdc7</code> · network off</details></dd></div>
           <div><dt>Reused in</dt><dd>A proof that √2 is irrational</dd></div>
           <div><dt>Cost</dt><dd>2 model calls · $0.00066</dd></div>
         </dl>
@@ -168,15 +168,20 @@ type Nat.Prime ?m</code></pre>
           <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/lean-receipts/lean-48a7b6c489cdefa1e7783ffdefbd6f24.json">Read the full receipt on GitHub →</a>
         </div>
         <div>
-          <p class="sc-detail-label">Replay a Lean-checked Collatz theorem (Lean core only, about 15 seconds)</p>
-           <pre><code>git clone https://github.com/DarthCeltic/MathCase.git
+          <p class="sc-detail-label">Replay the 23-step Collatz proof · Lean core only</p>
+          <p>Use Git, Python 3 and <a href="https://github.com/leanprover/elan">elan</a>. In a new directory, fetch the checked source and install its Lean version.</p>
+          <pre><code>git clone https://github.com/DarthCeltic/MathCase.git
 cd MathCase
-elan toolchain install leanprover/lean4:v4.33.1
-elan run leanprover/lean4:v4.33.1 python -B scripts/run_public_case.py collatz-parity-envelope-23-14</code></pre>
-           <p class="sc-fine">Run this block from the cloned <code>MathCase</code> directory. It needs <a href="https://github.com/leanprover/elan">elan</a>; the command selects the recorded Lean 4.33.1 toolchain instead of asking you to fill in a local executable path.</p>
-           <p class="sc-detail-label">Replay the prime and √2 proofs (fetches pinned Mathlib <code>0df444a360eaa60ab8c11dca51a86af692955474</code>; needs several GB)</p>
-           <pre><code>cd MathCase
-python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --bootstrap ./mathlib4-v4.33.1 --repo . --output ./replay.json</code></pre>
+git checkout --detach 491bd436227044a5f6d6b202120e33fa1cefc7fc
+elan toolchain install leanprover/lean4:v4.33.1</code></pre>
+          <p class="sc-detail-label">Windows PowerShell</p>
+          <pre><code>$env:ELAN_TOOLCHAIN = 'leanprover/lean4:v4.33.1'
+python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(elan which lean)"</code></pre>
+          <p class="sc-detail-label">macOS or Linux</p>
+          <pre><code>python3 -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(ELAN_TOOLCHAIN=leanprover/lean4:v4.33.1 elan which lean)"</code></pre>
+          <p class="sc-fine">A successful replay checks four Lean files. The download and compile time depend on your machine.</p>
+          <p class="sc-detail-label">Replay the prime and √2 proofs (fetches pinned Mathlib <code>0df444a360eaa60ab8c11dca51a86af692955474</code>; needs several GB)</p>
+           <pre><code>python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --bootstrap ./mathlib4-v4.33.1 --repo . --output ./replay.json</code></pre>
           <p class="sc-fine"><strong>What the hashes do:</strong> SHA-256 makes the record tamper-evident and ties each verdict to exact bytes. It does not prove anything by itself; the Lean kernel's check is the proof. A replay recompiles the pinned source with the same toolchain and prints the axioms again, so you can compare the result with the receipt.</p>
         </div>
       </div>
@@ -205,19 +210,19 @@ python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --boot
       <div class="sc-cards">
         <article class="sc-card" data-layers>
           <p class="sc-card-tag">Collatz · Lean-checked</p>
-          <h3>Most starting numbers drop quickly</h3>
-          <pre class="sc-statement"><code>theorem at_most_thirteen_of_twenty_two_descend
-  (n : Nat) (hn : 3 ≤ n) (ho : odds n 22 ≤ 13) :
-  ordinaryIter n (22 + odds n 22) &lt; n</code></pre>
-          <p class="sc-axioms">Axioms: <code>propext</code>, <code>Quot.sound</code> · no <code>sorry</code>, <code>admit</code>, or <code>native_decide</code></p>
+          <h3>Which starting numbers drop within 37 ordinary steps?</h3>
+          <pre class="sc-statement"><code>theorem at_most_fourteen_of_twenty_three_descend
+  (n : Nat) (hn : 3 ≤ n) (ho : odds n 23 ≤ 14) :
+  ordinaryIter n (23 + odds n 23) &lt; n</code></pre>
+          <p class="sc-axioms">Descent axioms: <code>propext</code>, <code>Quot.sound</code> · the residue count also uses <code>Classical.choice</code> · no <code>sorry</code>, <code>admit</code>, or <code>native_decide</code></p>
           <div class="sc-tabs" role="tablist" aria-label="Collatz descent rule explanations" hidden>
             <button type="button" role="tab" id="c1-t1" aria-controls="c1-p1">In words</button>
             <button type="button" role="tab" id="c1-t2" aria-controls="c1-p2">Why it's true</button>
           </div>
-          <div role="tabpanel" id="c1-p1" aria-labelledby="c1-t1"><p>Run 22 accelerated Collatz steps from any <i>n</i> ≥ 3. If at most 13 of them start on an odd number, <i>n</i> has already fallen below where it started, within 35 ordinary steps. That condition holds for 85.69% of the remainder classes modulo 2²², and Lean proves that count too.</p></div>
-          <div role="tabpanel" id="c1-p2" aria-labelledby="c1-t2"><p>An odd step grows a number by about 3/2, and an even step halves it. With 13 odd steps out of 22, the growth is at most 3¹³/2²² ≈ 0.38, so the number must shrink once <i>n</i> ≥ 313. Lean checks every start from 3 to 312 directly.</p></div>
-          <p class="sc-limit">This is a bounded first-drop rule, not a proof of the Collatz conjecture. The argument goes back to Terras (1976).</p>
-          <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/collatz-at-most-thirteen-of-twenty-two-v2/AtMostThirteen22.lean">Lean source ↗</a> <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md#2-collatz-descent-from-a-parity-count">Full argument ↗</a></p>
+          <div role="tabpanel" id="c1-p1" aria-labelledby="c1-t1"><p>Take 23 shortcut steps from a whole number <i>n</i> ≥ 3. For an even input, halve it. For an odd input, triple it, add one and halve. If at most 14 inputs are odd, the ordinary sequence falls below its start by step 37. Exactly 7,507,638 of the 8,388,608 remainder classes modulo 2²³ meet this condition.</p></div>
+          <div role="tabpanel" id="c1-p2" aria-labelledby="c1-t2"><p>The parity pattern bounds both the repeated multiplications and the additions. For starts at least 677, that bound forces the endpoint below the start. Lean checks the smaller qualifying starts directly.</p></div>
+          <p class="sc-limit">Lothar Collatz’s question asks whether every positive start eventually reaches 1. This proof gives one strict drop for the stated classes. Its parity argument follows Terras (1976). <a href="https://arxiv.org/abs/2111.02635">Historical overview</a>.</p>
+          <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/491bd436227044a5f6d6b202120e33fa1cefc7fc/reproduction/collatz-parity-envelopes-2026-11-v1/AtMostFourteen23.lean">Lean source ↗</a> <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md#2-collatz-descent-from-a-parity-count">Full argument ↗</a></p>
         </article>
 
         <article class="sc-card" data-layers>
@@ -250,8 +255,8 @@ python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --boot
           </div>
           <div role="tabpanel" id="c3-p1" aria-labelledby="c3-t1"><p>There is a way to arrange 101 people so that no six of them all know each other and no six are all strangers. So the Ramsey number R(6,6) is at least 102.</p></div>
           <div role="tabpanel" id="c3-p2" aria-labelledby="c3-t2"><p>Join two people when the difference of their numbers is a nonzero square modulo 101. This Paley graph is so symmetric that one connection checked exhaustively with <code>decide</code> covers every other connection, and multiplying by a non-square turns the graph into its complement.</p></div>
-          <p class="sc-limit">A known bound (Mathlib <code>0df444a</code>), re-proved and machine-checked. It is not a new result.</p>
-          <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/ramsey-r66-lean-v1/MathCase/R66/Composition.lean">Lean source ↗</a> <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md">Full argument ↗</a></p>
+          <p class="sc-limit">Kalbfleisch’s 101-vertex construction gives this known lower bound. MathCase checked its Lean formalization with Mathlib <code>0df444a</code>. The suffix <code>_candidate</code> is part of the saved declaration name. <a href="https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1">Radziszowski’s Small Ramsey Numbers</a>.</p>
+          <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/ramsey-r66-lean-v1/MathCase/R66/Composition.lean">Lean source ↗</a> <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md#5-r66--102-from-the-paley-graph">Full argument ↗</a></p>
         </article>
 
         <article class="sc-card" data-layers>
@@ -368,6 +373,6 @@ python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --boot
       </details>
     </section>
   </main>
-  <footer class="home-footer home-width"><span>MathCase</span><nav aria-label="Footer"><a href="explore.html#collaborate">Collaborate</a><a href="/#contact">Work with Ryan</a><a href="/#projects">Projects</a><a href="api/">Public data</a><a href="api/#cite-title">Cite MathCase</a><a href="https://github.com/DarthCeltic/MathCase">Source on GitHub</a></nav></footer>
+  <footer class="home-footer home-width"><span>MathCase</span><nav aria-label="Footer"><a href="explore.html#collaborate">Collaborate</a><a href="/#contact">Work with Ryan</a><a href="/#projects">Projects</a><a href="api/">Public data</a><a href="api/#cite-title">Cite MathCase</a><a href="https://aixiv.online/abs/2612.00663">MathCase evidence atlas</a><a href="https://github.com/DarthCeltic/MathCase">Source on GitHub</a></nav></footer>
 </body>
 </html>

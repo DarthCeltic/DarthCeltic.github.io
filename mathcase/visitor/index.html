@@ -7,14 +7,19 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src http://127.0.0.1:8797; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
+  <meta name="description" content="Check a fraction receipt, try a worked proof, or explore an arithmetic question on your MathCase board.">
+  <meta property="og:title" content="Your MathCase board">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Open the board to replay a shared result and see the exact calculation.">
+  <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="workbench.css?v=20261202-lean-helper1">
   <link rel="stylesheet" href="../board-view.css?v=20261130-board">
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
-  <script defer src="fraction-receipt.js"></script>
-  <script defer src="pipeline.js?v=20261202-lean-helper1"></script>
-  <script defer src="workbench.js?v=20261202-lean-export1"></script>
+  <script defer src="fraction-receipt.js?v=20261202-share"></script>
+  <script defer src="pipeline.js?v=20261202-share"></script>
+  <script defer src="workbench.js?v=20261202-share"></script>
 </head>
 <body>
   <a class="skip" href="#board">Skip to your board</a>
@@ -29,11 +34,12 @@
         <a href="../tools.html">Activities</a>
         <a href="../explore.html">Explore</a>
         <a href="../work.html">Results</a>
+        <a href="../about.html">About</a>
       </nav>
       <a class="desk-link" href="../reader.html?scope=public#case/hero-prime-divisibility-r1">Read a saved proof <span aria-hidden="true">→</span></a>
     </div>
   </header>
-  <noscript><p>This workbench needs JavaScript to edit and save cases in your browser.</p></noscript>
+  <noscript><p>Enable JavaScript to replay a receipt or save a claim on this board. You can still <a href="lesson.html">read the prime-divisibility lesson</a> or <a href="../work.html">browse the research results</a>.</p></noscript>
   <main class="desk">
     <article class="sheet" id="board" aria-labelledby="board-title" tabindex="-1">
       <header class="board-heading">
@@ -47,15 +53,28 @@
         </div>
       </header>
       <p id="fraction-open-status" class="feedback" role="status"></p>
+      <section id="fraction-result" class="fraction-result" aria-labelledby="fraction-result-title" hidden>
+        <h2 id="fraction-result-title" tabindex="-1">Fraction receipt</h2>
+        <p id="fraction-equation"></p>
+        <p id="fraction-verdict" role="status"></p>
+        <button type="button" class="primary" id="copy-fraction-link" disabled>Copy link to this receipt</button>
+        <span id="fraction-link-status" role="status"></span>
+        <button type="button" class="secondary" id="download-fraction" disabled>Download fraction receipt</button>
+        <details id="fraction-calculation" hidden>
+          <summary>See the exact calculation</summary>
+          <p id="fraction-cross-products"></p>
+          <p>Receipt SHA-256 <code id="fraction-fingerprint"></code></p>
+        </details>
+      </section>
       <section class="board-start" id="board-start" aria-labelledby="board-start-title">
         <div>
           <h2 id="board-start-title">Start here</h2>
-          <p id="board-start-copy">Write one plain-language claim, or choose a worked example. Start the local pipeline for a teaching explanation and conservative arithmetic candidate, then review the exact Lean target before anything is checked.</p>
+          <p id="board-start-copy">Try a worked example, or type a question below. MathCase shows what it understood and how to check the answer.</p>
         </div>
         <div class="board-start-actions">
           <a class="welcome-action" href="?starter=counterexample#case-title">Try the 4 and 2 example</a>
           <a href="?starter=prime#case-title">Try the prime example</a>
-          <button class="secondary" id="start-formalize" type="button">Prepare a draft request</button>
+          <button class="text-action" id="start-formalize" type="button">Prepare a draft request</button>
           <button class="text-action" id="start-new-case" type="button">Start a new claim</button>
         </div>
       </section>
@@ -66,10 +85,10 @@
             <h2 id="pipeline-heading">Put the problem in your words</h2>
             <p>Write a math question or word problem. MathCase explains what it understood, labels the subject, saves the case on this board, and proposes an exact statement when it can. It uses no provider and no paid credits; nothing leaves this browser unless you choose a checker.</p>
           </div>
-          <button id="pipeline-run" class="welcome-action" type="button">Start the local pipeline</button>
+          <button id="pipeline-run" class="welcome-action" type="button">Check my question</button>
         </div>
         <label for="pipeline-claim">What would you like to investigate?</label>
-        <textarea id="pipeline-claim" rows="4" placeholder="Example: What is 2 + 2? Or: Every prime that divides n² divides n."></textarea>
+        <textarea id="pipeline-claim" rows="4" placeholder="Try “Is 91 prime?” or “What is 2 + 2?”"></textarea>
         <p class="pipeline-input-hint">MathCase interprets locally after you pause. Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (or use the button) to run it now. Your wording stays visible.</p>
         <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
         <div id="pipeline-result" class="pipeline-result" hidden>
@@ -78,6 +97,7 @@
             <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
             <p id="pipeline-case-meta" class="pipeline-case-meta"></p>
             <dl id="pipeline-answer-rows" class="pipeline-answer-rows"></dl>
+            <a id="pipeline-related" href="lesson.html" hidden>Open the worked example</a>
             <p id="pipeline-lean-verdict" class="pipeline-lean-verdict" role="status" aria-live="polite" hidden></p>
             <div id="pipeline-lean-download" class="pipeline-answer-actions" hidden>
               <button id="download-lean-check" class="secondary" type="button">Download this Lean check</button>
@@ -157,17 +177,6 @@
           </details>
           <p class="pipeline-boundary">MathCase's arithmetic is exact, but an answer counts as verified only after Lean accepts it. MathCase never changes your words.</p>
         </div>
-      </section>
-      <section id="fraction-result" class="fraction-result" aria-labelledby="fraction-result-title" hidden>
-        <h2 id="fraction-result-title" tabindex="-1">Fraction receipt</h2>
-        <p id="fraction-equation"></p>
-        <p id="fraction-verdict" role="status"></p>
-        <button type="button" class="secondary" id="download-fraction" disabled>Download fraction receipt</button>
-        <details id="fraction-calculation" hidden>
-          <summary>See the exact calculation</summary>
-          <p id="fraction-cross-products"></p>
-          <p>Receipt SHA-256 <code id="fraction-fingerprint"></code></p>
-        </details>
       </section>
       <div class="paper board-surface">
         <div class="label-row">

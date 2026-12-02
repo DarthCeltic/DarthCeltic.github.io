@@ -26,7 +26,7 @@
       <details class="home-menu">
         <summary>More</summary>
         <div>
-          <a aria-current="page" href="cases.html">Math guide</a>
+          <a href="cases.html" aria-current="page">Math guide</a>
           <a href="results-index.html">Results and updates</a>
           <a href="subjects/">Research by subject</a>
           <a href="frontier.html">Frontier math</a>
@@ -37,7 +37,7 @@
           <a href="visitor/teacher-guide.html">For teachers</a>
           <a href="diagnostics.html">Diagnostics and lab notes</a>
           <a href="explore.html#collaborate">Collaborate</a>
-          <a href="/#projects">Portfolio</a>
+          <a href="about.html">About Ryan</a>
           <a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/INDEPENDENT_REVIEW_CHECKLIST.md">Reviewer checklist ↗</a>
         </div>
       </details>
@@ -48,11 +48,6 @@
       <p class="eyebrow">MathCase subject guide</p>
       <h1 id="case-index-title">What kind of math would you like to try?</h1>
       <p>Open a subject to find a question, a way to understand it, and the result someone actually checked.</p>
-    </section>
-    <section class="case-card-page" id="cubic-archive" aria-labelledby="cubic-archive-title">
-      <h2 id="cubic-archive-title">Cubic graph archive replay</h2>
-      <p>Two graphs in Klas Markström’s archive have 26 vertices, degree three, and girth three. The three-vertex log-concavity test holds by 1,188 in one graph and fails by 6 in the other.</p>
-      <div class="case-actions"><a href="https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-first-cycle-cubic-archive-v1">Open the 3,117-graph replay, data, and proof notes ↗</a><a href="https://github.com/DarthCeltic/MathCase/blob/ce0c820434dc750713710aa5869ef210d415364f/reproduction/ising-first-cycle-cubic-archive-v1/short-cycle-ising-note.pdf">Read the two-page note ↗</a></div>
     </section>
     <section class="subject-map" id="subjects" aria-label="Questions and explanations by subject">
       <details>
@@ -96,6 +91,7 @@
         <summary><span>Grid physics · Ising</span><strong>Do these exact counts change smoothly?</strong></summary>
         <div class="subject-body" id="subject-ising">
           <p>Color each site of a small wrapped grid up or down. We can count every arrangement, group them by the number of broken links, and show the exact place where a smooth pattern fails. These are finite checks on named grids, not claims about every lattice or the thermodynamic limit.</p>
+          <p>Ryan J. Gurganious used OpenAI Codex to help derive the counting arguments and write the checkers. The paper links the derivation, exact counts and replay instructions for independent review.</p>
           <div class="subject-links"><a href="#ising-3x3-fixed-up">Read the 3×3 example</a><a href="frontier.html#ising-3x3">See the wider finite checks</a><a href="https://aixiv.online/abs/2611.03408" target="_blank" rel="noopener noreferrer">Read/cite the fixed-density paper ↗</a><a href="https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-width9-joint-density-v1">Open the width-nine replay ↗</a><a href="https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-width10-transfer-v1">Open the width-ten transfer check ↗</a></div>
         </div>
       </details>
@@ -115,12 +111,17 @@
         </div>
       </details>
       <details>
-        <summary><span>Logic &amp; discrete structures</span><strong>What does it mean to belong to a two-item list?</strong></summary>
+        <summary><span>Worked logic example</span><strong>What does it mean to belong to a two-item list?</strong></summary>
         <div class="subject-body" id="subject-lists">
           <p>A value belongs to [b, c] exactly when it equals b or equals c. For example, 5 belongs to [2, 5] because it equals the second entry. The prototype records five draft explanations of this known theorem, from high school through doctorate. Independent teaching review remains open.</p>
           <div class="subject-links"><a href="https://github.com/DarthCeltic/MathCase/blob/46c502ae90554e646265d39a6a52dd6060c4779c/ui/prototype/index.html#L888-L897">Inspect the prototype source and draft status</a></div>
         </div>
       </details>
+    </section>
+    <section class="case-card-page" id="cubic-archive" aria-labelledby="cubic-archive-title">
+      <h2 id="cubic-archive-title">When does one more triangle change a count?</h2>
+      <p>A cubic graph has three links at each vertex. Two graphs in Klas Markström’s archive each have 26 vertices and contain triangles, their shortest cycles. Group triples of vertices by how many links join them. Compare the square of the two-link count with the product of its neighbors. The three-vertex log-concavity test holds by 1,188 in one graph and fails by 6 in the other.</p>
+      <div class="case-actions"><a href="https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ising-first-cycle-cubic-archive-v1">Open the 3,117-graph replay, data, and proof notes ↗</a><a href="https://github.com/DarthCeltic/MathCase/blob/ce0c820434dc750713710aa5869ef210d415364f/reproduction/ising-first-cycle-cubic-archive-v1/short-cycle-ising-note.pdf">Read the two-page note ↗</a></div>
     </section>
     <p class="map-next subject-links"><a href="roadmap.html#ways-to-do-math">Six ways to do mathematics →</a><a href="roadmap.html#future-subjects">See future subjects and explanations →</a></p>
     <details class="map-records" id="full-records">
@@ -373,7 +374,7 @@ py -3 -B reproduction/collatz-twelve-of-twenty-v1/verify_count.py</pre>
   </main>
   <footer class="site-footer shell">
     <span>MathCase · evidence before claims</span>
-    <nav aria-label="Footer navigation"><a href="index.html">Home</a><a href="visitor/">Make a case</a><a href="cases.html">Cases</a><a href="work.html">All work</a><a href="collatz.html">Collatz theorem</a><a href="tools.html">Try math</a><a href="replay.html">Replay</a><a href="https://github.com/DarthCeltic/MathCase" target="_blank" rel="noopener noreferrer">MathCase GitHub repo</a></nav>
+    <nav aria-label="Footer navigation"><a href="visitor/#board">Your board</a><a href="tools.html">Activities</a><a href="explore.html">Explore</a><a href="work.html">Results</a><a href="about.html">About Ryan</a><a href="index.html#judge-guide">Devpost judges</a><a href="https://github.com/DarthCeltic/MathCase">GitHub</a></nav>
   </footer>
 </body>
 </html>

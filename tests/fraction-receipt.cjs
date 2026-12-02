@@ -3,7 +3,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
-const { fromFragment, verify } = require("../mathcase/visitor/fraction-receipt.js");
+const { calculate, fragment, fromFragment, verify } = require("../mathcase/visitor/fraction-receipt.js");
 
 function makeReceipt(denominators, verdict) {
   const core = { schema: "mathcase-fraction-identity-v1", n: "157", denominators, verdict };
@@ -30,4 +30,19 @@ test("board separates false inputs, damaged fingerprints, and unsupported receip
   await assert.rejects(verify(damaged), /fingerprint/);
   await assert.rejects(verify(makeReceipt(["40", "2094", "6575160\n"], "IDENTITY_VERIFIED")), /format/);
   assert.throws(() => fromFragment("#fraction-receipt=" + "A".repeat(2049)), /malformed/);
+});
+
+test("activity creates portable MCP receipts and reduces unequal sums", async () => {
+  const yes = await calculate("157", ["6575160", "40", "2094"]);
+  const no = await calculate("157", ["2094", "40", "6575161"]);
+  assert.equal(yes.receipt.receipt_sha256, "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02");
+  assert.equal(no.receipt.receipt_sha256, "2fb1e2e1bf58a9444de7b98c7bd85d1eef50537a0413dd288581769f10bc516e");
+  for (const result of [yes, no]) {
+    assert.deepEqual(await verify(fromFragment(fragment(result.receipt))), result);
+  }
+  assert.equal((await calculate("21", ["7", "63", "126"])).sum, "1/6");
+  await assert.rejects(calculate("21", ["0", "1", "2"]), /positive/);
+  await assert.rejects(calculate("21", ["7", "7", "7"]), /different/);
+  await assert.rejects(calculate("1", ["1", "2", "3"]), /at least 2/);
+  await assert.rejects(calculate("1".repeat(81), ["1", "2", "3"]), /80 digits/);
 });

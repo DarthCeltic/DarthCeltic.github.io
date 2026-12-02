@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ryan J. Gurganious built MathCase. Explore his proof tooling, exact arithmetic service and a model evaluation with a reproducible tie.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>What I built · Ryan J. Gurganious · MathCase</title>
+  <link rel="canonical" href="https://darthceltic.github.io/mathcase/about.html">
+  <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="judging.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <a class="home-skip" href="#work">Skip to the work samples</a>
+  <header class="home-header home-width">
+    <a class="brand" href="/mathcase/"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
+    <nav aria-label="Site navigation"><a href="visitor/#board">Board</a> · <a href="work.html">Results</a> · <a href="/#contact">Contact Ryan</a></nav>
+  </header>
+  <main class="home-width" id="work">
+    <section class="archive-intro" aria-labelledby="title">
+      <p class="eyebrow">Ryan J. Gurganious · Research software</p>
+      <h1 id="title">What I built with MathCase</h1>
+      <p>I built MathCase so someone who questions an AI’s answer can open the evidence and try a change of their own. My work is designing the case workflow, directing AI-assisted development, and deciding what evidence earns a public claim. AI agents helped write implementation code, propose proof steps, and test changes. Each sample below shows what checked the result.</p>
+      <div class="archive-intro-actions"><a class="button button-primary" href="/#contact">Work with Ryan</a><a class="button button-secondary" href="https://github.com/DarthCeltic/MathCase">Inspect the source</a></div>
+    </section>
+    <section class="snapshot" aria-label="Three work samples">
+      <article class="record-section">
+        <h2>Watch Lean catch a bad proof step</h2>
+        <p>Four divides the square of two. Does four divide two? That tiny counterexample exposes the missing assumption in a familiar number-theory question. Follow the saved case from the false claim, through a model’s rejected proof step, to a checked theorem about prime divisors. A second proof uses that theorem to show that the square root of two is irrational.</p>
+        <p><a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Try the example and read the proof exchange</a> · <a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/reproduction/prime-sqrt2-source-replay-v1">Replay both Lean targets and the changed assumption</a></p>
+      </article>
+      <article class="record-section">
+        <h2>Change one digit and share the verdict</h2>
+        <p>Does 1/40 + 1/2094 + 1/6575160 equal 4/157? Change the last denominator to 6575161. To the eye the sums look almost identical. The integer check gives equality for the first and a difference of two in the cross products for the second. The same inputs travel from an AI client to a browser board in a link someone else can open.</p>
+        <p><a href="tools.html#fraction-identity">Try the fraction activity</a> · <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">Connect an AI client</a></p>
+      </article>
+      <article class="record-section">
+        <h2>A model comparison that ended in a tie</h2>
+        <p>Would a saved MathCase case help a model write a Collatz predictor and prove it sound? One attempt received the basic definitions. A second also received the saved library interface. Both passed all 4,873 checks and Lean accepted both proofs. One matched pair leaves the size of any benefit on other tasks unknown.</p>
+        <p><a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/research/collatz-library-transfer-pilot-v1">Read the task, compare both outputs, and replay the scoring</a></p>
+      </article>
+    </section>
+    <p><a href="explore.html#collaborate">Review a MathCase result</a> · <a href="/">Ryan’s other engineering work</a></p>
+  </main>
+</body>
+</html>

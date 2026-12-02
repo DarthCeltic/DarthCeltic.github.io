@@ -87,7 +87,10 @@ window.MathCasePipeline = (() => {
 
   function review(claim) {
     const quantities = extractQuantities(claim);
-    const found = quantities.map(describeQuantity);
+    const found = Array.from(claim.matchAll(/\d+(?:\.\d+)?/gu), (match) => {
+      const measured = quantities.find((q) => q.index === match.index);
+      return measured ? describeQuantity(measured) : match[0];
+    });
     return {
       schema: "mathcase-plain-pipeline-v1",
       claim,
@@ -97,12 +100,12 @@ window.MathCasePipeline = (() => {
       leanSource: "",
       teaching: "I could not turn this into one exact statement yet. Name the objects, the assumptions, and the exact conclusion you want, and MathCase can propose a Lean statement for review.",
       breakdown: [
-        found.length ? "Numbers I found: " + found.join("; ") + "." : "I found no numbers with units.",
+        found.length ? "Numbers I found: " + found.join("; ") + "." : "Describe what you know and what you want to find.",
         "Next: say what each number measures and what you want to know.",
         "Then: write the conclusion as one exact sentence, such as an equation or an inequality."
       ],
       questions: ["What are the variables and domains?", "Which assumptions matter?", "What exact statement should Lean check?"],
-      answer: { headline: "Needs your interpretation", rows: [["Numbers found", found.length ? found.join("; ") : "none"], ["Next step", "Say what each number measures and what you want to know"]] },
+      answer: { headline: "Needs your interpretation", rows: [...(found.length ? [["Numbers found", found.join("; ")]] : []), ["Next step", "Describe an example or write the exact statement you want to check."]] },
       aiGuidance: AI_GUIDANCE,
       events: [{ type: "intake", claim }]
     };
@@ -333,6 +336,30 @@ window.MathCasePipeline = (() => {
     const distances = quantities.filter((q) => q.kind === "distance");
     const angles = quantities.filter((q) => q.kind === "angle");
     const names = travelerNames(text);
+    const pairMentioned = names.length >= 2 || /\b(two|both|another|each other|one another|apart|overtakes?|catches up|collide|collision|meet|meets)\b/iu.test(text);
+    if (!pairMentioned) {
+      const state = review(text);
+      state.problemCategory = "Motion";
+      state.problemSubcategory = "distance, time and average speed";
+      const trip = /^(?:a|the)\s+(?:train|car|bus|truck|cyclist|runner|walker|plane|ship|boat)\s+(?:travels?|traveled|travelled|covers?|covered|goes|went|drove|drives)\s+\d+(?:\.\d+)?\s+(?:miles?|mi|kilometers?|kilometres?|km|meters?|metres?|m)\s+in\s+\d+(?:\.\d+)?\s+(?:hours?|hrs?|h|minutes?|mins?)\s*[.,?!]?\s*(?:(?:what(?:'s| is| was)\s+(?:its|the)\s+(?:average\s+)?speed|how fast (?:does it travel|is it (?:going|travelling|traveling)))\s*[?.!]?)?$/iu.test(text);
+      const duration = quantities.find((q) => q.kind === "time");
+      if (trip && quantities.length === 2 && distances.length === 1 && duration && positive(duration.value)) {
+        const distance = distances[0];
+        const hours = duration.unit === "min" ? div(duration.value, rat(60n)) : duration.value;
+        const unit = distance.unit === "mi" ? "mph" : distance.unit + "/h";
+        const speed = show(div(distance.value, hours)) + " " + unit;
+        state.status = "EXACT_ARITHMETIC_RESULT";
+        state.deterministicVerdict = "AVERAGE_SPEED_CALCULATED";
+        state.answer = { headline: "Average speed: " + speed, rows: [["Distance", describeQuantity(distance)], ["Time", describeQuantity(duration)]] };
+        state.breakdown = ["Average speed is the total distance divided by the elapsed time.", show(distance.value) + " " + distance.unit + " ÷ " + show(hours) + " h = " + speed + "."];
+        state.questions = [];
+        state.teaching = state.breakdown.join(" ");
+      } else {
+        state.answer.headline = "What would you like to find about the trip?";
+        state.teaching = "For average speed, give the total distance and elapsed time.";
+      }
+      return state;
+    }
     const first = names[0] || "the first traveler";
     const second = names[1] || "the second traveler";
     const found = quantities.map(describeQuantity);
@@ -447,9 +474,64 @@ window.MathCasePipeline = (() => {
     return state;
   }
 
+  async function numberQuestion(text) {
+    const state = review(text);
+    const prime = /^is\s+(\d{1,10})\s+(?:a\s+)?prime(?:\s+number)?\s*[?.!]?$/iu.exec(text);
+    const primeLesson = /^(?:every prime that divides n(?:²|\^2) divides n|if (?:a )?prime p divides n(?:²|\^2),? (?:then )?p divides n|p (?:prime|is prime),?\s*p\s*[|∣]\s*n(?:²|\^2)\s*(?:→|->)\s*p\s*[|∣]\s*n)[.!]?$/iu.test(text);
+    const fraction = /^(?:is\s+)?4\s*\/\s*(\d+)\s*(?:=|(?:is\s+)?equal\s+to|equals)\s*1\s*\/\s*(\d+)\s*\+\s*1\s*\/\s*(\d+)\s*\+\s*1\s*\/\s*(\d+)\s*[?.!]?$/iu.exec(text);
+    if (!prime && !primeLesson && !fraction) return null;
+    state.problemCategory = "Number theory";
+    state.questions = [];
+    state.breakdown = [];
+    if (primeLesson) {
+      state.status = "WORKED_EXAMPLE_AVAILABLE";
+      state.deterministicVerdict = "WORKED_EXAMPLE_IDENTIFIED";
+      state.problemSubcategory = "prime divisibility";
+      state.answer = { headline: "A prime divisor of a square also divides its root.", rows: [] };
+      state.teaching = "Write n² as n × n. A prime dividing a product divides at least one factor. Here both factors are n.";
+      state.breakdown = [state.teaching];
+      state.related = "prime";
+    } else if (prime) {
+      const n = Number(prime[1]);
+      let factor = 2;
+      while (factor * factor <= n && n % factor !== 0) factor++;
+      const isPrime = n >= 2 && factor * factor > n;
+      const why = n < 2 ? "A prime number is at least 2." : isPrime
+        ? "No integer divisor from 2 through the integer square root divides " + n + "."
+        : n + " = " + factor + " × " + n / factor + ".";
+      state.status = "EXACT_ARITHMETIC_RESULT";
+      state.deterministicVerdict = isPrime ? "PRIME" : "NOT_PRIME";
+      state.problemSubcategory = "primality";
+      state.answer = { headline: n + (isPrime ? " is prime." : " is not prime."), rows: [["Check", why]] };
+      state.teaching = why;
+      state.breakdown = ["A composite number has a divisor at most its square root.", why];
+    } else {
+      state.problemSubcategory = "unit fractions";
+      state.related = "fraction";
+      try {
+        const result = await window.MathCaseFractionReceipt.calculate(fraction[1], fraction.slice(2));
+        state.fractionReceipt = result.receipt;
+        state.deterministicVerdict = result.receipt.verdict;
+        state.status = "EXACT_ARITHMETIC_RESULT";
+        state.answer = { headline: result.left === result.right ? "The fractions match." : "The fractions differ.", rows: [["Target", result.target], ["Sum", result.sum]] };
+        state.teaching = "Multiply both sides by the product of the denominators and compare the resulting whole numbers.";
+        state.breakdown = [state.teaching, result.left + (result.left === result.right ? " = " : " ≠ ") + result.right];
+      } catch (error) {
+        state.answer = { headline: "Check the fraction inputs.", rows: [["Input", error.message]] };
+        state.teaching = "For the fraction activity choose n of at least 2 and three different positive whole denominators.";
+      }
+    }
+    return state;
+  }
+
   async function start(claim) {
     const text = String(claim || "").trim();
     if (!text || text.length > 4000) throw new Error("Write between 1 and 4000 characters.");
+    const numberState = await numberQuestion(text);
+    if (numberState) {
+      numberState.claimSha256 = await digest(text);
+      return numberState;
+    }
     const motionState = motion(text);
     if (motionState) {
       motionState.claimSha256 = await digest(text);
@@ -487,6 +569,8 @@ window.MathCasePipeline = (() => {
       schema: "mathcase-plain-pipeline-v1",
       claim: text,
       status: "READY_FOR_LEAN_CHECK",
+      problemCategory: "Arithmetic",
+      problemSubcategory: "whole numbers",
       deterministicVerdict: trueClaim ? "DETERMINISTIC_CHECKED_TRUE" : "DETERMINISTIC_CHECKED_FALSE",
       answer: { headline: trueClaim ? "True" : "False", rows: [["Left side", String(left.value)], ["Right side", String(right.value)]] },
       formalTarget: target,

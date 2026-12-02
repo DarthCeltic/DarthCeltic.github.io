@@ -8,13 +8,29 @@ const vm = require("node:vm");
 
 function loadPipeline() {
   const source = fs.readFileSync(path.join(__dirname, "..", "mathcase", "visitor", "pipeline.js"), "utf8");
-  const context = { window: {}, crypto: globalThis.crypto, TextEncoder };
+  const context = { window: { MathCaseFractionReceipt: require("../mathcase/visitor/fraction-receipt.js") }, crypto: globalThis.crypto, TextEncoder };
   vm.createContext(context);
   vm.runInContext(source, context);
   return context.window.MathCasePipeline;
 }
 
 const pipeline = loadPipeline();
+
+test("ordinary questions produce exact answers, worked routes, or a specific clarification", async () => {
+  const prime = await pipeline.start("Is 91 prime?");
+  assert.equal(prime.deterministicVerdict, "NOT_PRIME");
+  assert.match(prime.teaching, /7 × 13/);
+  assert.equal((await pipeline.start("Is 97 prime?")).deterministicVerdict, "PRIME");
+  const lesson = await pipeline.start("Every prime that divides n² divides n.");
+  assert.equal(lesson.related, "prime");
+  const fractions = await pipeline.start("Is 4/21 equal to 1/6 + 1/63 + 1/126?");
+  assert.equal(fractions.fractionReceipt.verdict, "IDENTITY_VERIFIED");
+  const speed = await pipeline.start("A train travels 60 miles in 1.5 hours. What is its average speed?");
+  assert.match(speed.answer.headline, /40 mph/);
+  assert.equal((await pipeline.start("What is 2 + 2?")).problemCategory, "Arithmetic");
+  const unknown = await pipeline.start("My number is 91 and I have 4 shells");
+  assert.match(unknown.answer.rows[0][1], /91; 4/);
+});
 
 test("two trains toward each other are solved exactly with a Lean check", async () => {
   const state = await pipeline.start(

@@ -55,6 +55,9 @@
   background: linear-gradient(180deg, #1c3430, #172a2b);
   box-shadow: 0 1.2rem 3rem #0006;
 }
+.sc-hero-copy, .sc-receipt, .sc-receipt-rows dd, .sc-actions { min-width: 0; max-width: 100%; }
+.sc-receipt code, .sc-detail-label code { overflow-wrap: anywhere; }
+.sc-receipt summary { cursor: pointer; }
 .sc-receipt::before {
   content: "";
   position: absolute;
@@ -254,9 +257,9 @@
 .sc-deeper { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.6rem; }
 
 @media (max-width: 900px) {
-  .sc-hero { grid-template-columns: 1fr; }
+  .sc-hero { grid-template-columns: minmax(0, 1fr); }
   .sc-cards { grid-template-columns: 1fr; }
-  .sc-receipt-detail, .sc-tiers { grid-template-columns: 1fr; }
+  .sc-receipt-detail, .sc-tiers { grid-template-columns: minmax(0, 1fr); }
   .sc-steps { grid-template-columns: 1fr 1fr; }
   .sc-limits { grid-template-columns: 1fr; }
   .sc-deeper { grid-template-columns: 1fr 1fr; }

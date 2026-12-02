@@ -1,5 +1,6 @@
 """Check the default reading view of the public results and research pages."""
 
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -146,7 +147,7 @@ class PublicReadingTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         page = (root / "visitor" / "midpoint.html").read_text(encoding="utf-8")
         script = (root / "visitor" / "midpoint-case.js").read_text(encoding="utf-8")
-        self.assertIn('midpoint-case.js?v=20261203-fragments', page)
+        self.assertIn(f'midpoint-case.js?v={sha256(script.encode()).hexdigest()[:12]}', page)
         self.assertIn("Is the midpoint of a right triangle equally far", page)
         self.assertIn("Try the exact midpoint geometry case", (root / "cases.html").read_text(encoding="utf-8"))
         self.assertIn("RIGHT_ANGLE_EQUAL_DISTANCES", script)
@@ -246,6 +247,15 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("p = 883", without_controls)
         lift = home.split('id="c2-p1"', 1)[1].split("</div>", 1)[0]
         self.assertIn("6^a &lt; 2^d", lift)
+
+    def test_featured_replay_uses_the_shown_theorem_and_hosted_setup(self):
+        home = (Path(__file__).resolve().parents[1] / "mathcase/index.html").read_text(encoding="utf-8")
+        self.assertIn("at_most_fourteen_of_twenty_three_descend", home)
+        self.assertIn("7,507,638", home)
+        self.assertIn("AtMostFourteen23.lean", home)
+        self.assertIn('collatz-parity-envelope-23-14 --lean "$(elan which lean)"', home)
+        self.assertIn("https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md", home)
+        self.assertIn('href="about.html"', home)
 
     def test_homepage_exposes_contact_and_the_public_case_desk(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"

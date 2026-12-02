@@ -390,3 +390,9 @@ h1,h2,h3,p { margin-top:0; }
   .shift7-panel-box .coefficient-form { grid-template-columns:1fr; }
   .shift7-panel-box .coefficient-form button { width:100%; }
 }
+
+:is(.case-actions, .subject-links, .record-links, .results-nav, .frontier-links, .site-footer nav) > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}

@@ -29,9 +29,14 @@
       button.setAttribute("aria-pressed", String(button.dataset.caseId === activeId));
     }
 
+    const entryLevel = {
+      answered: "Worked example",
+      "partially-answered": "Example and research question",
+      open: "Open research question"
+    };
     byId("question-meta").replaceChildren(
       element("span", question.subject),
-      element("span", question.problem_type),
+      element("span", entryLevel[question.status] || question.problem_type),
       element("span", catalog.statuses[question.status], "question-" + question.status)
     );
     byId("question-title").textContent = question.title;

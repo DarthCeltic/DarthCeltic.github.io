@@ -26,7 +26,7 @@
       <a class="main-board-link" href="visitor/#board">Your board</a>
       <a href="tools.html">Activities</a>
       <a href="explore.html">Explore</a>
-      <a aria-current="page" href="work.html">Results</a>
+      <a href="work.html" aria-current="page">Results</a>
       <a href="index.html#judge-guide">Devpost judges</a>
       <details class="home-menu">
         <summary>More</summary>
@@ -42,7 +42,7 @@
           <a href="visitor/teacher-guide.html">For teachers</a>
           <a href="diagnostics.html">Diagnostics and lab notes</a>
           <a href="explore.html#collaborate">Collaborate</a>
-          <a href="/#projects">Portfolio</a>
+          <a href="about.html">About Ryan</a>
           <a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/INDEPENDENT_REVIEW_CHECKLIST.md">Reviewer checklist ↗</a>
         </div>
       </details>
@@ -306,7 +306,7 @@
         <div>
           <h2 id="egyptian-title">Can three fractions with a 1 on top add up to 4/n?</h2>
           <p>A fraction like 1/7 is called a <em>unit fraction</em>. Choose n = 21 and three of them add up to 4/21. A formula extends examples like this one to every number of the form 28k + 21 for k = 0, 1, 2, …</p>
-          <p>A separate search found exact answers for all 831,860 numbers in its filtered set. Whether every integer n ≥ 2 admits such a sum remains open.</p>
+          <p>A separate search checked 831,860 candidate rows through denominator parameter <i>d</i> = 10,000,000. It selected <i>n</i> ≡ 1 modulo 12 for which neither <i>n</i> nor (<i>n</i> + 3)/4 has a prime factor congruent to 2 modulo 3. Each selected row has an exact witness. Whether every integer n ≥ 2 admits such a sum remains open.</p>
           <p id="egyptian-minimax"><strong>Minimum largest denominator (November 26, verified at 20:47:52 UTC):</strong> for all 143 primes <code>p ≤ 10,000</code> with <code>p ≡ 1 (mod 24)</code>, the smallest possible largest denominator <code>z</code> in a positive distinct triple for <code>4/p</code> satisfies <code>z ≤ 1,032p</code>. Only <code>p=9,601</code> reaches this ratio; one minimizing triple is <code>(2,408, 806,484, 9,908,232)</code>. A different integer-enumeration checker verified every minimum. The claim covers this finite prime set only. <a href="https://github.com/DarthCeltic/MathCase/blob/6d6791c25dea00d08e3663c0ea3fdbcec6d9dda0/research/number-theory/egyptian-fractions/least-largest-denominator-v1/README.md" target="_blank" rel="noopener noreferrer">Read the method and limits ↗</a></p>
           <a class="result-next" href="tools.html#fraction-identity">Try three denominators <span aria-hidden="true">→</span></a>
         </div>
@@ -359,7 +359,7 @@
         <div>
           <h2 id="ramsey-title">How many dots can avoid a one-color group of five?</h2>
           <p>Connect every pair of dots. Color each line red or blue. Six dots always contain a one-color triangle. Now look for five dots whose ten connecting lines are <em>all</em> the same color.</p>
-          <p>A known arrangement of <strong>42 dots</strong> avoids every such group. Lean checked this arrangement. That shows that a guarantee for five must start at 43 dots or more. This example alone cannot tell us the exact threshold.</p>
+          <p>A known arrangement of <strong>42 dots</strong> avoids every such group. A saved Lean run checked Exoo’s 42-dot arrangement. A fresh full rebuild is still open. That shows that a guarantee for five must start at 43 dots or more. This example alone cannot tell us the exact threshold.</p>
           <a class="result-next" href="tools.html#triangle-game">Start with the six-dot puzzle <span aria-hidden="true">→</span></a>
         </div>
 
@@ -429,10 +429,10 @@
         <div>
           <h2 id="ising-counts-title">What do all configurations of a small Ising grid look like?</h2>
           <p><strong>Triangular grids.</strong> The new review draft extends the three half-filled boundary counts to even widths <var>C</var> ≥ <var>h</var> + 3. The written argument and finite checks are ready for outside proof review. <a href="https://github.com/DarthCeltic/MathCase/blob/50699bb045d4acfe4384f8a250133b5da305ef28/reproduction/ising-triangular-fixed-height-v1/uniform-presence-width-review-v1/START-HERE.md">Start the independent replay <span aria-hidden="true">→</span></a></p>
-          <p>On a fixed periodic 3×10 grid, two exact methods counted every one of the 1,073,741,824 spin configurations by energy and magnetization. All six minimum-energy configurations have fifteen spins up and fifteen spins down.</p>
+          <p>On a fixed periodic 3×10 grid, two exact methods counted every one of the 1,073,741,824 spin configurations by energy and magnetization. With antiferromagnetic coupling (each unlike pair lowers the energy), the minimum is E = −40 at 50 broken bonds. All six minimum-energy configurations have fifteen spins up and fifteen spins down.</p>
           <p>Finite Ising energy counts are established work. MathCase’s public contribution here is an exact joint energy/magnetization table and a reproducible check of that table.</p>
           <p id="ising-square-grid-comparison"><strong>Square-grid archive check.</strong> MathCase matches the published totals in all 33 energy bins on a 4×4 grid and 13 low-energy bins on an 8×8 grid. The archive sums over every spin balance. The replay also recomputes the half-filled counts. <a href="https://github.com/DarthCeltic/MathCase/tree/2e64f4521becae4a763e6069c990ee20ea513c1f/reproduction/ising-square-grid-data-comparison-v1">Replay the comparison</a> · <a href="http://abel.math.umu.se/~klasm/Data/ising/">Authors’ tables</a> · <a href="https://doi.org/10.1103/PhysRevE.69.046104">2004 paper</a></p>
-          <p>On a periodic 4×3 grid with five spins up, <a href="https://github.com/DarthCeltic/MathCase/tree/2464aeb30a9192adbd9227996ab7d933ef8dff00/reproduction/ising-profile-log-concavity-counterexample-v1">the counts at 14, 16, and 18 broken bonds are 276, 60, and 24</a>, giving a finite counterexample to log-concavity.</p>
+          <p>On a periodic 4×3 grid with five spins up, <a href="https://github.com/DarthCeltic/MathCase/tree/2464aeb30a9192adbd9227996ab7d933ef8dff00/reproduction/ising-profile-log-concavity-counterexample-v1">the counts at 14, 16, and 18 broken bonds are 276, 60, and 24</a>, so the middle count squared, 3,600, falls below the neighbors’ product, 6,624. A method that enforces log-concavity would smooth away a real dip at this fixed magnetization.</p>
           <p><a class="result-next" href="results-index.html#ising-counts">Read the result record <span aria-hidden="true">→</span></a></p>
           <div class="record-links"><a href="https://github.com/DarthCeltic/MathCase/tree/2efb2f48325f780fa73812b0e006bdb00bb55446/reproduction/ising-joint-density-3x10-v1">Open the immutable source and replay ↗</a></div>
         </div>
@@ -505,11 +505,11 @@
           <article id="limits" aria-label="Which mathematical and independent checks remain open?"><div id="limits-title">
           <div class="open-work-grid">
                    <article><h3>Fresh public-clone replay</h3><p>The November 27 replay passed from a new checkout using the documented pinned source and toolchain recipe. This is a reproducibility milestone on one host; independent mathematical review remains open.</p></article>
-                  <article><h3>Human and independent review</h3><p>The wording of the individual Collatz statements has not been independently reviewed. The R(5,5) wording was reviewed and has a Lean proof, but no independent review or fresh-checkout replay. The public repository provides a self-service route for anyone to report an outside replay or mathematical review; no outside check is claimed here.</p><div class="record-links"><a href="https://github.com/DarthCeltic/MathCase/blob/ac8517ed78af6ea468f3a88bbfea4974ac34c453/reproduction/README.md#report-an-independent-check">See how to report an independent check</a></div></article>
+                  <article><h3>Human and independent review</h3><p>The wording of the individual Collatz statements has not been independently reviewed. The R(5,5) wording was reviewed and has a Lean proof, but no independent review or fresh-checkout replay. Separately, LikC1606 reported a byte-identical Linux replay of the finite square-torus Ising counts. The comment says Codex posted it on the TheoremOS team’s behalf. Its scope is the finite software check. Independent proof review remains open. <a href="https://github.com/DarthCeltic/MathCase/issues/68#issuecomment-7276805216">Read the outside replay report</a>.</p><div class="record-links"><a href="https://github.com/DarthCeltic/MathCase/blob/ac8517ed78af6ea468f3a88bbfea4974ac34c453/reproduction/README.md#report-an-independent-check">See how to report an independent check</a></div></article>
                   <article><h3>Learning from earlier proofs</h3><p>One matched Collatz comparison tied on every test group. Whether saved examples help on average remains open. <a href="cases.html#transfer-pilot">Read the matched comparison.</a></p></article>
                   <article><h3>Open problems</h3><p>These results do not solve Collatz or Erdős–Straus. The finite Ramsey construction reproduces a known lower bound; it is not a new result.</p></article>
                 </div>
-                <p class="record-note">The R(5,5) source and receipt bundle is published in MathCase. The result still awaits independent review.</p>
+                <p class="record-note">The R(5,5) source and receipt bundle is published in MathCase. The saved Lean check has a receipt. A fresh build of the full R(5,5) proof and independent review remain open.</p>
           </div></article>
         </div>
       </details>
@@ -531,6 +531,6 @@
       </details>
     </section>
   </main>
-  <footer class="home-footer home-width"><span>MathCase · Ryan Gurganious</span><nav aria-label="Footer"><a href="cases.html">Math guide</a><a href="/#projects">Portfolio</a><a href="#top">Top ↑</a></nav></footer>
+  <footer class="home-footer home-width"><span>MathCase · Ryan J. Gurganious</span><nav aria-label="Footer"><a href="visitor/#board">Your board</a><a href="tools.html">Activities</a><a href="explore.html">Explore</a><a href="work.html">Results</a><a href="about.html">About Ryan</a><a href="index.html#judge-guide">Devpost judges</a><a href="https://github.com/DarthCeltic/MathCase">GitHub</a></nav></footer>
 </body>
 </html>

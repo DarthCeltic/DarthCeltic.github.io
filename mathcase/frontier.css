@@ -2,6 +2,9 @@
 .frontier-reassurance { margin-top: 14px !important; font-size: 13px !important; }
 .frontier-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 8px 0 34px; }
 .frontier-card { min-width: 0; display: flex; flex-direction: column; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg,#ffffff09,#ffffff02),#102431b8; scroll-margin-top: 14px; }
+.sweep-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.sweep-table caption { padding: .6rem 0; text-align: left; }
+.sweep-table th, .sweep-table td { padding: .4rem; text-align: left; border-bottom: 1px solid var(--line); }
 .frontier-card h2 { margin: 0 0 11px; font: 500 clamp(22px,2.5vw,30px)/1.15 Georgia,"Times New Roman",serif; }
 .frontier-card p { color: #c0cbcd; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
 .frontier-kicker { margin: 0 0 9px !important; color: var(--gold) !important; font-size: 11px !important; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; }

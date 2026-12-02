@@ -66,7 +66,7 @@ test("the non-coder path conservatively interprets closed arithmetic only", () =
 test("the plain-text pipeline teaches, stays local, and hydrates shared claims", () => {
   const pipelineJS = fs.readFileSync(path.join(root, "visitor/pipeline.js"), "utf8");
   assert.match(workbenchHTML, /id="pipeline-claim"/);
-  assert.match(workbenchHTML, /id="pipeline-run"[^>]*>Start the local pipeline/);
+  assert.match(workbenchHTML, /id="pipeline-run"[^>]*>Check my question/);
   assert.match(workbenchHTML, /no provider and no paid credits/);
   assert.match(workbenchHTML, /counts as verified only after Lean accepts it/);
   assert.match(workbenchJS, /function decodePipelineShare()/);

@@ -15,7 +15,7 @@
     <a href="../" class="brand"><img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" width="38" height="38" alt=""><span>Math<span>Case</span></span></a>
     <nav class="tool-nav" aria-label="MathCase pages">
       <a href="lesson.html" aria-current="page">Try a lesson</a>
-      <a href="index.html">Your proof</a>
+      <a href="index.html">Your board</a>
       <a href="../tools.html">Try number math</a>
       <details class="tool-nav-group">
         <summary>For teachers</summary>
@@ -25,7 +25,7 @@
         </div>
       </details>
       <details class="tool-nav-group">
-        <summary>More</summary>
+        <summary>For researchers</summary>
         <div class="tool-nav-links">
           <a href="model-workflow.html">Saved proof attempts</a>
           <a href="lab.html">Run reports</a>
@@ -38,19 +38,19 @@
     <h1>If 4 divides <em>n</em>², must it divide <em>n</em>?</h1>
     <section class="lesson-example" aria-labelledby="lesson-example-heading">
       <h2 id="lesson-example-heading">Try <em>n</em> = 2</h2>
-      <p>Four goes into 2 × 2 exactly once. Can you split two objects into groups of four with none left over?</p>
+      <p>With <i>n</i> = 2, its square is 4. Four divides 4. Does four also divide 2?</p>
       <details class="lesson-answer"><summary>Check your answer</summary>
         <p>No. Four divides the square, but it leaves a remainder when you divide 2 by 4. One example is enough to disprove a rule that claims to work every time. That’s a <strong>counterexample</strong>.</p>
       </details>
       <div class="lesson-actions">
-        <a class="tool-action" href="index.html?starter=counterexample#case-title">Open this example in your notebook</a>
+        <a class="tool-action" href="index.html?starter=counterexample#case-title">Open this example on your board</a>
         <details><summary>See the statement in Lean</summary><code class="formula">(4 : Nat) ∣ 2 ^ 2 ∧ ¬ (4 : Nat) ∣ 2</code></details>
       </div>
     </section>
 
     <section class="lesson-followup" aria-labelledby="lesson-prime-heading">
       <h2 id="lesson-prime-heading">What if the divisor is prime?</h2>
-      <p>If a prime divides a whole number’s square, it divides the number too. For example, 3 divides 36 and also divides 6. The proof in the notebook uses a known theorem about primes to cover every case.</p>
+      <p>If a prime divides a whole number’s square, it divides the number too. For example, 3 divides 36 and also divides 6. The proof on the board uses a known theorem about primes to cover every case.</p>
       <div class="lesson-actions"><a href="index.html?starter=prime#case-title">Read the prime proof</a>
         <details><summary>See the statement in Lean</summary><code class="formula">∀ (p n : Nat), p.Prime → p ∣ n ^ 2 → p ∣ n</code></details>
       </div>

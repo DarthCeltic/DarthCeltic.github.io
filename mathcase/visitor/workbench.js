@@ -176,13 +176,9 @@ function updateActions() {
   const item = active();
   const startCopy = elements["board-start-copy"];
   if (startCopy && item) {
-    const hasStatement = item.statement.trim();
-    const hasFormalTarget = targetBindingReady(item);
-    startCopy.textContent = hasFormalTarget
-        ? "This example already has an exact Lean target. Open Check a proof to compare the English sentence, source, and receipt."
-      : hasStatement
-        ? "You are editing a saved draft. Start the local pipeline for a teaching explanation, then compare any proposed formal target with your words; MathCase does not silently translate arbitrary English into Lean."
-        : "Write one plain-language claim, or choose a worked example. Start the local pipeline, then review the exact Lean target before anything is checked.";
+    startCopy.textContent = item.statement.trim()
+      ? "Your saved work is below. Try a worked example, or type your own question."
+      : "Try a worked example, or type a question below. MathCase shows what it understood and how to check the answer.";
   }
   const packet = casePacketFilename(item);
   const receipt = packet.replace(/\.mathcase\.json$/i, ".receipt.json");
@@ -258,7 +254,10 @@ function arithmeticSource(item, theoremName, parsed) {
   ].join("\n");
 }
 
-function openCase(id) {
+function openCase(id, preserveReceiptLink = false) {
+  if (!preserveReceiptLink && activeId && location.hash.startsWith("#fraction-receipt=") && (!cases.get(id)?.fractionReceipt || id !== activeId)) {
+    history.replaceState(null, "", location.pathname + location.search + "#board");
+  }
   activeId = id;
   closeEditor();
   const item = active();
@@ -284,7 +283,7 @@ function renderPipeline(state) {
   if (!elements["pipeline-result"]) return;
   elements["pipeline-result"].hidden = !state;
   if (!state) {
-    elements["pipeline-status"].textContent = "Write a problem in plain words, then start the local pipeline.";
+    elements["pipeline-status"].textContent = "Write your question, then choose Check my question.";
     elements["pipeline-claim"].value = "";
     return;
   }
@@ -295,6 +294,19 @@ function renderPipeline(state) {
     rows: []
   };
   elements["pipeline-answer-headline"].textContent = answer.headline;
+  const related = elements["pipeline-related"];
+  related.hidden = state.related !== "prime" && state.related !== "fraction";
+  if (!related.hidden) {
+    related.href = state.related === "prime" ? "?starter=prime#case-title" : "../tools.html#fraction-identity";
+    related.textContent = state.related === "prime" ? "Open the worked prime example" : "Try the fraction activity";
+    if (state.related === "fraction" && state.fractionReceipt) {
+      void MathCaseFractionReceipt.verify(state.fractionReceipt).then(({ receipt }) => {
+        if (active()?.pipeline !== state) return;
+        related.href = location.pathname + MathCaseFractionReceipt.fragment(receipt);
+        related.textContent = "Open the fraction receipt";
+      }).catch(() => { /* The activity stays available for a fresh calculation. */ });
+    }
+  }
   elements["pipeline-answer-rows"].replaceChildren(...(answer.rows || []).flatMap(([label, value]) => {
     const dt = document.createElement("dt"); dt.textContent = label;
     const dd = document.createElement("dd"); dd.textContent = value;
@@ -307,7 +319,7 @@ function renderPipeline(state) {
   if (elements["pipeline-case-meta"]) {
     elements["pipeline-case-meta"].textContent = state.formalTarget
       ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.`
-      : `Saved to this board · ${category}. MathCase needs your interpretation before it can propose an exact statement.`;
+      : `Saved to this board · ${category}.`;
   }
   elements["pipeline-answer-actions"].hidden = !state.formalTarget;
   const localLean = leanHelperRemembered();
@@ -346,7 +358,7 @@ function renderPipeline(state) {
     : "No continuation events yet.";
   elements["pipeline-status"].textContent = state.formalTarget
     ? "Saved. The answer, subject, assumptions, and exact Lean candidate are below. A candidate is not a proof until Lean accepts it."
-    : "Saved. MathCase needs a little more information; the missing assumptions and next explanation are below.";
+    : state.status === "NEEDS_FORMALIZATION_REVIEW" ? "Saved. Review the question and its assumptions below." : "Saved. See the answer and the calculation below.";
   if (elements["pipeline-local-status"] && leanCheckRunning !== state.formalTarget) {
     elements["pipeline-local-status"].textContent = "";
   }
@@ -564,8 +576,10 @@ async function startLocalPipeline() {
   pipelineRunning = true;
   button.disabled = true;
   elements["pipeline-status"].textContent = "Reading the claim locally…";
+  const startingCase = activeId;
   try {
     const state = await window.MathCasePipeline.start(claim);
+    if (activeId !== startingCase || elements["pipeline-claim"].value.trim() !== claim) return;
     // Keep each problem in its own claim so an example or earlier work is never overwritten.
     let destination = active();
     const reusable = destination && (destination.pipeline
@@ -664,6 +678,9 @@ function decodePipelineShare() {
 async function compareFractionReceipt() {
   const revision = ++fractionComparison;
   const receipt = active()?.fractionReceipt;
+  elements["board-start"].hidden = Boolean(receipt);
+  elements["copy-fraction-link"].disabled = true;
+  elements["fraction-link-status"].textContent = "";
   elements["fraction-result"].hidden = !receipt;
   elements["download-fraction"].disabled = true;
   elements["fraction-calculation"].hidden = true;
@@ -677,12 +694,13 @@ async function compareFractionReceipt() {
     const matches = result.receipt.verdict === "IDENTITY_VERIFIED";
     elements["fraction-equation"].textContent = result.statement;
     elements["fraction-verdict"].textContent = matches
-      ? "Verified. Both sides are equal."
-      : "Does not match. The two sides are unequal.";
+      ? "Verified. Both sides equal " + result.target + "."
+      : "Does not match. The three terms add up to " + result.sum + ". The target is " + result.target + ".";
     elements["fraction-cross-products"].textContent = "After cross-multiplying: " +
       result.left + (matches ? " = " : " ≠ ") + result.right;
     elements["fraction-fingerprint"].textContent = result.receipt.receipt_sha256;
     elements["download-fraction"].disabled = false;
+    elements["copy-fraction-link"].disabled = false;
     elements["fraction-calculation"].hidden = false;
   } catch {
     if (revision === fractionComparison) {
@@ -909,7 +927,7 @@ function restore() {
     return;
   }
   const starterID = new URLSearchParams(location.search).get("starter");
-  if (Object.hasOwn(starters, starterID)) {
+  if (!location.hash.startsWith("#fraction-receipt=") && Object.hasOwn(starters, starterID)) {
     const starter = starters[starterID];
     const existing = [...cases.values()].find((candidate) =>
       candidate.filename === starter.filename && candidate.statement === starter.statement &&
@@ -1148,8 +1166,9 @@ elements["case-file"].addEventListener("change", async () => {
   }
 });
 
-async function openFractionReceipt(value) {
+async function openFractionReceipt(value, expectedHash) {
   const { receipt, statement } = await MathCaseFractionReceipt.verify(value);
+  if (expectedHash !== undefined && location.hash !== expectedHash) return;
   const id = "fraction-" + receipt.receipt_sha256;
   if (cases.has(id)) {
     updateCase(id, { fractionReceipt: receipt });
@@ -1158,8 +1177,10 @@ async function openFractionReceipt(value) {
     const item = newCase(label + " · 4/" + receipt.n, statement);
     save({ ...item, id, fractionReceipt: receipt });
   }
-  openCase(id);
-  elements["fraction-result-title"].focus();
+  history.replaceState(null, "", location.pathname + MathCaseFractionReceipt.fragment(receipt));
+  openCase(id, true);
+  elements["fraction-result-title"].focus({ preventScroll: true });
+  elements["fraction-result"].scrollIntoView({ block: "start" });
 }
 
 function fractionStatus(message = "", error = false) {
@@ -1171,12 +1192,13 @@ async function openLinkedFractionReceipt() {
   if (!location.hash.startsWith("#fraction-receipt=")) return;
   const hash = location.hash;
   try {
-    await openFractionReceipt(MathCaseFractionReceipt.fromFragment(hash));
-    fractionStatus();
+    await openFractionReceipt(MathCaseFractionReceipt.fromFragment(hash), hash);
   } catch {
-    fractionStatus("This fraction receipt link could not be verified.", true);
+    if (location.hash !== hash) return;
+    elements["fraction-result"].hidden = true;
+    fractionStatus("This fraction receipt link could not be verified. Ask for the original receipt link.", true);
+    elements["fraction-open-status"].scrollIntoView({ block: "center" });
   }
-  if (location.hash === hash) history.replaceState(null, "", location.pathname + location.search + "#board");
 }
 
 elements["import-fraction"].addEventListener("click", () => elements["fraction-file"].click());
@@ -1191,6 +1213,16 @@ elements["fraction-file"].addEventListener("change", async () => {
   } catch {
     fractionStatus("This file could not be verified as a MathCase fraction receipt.", true);
   }
+});
+elements["copy-fraction-link"].addEventListener("click", async () => {
+  const receipt = active()?.fractionReceipt;
+  if (!receipt || elements["copy-fraction-link"].disabled) return;
+  const link = new URL(location.pathname + MathCaseFractionReceipt.fragment(receipt), location.origin);
+  history.replaceState(null, "", link.href);
+  let message;
+  try { await navigator.clipboard.writeText(link.href); message = "Receipt link copied."; }
+  catch { message = "Copy the address from your browser to share this receipt."; }
+  if (active()?.fractionReceipt === receipt) elements["fraction-link-status"].textContent = message;
 });
 elements["download-fraction"].addEventListener("click", () => {
   const receipt = active()?.fractionReceipt;
