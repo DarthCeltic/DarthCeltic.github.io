@@ -8,13 +8,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="workbench.css?v=20261130-fraction">
+  <link rel="stylesheet" href="workbench.css?v=20261202-answer-first2">
   <link rel="stylesheet" href="../board-view.css?v=20261130-board">
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
   <script defer src="fraction-receipt.js"></script>
-  <script defer src="pipeline.js?v=20261202-crossing-routes"></script>
-  <script defer src="workbench.js?v=20261130-fraction"></script>
+  <script defer src="pipeline.js?v=20261202-answer-first2"></script>
+  <script defer src="workbench.js?v=20261202-answer-first2"></script>
 </head>
 <body>
   <a class="skip" href="#board">Skip to your board</a>
@@ -64,36 +64,64 @@
           <div>
             <p class="pipeline-kicker">Paul Erdős mode · local first</p>
             <h2 id="pipeline-heading">Put the problem in your words</h2>
-            <p>MathCase teaches back what it understood, makes a conservative Lean candidate for small exact arithmetic, and keeps your results and debugging notes visible. This path uses no provider and no paid credits.</p>
+            <p>Write a math question or word problem. MathCase works it out in your browser, shows each step, and writes an exact statement you can check with Lean. It uses no provider and no paid credits, and nothing is sent anywhere until you choose to check it.</p>
           </div>
           <button id="pipeline-run" class="welcome-action" type="button">Start the local pipeline</button>
         </div>
         <label for="pipeline-claim">What would you like to investigate?</label>
-        <textarea id="pipeline-claim" rows="2" placeholder="Example: What is 2 + 2? Or: Every prime that divides n² divides n."></textarea>
+        <textarea id="pipeline-claim" rows="4" placeholder="Example: What is 2 + 2? Or: Every prime that divides n² divides n."></textarea>
         <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
         <div id="pipeline-result" class="pipeline-result" hidden>
-          <h3>What MathCase understood</h3>
-          <p id="pipeline-teaching"></p>
-          <dl class="pipeline-summary">
-            <dt>Problem category</dt><dd id="pipeline-category"></dd>
-            <dt>Stage</dt><dd id="pipeline-stage"></dd>
-            <dt>Deterministic check</dt><dd id="pipeline-verdict"></dd>
-            <dt>Claim digest</dt><dd><code id="pipeline-claim-hash"></code></dd>
-          </dl>
-          <details>
-            <summary>Breakdown for you and your AI</summary>
-            <ol id="pipeline-breakdown"></ol>
+          <section class="pipeline-answer" aria-labelledby="pipeline-answer-headline">
+            <p class="pipeline-answer-label">Answer</p>
+            <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
+            <dl id="pipeline-answer-rows" class="pipeline-answer-rows"></dl>
+            <div id="pipeline-answer-actions" class="pipeline-answer-actions" hidden>
+              <button id="pipeline-answer-check" class="primary" type="button">Check this answer with Lean</button>
+              <span>Opens the free online Lean editor below.</span>
+            </div>
+          </section>
+          <div class="pipeline-columns">
+            <section class="pipeline-steps" aria-labelledby="pipeline-steps-heading">
+              <h4 id="pipeline-steps-heading">How MathCase worked it out</h4>
+              <ol id="pipeline-breakdown"></ol>
+              <div id="pipeline-questions-box" class="pipeline-questions" hidden>
+                <p>Check these assumptions</p>
+                <ul id="pipeline-questions"></ul>
+              </div>
+            </section>
+            <section id="pipeline-lean-details" class="pipeline-lean" aria-labelledby="pipeline-lean-heading">
+              <h4 id="pipeline-lean-heading">Check it with Lean</h4>
+              <p>Lean is a proof checker. MathCase wrote the answer as one exact Lean statement:</p>
+              <pre id="pipeline-target"></pre>
+              <div class="pipeline-actions">
+                <button id="pipeline-open-lean" class="primary" type="button">Check it in Lean</button>
+                <button id="pipeline-copy-source" class="secondary" type="button">Copy Lean code</button>
+              </div>
+              <ol class="pipeline-lean-steps">
+                <li>The free online Lean editor opens just below and receives this code.</li>
+                <li>Wait for it to finish loading. The first load can take a minute.</li>
+                <li>In the panel beside or below the code, open <strong>All Messages</strong>.</li>
+                <li><strong>It worked</strong> if nothing is underlined in red and a message lists the axioms it depends on, with no <code>sorryAx</code>.</li>
+              </ol>
+            </section>
+          </div>
+          <div id="pipeline-lean-frame" class="pipeline-lean-frame" hidden></div>
+          <details class="pipeline-more">
+            <summary>Full explanation and technical details</summary>
+            <p id="pipeline-teaching"></p>
+            <dl class="pipeline-summary">
+              <dt>Problem type</dt><dd id="pipeline-category"></dd>
+              <dt>Stage</dt><dd id="pipeline-stage"></dd>
+              <dt>Exact check</dt><dd id="pipeline-verdict"></dd>
+              <dt>Claim fingerprint</dt><dd><code id="pipeline-claim-hash"></code></dd>
+            </dl>
+            <p class="pipeline-more-label">Complete Lean file</p>
+            <pre id="pipeline-source"></pre>
+            <p class="pipeline-more-label">Instructions for an AI helping you</p>
             <p id="pipeline-ai-guidance" class="pipeline-events"></p>
           </details>
-          <details id="pipeline-lean-details">
-            <summary>Lean candidate and exact target</summary>
-            <pre id="pipeline-target"></pre>
-            <pre id="pipeline-source"></pre>
-            <button id="pipeline-open-lean" class="primary" type="button">Check it in Lean on this page</button>
-            <button id="pipeline-copy-source" class="secondary" type="button">Copy Lean candidate</button>
-            <p class="pipeline-events">Checking sends this Lean code to the public editor at live.lean-lang.org. Read its Messages panel for Lean's verdict.</p>
-          </details>
-          <details>
+          <details class="pipeline-more">
             <summary>Keep going: add a result or report a problem</summary>
             <textarea id="pipeline-note" rows="2" placeholder="What did you try, learn, or debug?"></textarea>
             <div class="pipeline-actions">
@@ -103,7 +131,7 @@
             </div>
             <p id="pipeline-events" class="pipeline-events"></p>
           </details>
-          <p class="pipeline-boundary">A generated target is a proposal until the pinned Lean checker produces a receipt. General English stays a review step; MathCase never silently changes your claim.</p>
+          <p class="pipeline-boundary">MathCase's arithmetic is exact, but an answer counts as verified only after Lean accepts it. MathCase never changes your words.</p>
         </div>
       </section>
       <section id="fraction-result" class="fraction-result" aria-labelledby="fraction-result-title" hidden>

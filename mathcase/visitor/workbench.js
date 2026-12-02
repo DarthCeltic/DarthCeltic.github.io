@@ -287,6 +287,26 @@ function renderPipeline(state) {
     return;
   }
   elements["pipeline-claim"].value = state.claim || "";
+  closePipelineEditor();
+  const answer = state.answer || {
+    headline: state.formalTarget ? "Ready to check with Lean" : "Needs your interpretation",
+    rows: []
+  };
+  elements["pipeline-answer-headline"].textContent = answer.headline;
+  elements["pipeline-answer-rows"].replaceChildren(...(answer.rows || []).flatMap(([label, value]) => {
+    const dt = document.createElement("dt"); dt.textContent = label;
+    const dd = document.createElement("dd"); dd.textContent = value;
+    return [dt, dd];
+  }));
+  elements["pipeline-answer-rows"].hidden = !(answer.rows || []).length;
+  elements["pipeline-answer-actions"].hidden = !state.formalTarget;
+  const questions = Array.isArray(state.questions)
+    ? state.questions.filter((question) => !/^Run (the|the generated) /u.test(question))
+    : [];
+  elements["pipeline-questions"].replaceChildren(...questions.map((question) => {
+    const li = document.createElement("li"); li.textContent = question; return li;
+  }));
+  elements["pipeline-questions-box"].hidden = !questions.length;
   elements["pipeline-category"].textContent = state.problemCategory
     ? state.problemCategory + (state.problemSubcategory ? " · " + state.problemSubcategory : "")
     : "Not classified";
@@ -309,9 +329,44 @@ function renderPipeline(state) {
   elements["pipeline-events"].textContent = events.length
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
     : "No continuation events yet.";
-  elements["pipeline-status"].textContent = state.status === "READY_FOR_LEAN_CHECK"
-    ? "The local pre-check found a concrete arithmetic target. Review it, then open Lean or add your own result."
-    : "This claim is saved as a reviewable starting point. Add an interpretation, result, or issue to keep going.";
+  elements["pipeline-status"].textContent = state.formalTarget
+    ? "Done. The answer is below, with each step and an exact Lean statement you can check."
+    : "MathCase needs a little more information. See what it found and what is missing below.";
+}
+
+function closePipelineEditor() {
+  const frame = elements["pipeline-lean-frame"];
+  if (!frame) return;
+  frame.replaceChildren();
+  frame.hidden = true;
+}
+
+function openPipelineEditor() {
+  const holder = elements["pipeline-lean-frame"];
+  const bar = document.createElement("div");
+  bar.className = "pipeline-lean-bar";
+  const label = document.createElement("span");
+  label.textContent = "Lean editor · live.lean-lang.org";
+  const newTab = document.createElement("button");
+  newTab.type = "button"; newTab.className = "text-action"; newTab.textContent = "Open in a new tab";
+  newTab.addEventListener("click", () => window.open(editorUrl(), "_blank", "noopener,noreferrer"));
+  const close = document.createElement("button");
+  close.type = "button"; close.className = "text-action"; close.textContent = "Close";
+  close.addEventListener("click", () => { closePipelineEditor(); elements["pipeline-open-lean"].focus(); });
+  bar.append(label, newTab, close);
+  const loading = document.createElement("p");
+  loading.className = "pipeline-lean-loading";
+  loading.textContent = "Loading Lean… the first load can take a minute. Then open All Messages beside or below the code.";
+  const frame = document.createElement("iframe");
+  frame.title = "Lean editor checking " + visibleName(active());
+  frame.referrerPolicy = "no-referrer";
+  frame.src = editorUrl();
+  const stage = document.createElement("div");
+  stage.className = "pipeline-lean-stage";
+  stage.append(loading, frame);
+  holder.replaceChildren(bar, stage);
+  holder.hidden = false;
+  holder.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 async function startLocalPipeline() {
@@ -326,9 +381,18 @@ async function startLocalPipeline() {
   elements["pipeline-status"].textContent = "Reading the claim locally…";
   try {
     const state = await window.MathCasePipeline.start(claim);
-    const destination = active();
+    // Keep each problem in its own claim so an example or earlier work is never overwritten.
+    let destination = active();
+    const reusable = destination && (destination.pipeline
+      || (!destination.statement.trim() && !destination.source.trim()));
+    if (!reusable) {
+      destination = newCase();
+      save(destination);
+      activeId = destination.id;
+    }
+    const shortTitle = claim.replace(/\s+/gu, " ").split(/(?<=[.?!])\s/u)[0].slice(0, 60);
     const changes = {
-      title: destination.title.trim() || "Pipeline: " + claim.slice(0, 56),
+      title: destination.pipeline ? destination.title : shortTitle,
       statement: claim,
       pipeline: state
     };
@@ -344,6 +408,8 @@ async function startLocalPipeline() {
     updateCase(activeId, changes);
     openCase(activeId);
     renderPipeline(state);
+    elements["pipeline-answer-headline"].focus({ preventScroll: true });
+    elements["pipeline-result"].scrollIntoView({ block: "start", behavior: "smooth" });
   } catch (error) {
     elements["pipeline-status"].textContent = error?.message || "The local pipeline could not start.";
   } finally {
@@ -694,11 +760,12 @@ elements["pipeline-copy-source"]?.addEventListener("click", async () => {
   if (!source) return;
   try {
     await navigator.clipboard.writeText(source);
-    elements["pipeline-status"].textContent = "Lean candidate copied. Review it before checking.";
+    elements["pipeline-status"].textContent = "Lean code copied.";
   } catch {
-    elements["pipeline-status"].textContent = "Copy was unavailable; expand the candidate and select its text.";
+    elements["pipeline-status"].textContent = "Copy didn't work here. Open Full explanation and technical details and select the Lean file.";
   }
 });
+elements["pipeline-answer-check"]?.addEventListener("click", () => elements["pipeline-open-lean"].click());
 elements["pipeline-open-lean"]?.addEventListener("click", () => {
   const item = active();
   if (!item?.pipeline?.leanSource) return;
@@ -710,10 +777,7 @@ elements["pipeline-open-lean"]?.addEventListener("click", () => {
     });
     openCase(activeId);
   }
-  const tools = document.getElementById("proof-tools");
-  if (tools) tools.open = true;
-  loadEditor("Checking the pipeline's Lean candidate in the embedded editor. Read its Messages panel: no errors and an axiom list without sorryAx means Lean accepted the exact statement.");
-  document.getElementById("live-panel")?.scrollIntoView({ block: "start" });
+  openPipelineEditor();
 });
 elements.cases.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-case-id]");

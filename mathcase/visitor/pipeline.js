@@ -71,6 +71,13 @@ window.MathCasePipeline = (() => {
     return Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
 
+  const LEAN_GUIDE = "-- How to read Lean's answer:\n"
+    + "--   1. Wait until the editor finishes loading (the first load of Mathlib can take a minute).\n"
+    + "--   2. In the panel beside or below the code, open \"All Messages\".\n"
+    + "--   3. It worked if nothing is underlined in red and one message lists the axioms it\n"
+    + "--      depends on (such as propext, Classical.choice, Quot.sound) with no sorryAx.\n"
+    + "--      A red underline or an \"error\" message means Lean rejected the statement.\n\n";
+
   const AI_GUIDANCE = {
     role: "Helper for the person, not a judge",
     mustPreserve: ["the original wording", "every number and unit", "the stated assumptions"],
@@ -95,6 +102,7 @@ window.MathCasePipeline = (() => {
         "Then: write the conclusion as one exact sentence, such as an equation or an inequality."
       ],
       questions: ["What are the variables and domains?", "Which assumptions matter?", "What exact statement should Lean check?"],
+      answer: { headline: "Needs your interpretation", rows: [["Numbers found", found.length ? found.join("; ") : "none"], ["Next step", "Say what each number measures and what you want to know"]] },
       aiGuidance: AI_GUIDANCE,
       events: [{ type: "intake", claim }]
     };
@@ -113,8 +121,22 @@ window.MathCasePipeline = (() => {
     if (whole.length + fraction.length > 18) throw new Error("number too long");
     return rat(BigInt(whole + fraction), 10n ** BigInt(fraction.length));
   }
+  function exactDecimal(x) {
+    // A fraction whose denominator has only the factors 2 and 5 ends as a decimal.
+    let d = x.d; let places = 0n;
+    while (d % 2n === 0n || d % 5n === 0n) { d = d % 2n === 0n ? d / 2n : d / 5n; places += 1n; }
+    if (d !== 1n || places > 12n) return null;
+    const scaled = (x.n * 10n ** places) / x.d;
+    const negative = scaled < 0n;
+    const digits = (negative ? -scaled : scaled).toString().padStart(Number(places) + 1, "0");
+    const whole = digits.slice(0, digits.length - Number(places));
+    const fraction = digits.slice(digits.length - Number(places)).replace(/0+$/u, "");
+    return (negative ? "-" : "") + whole + (fraction ? "." + fraction : "");
+  }
   function show(x) {
     if (x.d === 1n) return String(x.n);
+    const decimal = exactDecimal(x);
+    if (decimal) return decimal;
     const approx = Number(x.n) / Number(x.d);
     const rounded = Math.round(approx * 1000) / 1000;
     return `${x.n}/${x.d} (about ${rounded})`;
@@ -232,10 +254,17 @@ window.MathCasePipeline = (() => {
     let target;
     let verdictText;
     let answer;
+    let rows;
     if (comparison === 0n) {
       target = `${lhs(a)} = ${rhs(b)}`;
       verdictText = "They collide at the crossing.";
       answer = `Both reach town I after ${show(a.arrival)} hours (${hoursAndMinutes(value(a.arrival))}), so they collide there: ${cap(a.name)} has gone ${show(a.toCrossing)} km and ${b.name} ${show(b.toCrossing)} km.`;
+      rows = [
+        ["Collision", "Yes, at town I"],
+        ["When", `${hoursAndMinutes(value(a.arrival))} after they leave`],
+        [`${cap(a.name)} travels`, `${show(a.toCrossing)} km`],
+        [`${cap(b.name)} travels`, `${show(b.toCrossing)} km`]
+      ];
     } else {
       const [first, second] = comparison < 0n ? [a, b] : [b, a];
       target = `${lhs(first)} < ${rhs(second)}`;
@@ -243,6 +272,14 @@ window.MathCasePipeline = (() => {
       const secondLeft = value(second.toCrossing) - value(second.speedKmh) * value(first.arrival);
       verdictText = "They do not collide if they leave at the same time.";
       answer = `${cap(first.name)} reaches town I after about ${hoursAndMinutes(value(first.arrival))}; ${second.name} needs about ${hoursAndMinutes(value(second.arrival))}. So ${first.name} passes the crossing about ${hoursAndMinutes(gapHours)} before ${second.name} arrives, when ${second.name} is still about ${km(secondLeft)} short of town I. They would collide only if ${first.name} left about ${hoursAndMinutes(gapHours)} later.`;
+      rows = [
+        ["Collision", "No, not if they leave at the same time"],
+        [`${cap(first.name)} reaches town I`, `after about ${hoursAndMinutes(value(first.arrival))} (${show(first.toCrossing)} km)`],
+        [`${cap(second.name)} reaches town I`, `after about ${hoursAndMinutes(value(second.arrival))} (${show(second.toCrossing)} km)`],
+        ["Who passes first", `${cap(first.name)}, about ${hoursAndMinutes(gapHours)} earlier`],
+        [`Where ${second.name} is then`, `about ${km(secondLeft)} short of town I`],
+        ["A collision would need", `${first.name} to leave about ${hoursAndMinutes(gapHours)} later`]
+      ];
     }
     let closest = "";
     if (angle) {
@@ -256,11 +293,13 @@ window.MathCasePipeline = (() => {
       const tStar = Math.max(0, -B1 / (2 * A2));
       const sep = Math.sqrt(Math.max(0, A2 * tStar * tStar + B1 * tStar + C0));
       closest = `Using the ${angle.raw}° angle between the routes (the law of cosines), the trains are closest after about ${hoursAndMinutes(tStar)}, about ${km(sep)} apart. This uses cos ${angle.raw}°, so it is approximate.`;
+      rows.push(["Closest approach", `about ${km(sep)}, after about ${hoursAndMinutes(tStar)} (approximate, uses cos ${angle.raw}°)`]);
     }
-    const source = `import Mathlib\n\n-- ${a.name}: ${a.speeds[0].raw} ${a.speeds[0].unit}, route ${a.lengths[0].raw} ${a.lengths[0].unit}; ${b.name}: ${b.speeds[0].raw} ${b.speeds[0].unit}, route ${b.lengths[0].raw} ${b.lengths[0].unit}.\n-- Town I is the midpoint of each route; 1 mile = 1.609344 km exactly.\n-- Each side is a train's time in hours to reach town I.\ntheorem mathcase_pipeline_claim : ${target} := by\n  norm_num\n`;
+    const source = `import Mathlib\n\n${LEAN_GUIDE}-- ${a.name}: ${a.speeds[0].raw} ${a.speeds[0].unit}, route ${a.lengths[0].raw} ${a.lengths[0].unit}; ${b.name}: ${b.speeds[0].raw} ${b.speeds[0].unit}, route ${b.lengths[0].raw} ${b.lengths[0].unit}.\n-- Town I is the midpoint of each route; 1 mile = 1.609344 km exactly.\n-- Each side is a train's time in hours to reach town I.\ntheorem mathcase_pipeline_claim : ${target} := by\n  norm_num\n`;
     return {
       ...base,
       problemSubcategory: "rate, distance, time · crossing routes",
+      answer: { headline: verdictText, rows },
       status: "READY_FOR_LEAN_CHECK",
       deterministicVerdict: "DETERMINISTIC_SOLVED",
       formalTarget: target,
@@ -336,6 +375,7 @@ window.MathCasePipeline = (() => {
         ...base,
         status: "NEEDS_FORMALIZATION_REVIEW",
         deterministicVerdict: "NEEDS_MORE_INFORMATION",
+        answer: { headline: "Not enough information yet", rows: [["Found", found.length ? found.join("; ") : "no numbers with units"], ["Still needed", missing.length ? missing.join("; ") : "each train's distance to the crossing and its speed"]] },
         formalTarget: "",
         leanSource: "",
         teaching: `This is a motion problem: distance = speed × time. ${found.length ? "I found " + found.join("; ") + "." : "I found no numbers with units."} ${missing.length ? "To answer it exactly I still need " + missing.join("; ") + "." : ""} ${notes.join(" ")}`.replace(/\s+/gu, " ").trim(),
@@ -363,6 +403,7 @@ window.MathCasePipeline = (() => {
     const closing = sameDirection ? sub(fast, slow) : add(v1, v2);
     if (!positive(closing)) {
       return { ...review(text), ...base, status: "NEEDS_FORMALIZATION_REVIEW", deterministicVerdict: "NO_SOLUTION",
+        answer: { headline: "They never meet", rows: [["Why", "Same speed in the same direction, so the gap never closes"]] },
         teaching: "Both travelers move at the same speed in the same direction, so the gap never closes and they never meet." };
     }
     const time = div(gap, closing);
@@ -374,12 +415,16 @@ window.MathCasePipeline = (() => {
     const target = sameDirection
       ? `(${leanNumber(fast)} : ℚ) * ${leanNumber(time)} - ${leanNumber(slow)} * ${leanNumber(time)} = ${leanNumber(gap)}`
       : `(${leanNumber(v1)} : ℚ) * ${leanNumber(time)} + ${leanNumber(v2)} * ${leanNumber(time)} = ${leanNumber(gap)}`;
-    const source = `import Mathlib\n\n-- ${first} at ${speeds[0].raw} ${unit}, ${second} at ${speeds[1].raw} ${unit}, ${distances[0].raw} ${distanceUnit} apart.\n-- Meeting time: ${show(time)} ${timeUnit}.\ntheorem mathcase_pipeline_claim : ${target} := by\n  norm_num\n`;
+    const source = `import Mathlib\n\n${LEAN_GUIDE}-- ${first} at ${speeds[0].raw} ${unit}, ${second} at ${speeds[1].raw} ${unit}, ${distances[0].raw} ${distanceUnit} apart.\n-- Meeting time: ${show(time)} ${timeUnit}.\ntheorem mathcase_pipeline_claim : ${target} := by\n  norm_num\n`;
     const explanation = sameDirection
       ? `I read this as ${first} and ${second} starting together, ${distances[0].raw} ${distanceUnit} apart, moving the same way at ${speeds[0].raw} and ${speeds[1].raw} ${unit}. The faster one gains ${show(closing)} ${unit}, so it closes the gap after ${show(time)} ${timeUnit}. By then ${first} has gone ${show(d1)} ${distanceUnit} and ${second} ${show(d2)} ${distanceUnit}.`
       : `I read this as ${first} and ${second} starting at the same time from the two ends of a ${distances[0].raw} ${distanceUnit} straight route and moving toward each other at ${speeds[0].raw} and ${speeds[1].raw} ${unit}. The gap closes at ${show(closing)} ${unit}, so they meet after ${show(time)} ${timeUnit}. ${first[0].toUpperCase() + first.slice(1)} has gone ${show(d1)} ${distanceUnit} and ${second} ${show(d2)} ${distanceUnit}, so they meet ${show(d1)} ${distanceUnit} from ${first}'s start.`;
+    const hours = timeUnit === "hours" ? ` (${hoursAndMinutes(Number(time.n) / Number(time.d))})` : "";
     const state = {
       ...base,
+      answer: sameDirection
+        ? { headline: `The faster one catches up after ${show(time)} ${timeUnit}${hours}`, rows: [[`${first[0].toUpperCase() + first.slice(1)} travels`, `${show(d1)} ${distanceUnit}`], [`${second[0].toUpperCase() + second.slice(1)} travels`, `${show(d2)} ${distanceUnit}`]] }
+        : { headline: `They meet after ${show(time)} ${timeUnit}${hours}`, rows: [[`${first[0].toUpperCase() + first.slice(1)} travels`, `${show(d1)} ${distanceUnit}`], [`${second[0].toUpperCase() + second.slice(1)} travels`, `${show(d2)} ${distanceUnit}`], ["Meeting point", `${show(d1)} ${distanceUnit} from ${first}'s start`]] },
       status: "READY_FOR_LEAN_CHECK",
       deterministicVerdict: "DETERMINISTIC_SOLVED",
       formalTarget: target,
@@ -437,12 +482,13 @@ window.MathCasePipeline = (() => {
     }
     const target = `(${left.compact.replaceAll("^", " ^ ").replaceAll("*", " * ").replaceAll("+", " + ")} : Nat) = ${right.compact.replaceAll("^", " ^ ").replaceAll("*", " * ").replaceAll("+", " + ")}`;
     const trueClaim = left.value === right.value;
-    const source = `import Mathlib\n\ntheorem mathcase_pipeline_claim : ${target} := by\n  ${trueClaim ? "norm_num" : "-- norm_num should reject this false target"}\n`;
+    const source = `import Mathlib\n\n${LEAN_GUIDE}theorem mathcase_pipeline_claim : ${target} := by\n  ${trueClaim ? "norm_num" : "-- norm_num should reject this false target"}\n`;
     const state = {
       schema: "mathcase-plain-pipeline-v1",
       claim: text,
       status: "READY_FOR_LEAN_CHECK",
       deterministicVerdict: trueClaim ? "DETERMINISTIC_CHECKED_TRUE" : "DETERMINISTIC_CHECKED_FALSE",
+      answer: { headline: trueClaim ? "True" : "False", rows: [["Left side", String(left.value)], ["Right side", String(right.value)]] },
       formalTarget: target,
       leanSource: source,
       teaching: `I parsed natural-number arithmetic and evaluated it exactly: left = ${left.value}, right = ${right.value}. This is a deterministic pre-check, not a Lean kernel receipt. The generated source is a candidate for the pinned checker.`,

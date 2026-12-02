@@ -68,15 +68,15 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchHTML, /id="pipeline-claim"/);
   assert.match(workbenchHTML, /id="pipeline-run"[^>]*>Start the local pipeline/);
   assert.match(workbenchHTML, /no provider and no paid credits/);
-  assert.match(workbenchHTML, /General English stays a review step/);
+  assert.match(workbenchHTML, /counts as verified only after Lean accepts it/);
   assert.match(workbenchJS, /function decodePipelineShare()/);
   assert.match(workbenchJS, /function startLocalPipeline()/);
   assert.match(workbenchJS, /shared_link_opened/);
   assert.match(pipelineJS, /window\.MathCasePipeline/);
   assert.match(pipelineJS, /DETERMINISTIC_CHECKED_TRUE/);
   assert.match(pipelineJS, /NEEDS_FORMALIZATION_REVIEW/);
-  assert.match(workbenchHTML, /Problem category/);
-  assert.match(workbenchHTML, /Breakdown for you and your AI/);
+  assert.match(workbenchHTML, /Problem type/);
+  assert.match(workbenchHTML, /How MathCase worked it out/);
   assert.match(workbenchJS, /It must not:/);
   assert.match(roadmapHTML, /Read the public wiki/);
   assert.match(showcaseCSS, /font: 400 clamp\(2rem, 3\.5vw, 3\.35rem\)/);
