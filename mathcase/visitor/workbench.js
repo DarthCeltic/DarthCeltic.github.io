@@ -254,8 +254,14 @@ function arithmeticSource(item, theoremName, parsed) {
   ].join("\n");
 }
 
-function openCase(id, preserveReceiptLink = false) {
-  if (!preserveReceiptLink && activeId && location.hash.startsWith("#fraction-receipt=") && (!cases.get(id)?.fractionReceipt || id !== activeId)) {
+function openCase(id, preserveShareLink = false) {
+  const linkedFraction = location.hash.startsWith("#fraction-receipt=");
+  const linkedPipeline = location.hash.startsWith("#pipeline=");
+  const destination = cases.get(id);
+  if (!preserveShareLink && activeId && (
+    (linkedFraction && (!destination?.fractionReceipt || id !== activeId)) ||
+    (linkedPipeline && (!isImportedPipeline(destination?.pipeline) || id !== activeId))
+  )) {
     history.replaceState(null, "", location.pathname + location.search + "#board");
   }
   activeId = id;
@@ -585,7 +591,7 @@ async function startLocalPipeline() {
     if (activeId !== startingCase || elements["pipeline-claim"].value.trim() !== claim) return;
     // Keep each problem in its own claim so an example or earlier work is never overwritten.
     let destination = active();
-    const reusable = destination && (destination.pipeline
+    const reusable = destination && !isImportedPipeline(destination.pipeline) && (destination.pipeline
       || (!destination.statement.trim() && !destination.source.trim()));
     if (!reusable) {
       destination = newCase();
@@ -676,6 +682,52 @@ function decodePipelineShare() {
       events: [{ type: "shared_link_opened", iteration: 0 }], claimSha256: ""
     };
   } catch { return null; }
+}
+
+function isImportedPipeline(state) {
+  return state?.events?.[0]?.type === "shared_link_opened";
+}
+
+function pipelineShareIdentity(state) {
+  // A local note may have advanced the working status since the import.
+  const originalStatus = state.events?.length > 1
+    ? (state.formalTarget ? "READY_FOR_LEAN_CHECK" : "NEEDS_FORMALIZATION_REVIEW") : state.status;
+  return JSON.stringify([state.pipelineId, state.claim, state.formalTarget, state.leanSource,
+    originalStatus, state.deterministicVerdict, state.teaching, state.questions]);
+}
+
+async function openPipelineShare(shared, hash) {
+  const identity = pipelineShareIdentity(shared);
+  let id;
+  try {
+    const [linkDigest, claimDigest] = await Promise.all([
+      window.MathCasePipeline.digest(identity), window.MathCasePipeline.digest(shared.claim)
+    ]);
+    id = "pipeline-" + linkDigest;
+    shared.claimSha256 = claimDigest;
+  } catch { /* The draft still opens when hashing is unavailable. */ }
+  if (location.hash !== hash) return;
+
+  // Older imports used random IDs. Reopen their saved draft, including notes.
+  let item = cases.get(id) || [...cases.values()].find(candidate =>
+    isImportedPipeline(candidate.pipeline) && pipelineShareIdentity(candidate.pipeline) === identity);
+  if (!item) {
+    item = newCase("Pipeline: " + shared.claim.slice(0, 56), shared.claim,
+      shared.leanSource, "PipelineClaim.lean", shared.formalTarget,
+      shared.formalTarget ? "mathcase_pipeline_claim" : "");
+    if (id) item.id = id;
+    item.pipeline = shared;
+    save(item);
+  }
+  openCase(item.id, true);
+  elements["board"].scrollIntoView({ block: "start" });
+}
+
+function openLinkedPipeline() {
+  const shared = decodePipelineShare();
+  if (!shared) return false;
+  void openPipelineShare(shared, location.hash);
+  return true;
 }
 
 async function compareFractionReceipt() {
@@ -909,26 +961,7 @@ function restore() {
     }
     selection = localStorage.getItem(selectionKey);
   } catch { /* Save reports when the browser restricts storage. */ }
-  const shared = decodePipelineShare();
-  if (shared) {
-    const item = newCase("Pipeline: " + shared.claim.slice(0, 56), shared.claim,
-      shared.leanSource, "PipelineClaim.lean", shared.formalTarget,
-      shared.formalTarget ? "mathcase_pipeline_claim" : "");
-    item.pipeline = shared;
-    save(item);
-    history.replaceState(null, "", location.pathname + "#board");
-    openCase(item.id);
-    void window.MathCasePipeline.digest(shared.claim).then((digest) => {
-      const current = active();
-      if (current?.id === item.id && current.pipeline === shared) {
-        shared.claimSha256 = digest;
-        updateCase(item.id, { pipeline: shared });
-        renderPipeline(shared);
-      }
-    }).catch(() => { /* The imported draft remains usable without a digest. */ });
-    elements["board"].scrollIntoView({ block: "start" });
-    return;
-  }
+  if (openLinkedPipeline()) return;
   const starterID = new URLSearchParams(location.search).get("starter");
   if (!location.hash.startsWith("#fraction-receipt=") && Object.hasOwn(starters, starterID)) {
     const starter = starters[starterID];
@@ -1233,6 +1266,7 @@ elements["download-fraction"].addEventListener("click", () => {
     JSON.stringify(receipt, null, 2) + "\n", "application/json;charset=utf-8");
 });
 window.addEventListener("hashchange", openLinkedFractionReceipt);
+window.addEventListener("hashchange", openLinkedPipeline);
 
 function editorUrl() {
   const item = active();
