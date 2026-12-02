@@ -31,7 +31,7 @@ test("plain-language intake makes the human review boundary explicit", () => {
 });
 
 test("the proof editor stays embedded and offers a same-draft recovery tab", () => {
-  assert.match(html, /<section id="live-panel"[^>]*hidden/);
+  assert.match(html, /<details id="live-panel"[^>]*hidden>\s*<summary>Lean editor<\/summary>/);
   assert.match(html, /id="run-lean"[^>]*>Open Lean editor below/);
   assert.match(html, /id="retry-lean"[^>]*>Reload from this draft/);
   assert.match(html, /id="open-lean-tab"[^>]*>Open this draft in a new tab/);
@@ -39,7 +39,7 @@ test("the proof editor stays embedded and offers a same-draft recovery tab", () 
   assert.match(html, /The online editor’s output is not saved here/);
   assert.match(html, /import a receipt from the local check to record the result/);
   assert.match(js, /frame\.src = editorUrl\(\)/);
-  assert.match(js, /elements\["run-lean"\]\.addEventListener\("click", \(\) => loadEditor\(\)\);/);
+  assert.match(js, /elements\["run-lean"\]\.addEventListener\("click",[\s\S]*?if \(elements\["live-panel"\]\.hidden\) loadEditor\(\);/);
   assert.match(js, /elements\["retry-lean"\][\s\S]*?loadEditor\("Reloading the online editor from the code currently in this workbench…"\)/);
   assert.match(js, /This is your claim as written\. MathCase has not silently translated or proved it/);
   assert.match(js, /elements\["open-lean-tab"\]\.addEventListener\("click", \(\) => \{\s*window\.open\(editorUrl\(\), "_blank", "noopener,noreferrer"\);\s*\}\)/);

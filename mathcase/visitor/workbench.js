@@ -267,6 +267,7 @@ function openCase(id, preserveShareLink = false) {
   activeId = id;
   closeEditor();
   const item = active();
+  elements["pipeline-entry"].open = !item.fractionReceipt || Boolean(item.pipeline);
   elements["case-title"].value = item.title;
   elements.statement.value = item.statement;
   elements["working-notes"].value = item.notes;
@@ -287,6 +288,7 @@ function openCase(id, preserveShareLink = false) {
 
 function renderPipeline(state) {
   if (!elements["pipeline-result"]) return;
+  closePipelineEditor();
   elements["pipeline-result"].hidden = !state;
   if (!state) {
     elements["pipeline-status"].textContent = "Write your question, then choose Check my question.";
@@ -294,10 +296,9 @@ function renderPipeline(state) {
     return;
   }
   elements["pipeline-claim"].value = state.claim || "";
-  closePipelineEditor();
   const answer = state.answer || {
     headline: state.formalTarget ? "Ready to check with Lean" : "Needs your interpretation",
-    rows: []
+    rows: state.formalTarget ? [["Statement to check", state.formalTarget]] : []
   };
   elements["pipeline-answer-headline"].textContent = answer.headline;
   const related = elements["pipeline-related"];
@@ -366,7 +367,7 @@ function renderPipeline(state) {
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
     : "No continuation events yet.";
   elements["pipeline-status"].textContent = state.formalTarget
-    ? "Saved. The answer, subject, assumptions, and exact Lean candidate are below. A candidate is not a proof until Lean accepts it."
+    ? "Answer ready. You can check its statement with Lean."
     : state.status === "NEEDS_FORMALIZATION_REVIEW" ? "Saved. Review the question and its assumptions below." : "Saved. See the answer and the calculation below.";
   if (elements["pipeline-local-status"] && leanCheckRunning !== state.formalTarget) {
     elements["pipeline-local-status"].textContent = "";
@@ -380,12 +381,21 @@ function renderPipeline(state) {
 function closePipelineEditor() {
   const frame = elements["pipeline-lean-frame"];
   if (!frame) return;
-  frame.replaceChildren();
+  elements["pipeline-lean-content"].replaceChildren();
+  frame.open = false;
   frame.hidden = true;
 }
 
 function openPipelineEditor() {
   const holder = elements["pipeline-lean-frame"];
+  const opener = document.activeElement === elements["pipeline-open-lean"]
+    ? elements["pipeline-open-lean"] : elements["pipeline-answer-check"];
+  const summary = holder.querySelector("summary");
+  if (!holder.hidden) {
+    holder.open = true;
+    summary.focus();
+    return;
+  }
   const bar = document.createElement("div");
   bar.className = "pipeline-lean-bar";
   const label = document.createElement("span");
@@ -395,7 +405,11 @@ function openPipelineEditor() {
   newTab.addEventListener("click", () => window.open(editorUrl(), "_blank", "noopener,noreferrer"));
   const close = document.createElement("button");
   close.type = "button"; close.className = "text-action"; close.textContent = "Close";
-  close.addEventListener("click", () => { closePipelineEditor(); elements["pipeline-open-lean"].focus(); });
+  close.addEventListener("click", () => {
+    closePipelineEditor();
+    (opener === elements["pipeline-open-lean"] && !elements["pipeline-lean-details"].open
+      ? elements["pipeline-answer-check"] : opener).focus();
+  });
   bar.append(label, newTab, close);
   const loading = document.createElement("p");
   loading.className = "pipeline-lean-loading";
@@ -407,8 +421,10 @@ function openPipelineEditor() {
   const stage = document.createElement("div");
   stage.className = "pipeline-lean-stage";
   stage.append(loading, frame);
-  holder.replaceChildren(bar, stage);
+  elements["pipeline-lean-content"].replaceChildren(bar, stage);
   holder.hidden = false;
+  holder.open = true;
+  summary.focus({ preventScroll: true });
   holder.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
@@ -733,7 +749,7 @@ function openLinkedPipeline() {
 async function compareFractionReceipt() {
   const revision = ++fractionComparison;
   const receipt = active()?.fractionReceipt;
-  elements["board-start"].hidden = Boolean(receipt);
+  elements["board-start"].hidden = Boolean(receipt || active()?.pipeline);
   elements["copy-fraction-link"].disabled = true;
   elements["fraction-link-status"].textContent = "";
   elements["fraction-result"].hidden = !receipt;
@@ -1283,6 +1299,7 @@ function editorUrl() {
 function closeEditor() {
   elements["live-frame"].replaceChildren();
   elements["live-panel"].hidden = true;
+  elements["live-panel"].open = false;
   elements["run-lean"].setAttribute("aria-expanded", "false");
 }
 
@@ -1293,12 +1310,20 @@ function loadEditor(statusMessage = "Opening the hosted Lean editor in this page
   frame.src = editorUrl();
   elements["live-frame"].replaceChildren(frame);
   elements["live-panel"].hidden = false;
+  elements["live-panel"].open = true;
   elements["run-lean"].setAttribute("aria-expanded", "true");
   elements["live-connection-status"].textContent = statusMessage;
   frame.scrollIntoView({ block: "nearest" });
 }
 
-elements["run-lean"].addEventListener("click", () => loadEditor());
+elements["live-panel"].addEventListener("toggle", () => {
+  elements["run-lean"].setAttribute("aria-expanded", String(elements["live-panel"].open));
+});
+elements["run-lean"].addEventListener("click", () => {
+  if (elements["live-panel"].hidden) loadEditor();
+  else elements["live-panel"].open = true;
+  elements["live-panel"].querySelector("summary").focus();
+});
 elements["retry-lean"].addEventListener("click", () => {
   loadEditor("Reloading the online editor from the code currently in this workbench…");
 });
