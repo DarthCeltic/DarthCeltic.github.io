@@ -391,6 +391,66 @@ const leanHelperKey = "mathcase.visitor.v1.lean-helper";
 const leanVerdicts = new Map();
 let leanCheckRunning = "";
 
+function acceptedLeanRun(report) {
+  if (!report) return null;
+  const disproved = report.verdict === "LEAN_DISPROVED";
+  if (report.verdict !== "LEAN_PROVED" && !disproved) return null;
+  const run = disproved ? report.negation : report.claim;
+  const expected = disproved ? `¬ (${report.statement})` : report.statement;
+  if (run?.accepted !== true || run.exitCode !== 0 || run.statement !== expected ||
+      !Array.isArray(run.axioms) || run.axioms.includes("sorryAx") ||
+      typeof run.source !== "string" || typeof run.sourceSha256 !== "string") return null;
+  return run;
+}
+
+async function leanCheckPacket(state, report) {
+  if (state.formalTarget !== report?.statement) throw new Error("The check belongs to a different proposition.");
+  const run = acceptedLeanRun(report);
+  if (!run || await window.MathCasePipeline.digest(run.source) !== run.sourceSha256 ||
+      await window.MathCasePipeline.digest(report.statement) !== report.statementSha256) {
+    throw new Error("The check's source or proposition could not be matched. Run the check again.");
+  }
+  const interpretation = {
+    answer: state.answer || null,
+    steps: state.breakdown || [],
+    questions: state.questions || []
+  };
+  const rows = interpretation.answer?.rows || [];
+  const notes = [
+    interpretation.answer?.headline,
+    ...rows.map(([label, value]) => `${label}: ${value}`),
+    ...interpretation.steps,
+    ...interpretation.questions
+  ].filter(Boolean).join("\n");
+  return {
+    schema_version: "mathcase-visitor-case-v2",
+    title: "Lean check from the MathCase board",
+    statement: state.claim,
+    working_notes: notes,
+    formal_target: run.statement,
+    theorem_name: "mathcase_pipeline_claim",
+    filename: "MathCaseLeanCheck.lean",
+    source: run.source,
+    receipt: null,
+    local_lean_check: {
+      helper_schema: report.schema,
+      verdict: report.verdict,
+      proposed_target: report.statement,
+      proposed_target_sha256: report.statementSha256,
+      source_sha256: run.sourceSha256,
+      lean_version: report.leanVersion,
+      lake_manifest_sha256: report.lakeManifestSha256 || null,
+      checked_at_utc: report.checkedAt,
+      exit_code: run.exitCode,
+      axioms: run.axioms,
+      checked_output: run.output,
+      seconds: run.seconds,
+      interpretation
+    },
+    exported_at_utc: new Date().toISOString()
+  };
+}
+
 function leanHelperRemembered() {
   try { return localStorage.getItem(leanHelperKey) === "on"; } catch { return false; }
 }
@@ -406,20 +466,22 @@ function renderLeanVerdict(statement) {
   const badge = elements["pipeline-lean-verdict"];
   if (!badge) return;
   const report = statement ? leanVerdicts.get(statement) : null;
+  const run = acceptedLeanRun(report);
+  elements["pipeline-lean-download"].hidden = !run;
+  elements["pipeline-lean-download-status"].textContent = "";
   badge.hidden = !report;
   badge.className = "pipeline-lean-verdict";
   // Once Lean has answered, the card's own check button has nothing left to do.
   if (elements["pipeline-answer-actions"]) {
-    elements["pipeline-answer-actions"].hidden = Boolean(report) || !active()?.pipeline?.formalTarget;
+    elements["pipeline-answer-actions"].hidden = Boolean(run) || !active()?.pipeline?.formalTarget;
   }
   if (!report) { badge.textContent = ""; return; }
-  const run = report.claim?.accepted ? report.claim : report.negation || report.claim;
   const axioms = run?.axioms?.length ? run.axioms.join(", ") : "none";
   const facts = `${report.leanVersion || "Lean"} on your computer · ${run?.seconds ?? "?"} s · axioms: ${axioms} · no sorryAx`;
-  if (report.verdict === "LEAN_PROVED") {
+  if (run && report.verdict === "LEAN_PROVED") {
     badge.classList.add("is-proved");
     badge.textContent = `✓ Lean proved the exact statement behind this answer. ${facts}`;
-  } else if (report.verdict === "LEAN_DISPROVED") {
+  } else if (run && report.verdict === "LEAN_DISPROVED") {
     badge.classList.add("is-disproved");
     badge.textContent = `✗ Lean proved the statement is false (it proved the opposite). ${facts}`;
   } else {
@@ -882,6 +944,22 @@ elements["pipeline-answer-check"]?.addEventListener("click", () => {
   else elements["pipeline-open-lean"].click();
 });
 elements["pipeline-local-check"]?.addEventListener("click", () => checkWithLocalLean());
+elements["download-lean-check"]?.addEventListener("click", async () => {
+  const state = active()?.pipeline;
+  if (!state) return;
+  const status = elements["pipeline-lean-download-status"];
+  try {
+    const packet = await leanCheckPacket(state, leanVerdicts.get(state.formalTarget));
+    downloadText("MathCaseLeanCheck.mathcase.json", JSON.stringify(packet, null, 2) + "\n", "application/json;charset=utf-8");
+    status.textContent = "Check saved.";
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+elements["pipeline-lean-download"]?.querySelector("a").addEventListener("click", () => {
+  elements["proof-tools"].open = true;
+  elements["local-check"].open = true;
+});
 elements["pipeline-open-lean"]?.addEventListener("click", () => {
   const item = active();
   if (!item?.pipeline?.leanSource) return;

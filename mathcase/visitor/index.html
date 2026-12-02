@@ -14,7 +14,7 @@
   <script defer src="../board-view.js?v=20261130-board"></script>
   <script defer src="fraction-receipt.js"></script>
   <script defer src="pipeline.js?v=20261202-lean-helper1"></script>
-  <script defer src="workbench.js?v=20261202-lean-helper1"></script>
+  <script defer src="workbench.js?v=20261202-lean-export1"></script>
 </head>
 <body>
   <a class="skip" href="#board">Skip to your board</a>
@@ -77,6 +77,11 @@
             <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
             <dl id="pipeline-answer-rows" class="pipeline-answer-rows"></dl>
             <p id="pipeline-lean-verdict" class="pipeline-lean-verdict" role="status" aria-live="polite" hidden></p>
+            <div id="pipeline-lean-download" class="pipeline-answer-actions" hidden>
+              <button id="download-lean-check" class="secondary" type="button">Download this Lean check</button>
+              <a href="#local-check">Replay the download</a>
+              <span id="pipeline-lean-download-status" role="status"></span>
+            </div>
             <div id="pipeline-answer-actions" class="pipeline-answer-actions" hidden>
               <button id="pipeline-answer-check" class="primary" type="button">Check this answer with Lean</button>
               <span id="pipeline-answer-check-hint">Opens the free online Lean editor below.</span>
@@ -115,7 +120,7 @@
                   <ol>
                     <li>Install Lean with <a href="https://lean-lang.org/install/" rel="noopener noreferrer" target="_blank">elan</a> if you don't have it.</li>
                     <li>Make a Mathlib project once (about 5 GB): <code>lake new mathcase_check math</code>, then <code>cd mathcase_check</code> and <code>lake exe cache get</code>.</li>
-                    <li>Start the helper and leave it open: <code>python mathcase-lean-helper.py --project mathcase_check</code></li>
+                    <li>Copy the downloaded <code>mathcase-lean-helper.py</code> into this project directory. Run <code>python mathcase-lean-helper.py --project .</code> there. Wait for <strong>MathCase Lean helper ready</strong> before checking on the board.</li>
                   </ol>
                   <p>The helper only listens on your own computer, only answers this board, and only accepts the arithmetic statement. It writes the Lean file itself, so this page never runs code on your machine. Your browser may ask to let this site reach apps on your device. Allow it to use the helper.</p>
                 </details>
@@ -272,6 +277,9 @@
           </section>
           <details id="local-check">
             <summary>Check locally and save a receipt</summary>
+            <p><strong>Download this Lean check</strong> saves your original question, the board's interpretation, and the actual Lean source and proposition accepted on your computer. If Lean disproved the claim, the packet contains the negated proposition. Review the question, its interpretation, and the source before replaying a shared packet.</p>
+            <p>From a <a href="https://github.com/DarthCeltic/MathCase">MathCase checkout</a> with a prepared Lean 4.33.1 Mathlib project, replay the downloaded file and save a new receipt:</p>
+            <pre><code>python scripts/check_visitor_case.py --case-packet MathCaseLeanCheck.mathcase.json --lake-project PATH_TO_MATHLIB_PROJECT --receipt lean-replay.json</code></pre>
             <p>Choose <strong>Save the whole claim</strong> to download a packet with the plain claim, exact proposition, theorem name, and Lean source. Place it in the MathCase checkout and run the command below. The starter uses Lean Core. For sources importing Mathlib, use an already prepared Lean 4.33.1 project and add <code>--lake-project PATH</code>; this command does not fetch packages.</p>
             <p>A <a href="https://codespaces.new/DarthCeltic/MathCase?quickstart=1" target="_blank" rel="noopener noreferrer">MathCase Codespace</a> can install the pinned Lean Core toolchain; Mathlib is not included by default.</p>
             <pre><code id="check-command"></code></pre>

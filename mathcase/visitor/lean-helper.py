@@ -106,6 +106,8 @@ class LeanRunner:
             raise SystemExit("Lean is not on PATH. Install it with elan: https://lean-lang.org/install/")
         self.lean = lean
         self.environment = self._lake_environment(lake)
+        manifest = self.project / "lake-manifest.json"
+        self.lake_manifest_sha256 = hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.is_file() else None
         version = self._run([lean, "--version"], 60).stdout.strip()
         number = re.search(r"version ([0-9][^,\s]*)", version)
         self.lean_version = f"Lean {number.group(1)}" if number else version
@@ -219,6 +221,7 @@ class LeanRunner:
                 "statement": statement,
                 "statementSha256": key,
                 "leanVersion": self.lean_version,
+                "lakeManifestSha256": self.lake_manifest_sha256,
                 "checkedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "claim": claim,
                 "negation": negation,
