@@ -16,6 +16,24 @@ function loadPipeline() {
 
 const pipeline = loadPipeline();
 
+test("review topics distinguish integral lattices and the Riemann zeta function without a verdict", async () => {
+  const examples = [
+    ["All nontrivial zeros of the Riemann zeta function have real part equal to 1/2.", "Number theory"],
+    ["Is there a quantum algorithm for integral and module lattice problems?", "Lattice mathematics"],
+    ["Does a lattice-based construction have this property?", "Lattice mathematics"],
+  ];
+  for (const [claim, category] of examples) {
+    const review = await pipeline.start(claim);
+    assert.equal(pipeline.topicFromClaim(claim).problemCategory, category);
+    assert.equal(review.problemCategory, category);
+    assert.equal(review.deterministicVerdict, "NOT_INTERPRETED");
+    assert.equal(review.formalTarget, "");
+  }
+  assert.equal(pipeline.topicFromClaim("Can this definite integral be evaluated?").problemCategory, "Calculus");
+  assert.equal(pipeline.topicFromClaim("What is 2 + 2?").problemCategory, "Arithmetic");
+  assert.equal(pipeline.topicFromClaim("What happens here?").problemCategory, undefined);
+});
+
 test("ordinary questions produce exact answers, worked routes, or a specific clarification", async () => {
   const prime = await pipeline.start("Is 91 prime?");
   assert.equal(prime.deterministicVerdict, "NOT_PRIME");

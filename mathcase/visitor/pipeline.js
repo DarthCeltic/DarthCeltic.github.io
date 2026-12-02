@@ -85,6 +85,36 @@ window.MathCasePipeline = (() => {
     mustNotDo: ["invent missing numbers", "change the question", "call an answer verified without a Lean receipt"]
   };
 
+  // Topic labels describe the wording. They do not evaluate the claim.
+  function topicFromClaim(claim) {
+    if (/\b(?:integral|module) lattices?\b|\blattice[- ]based\b/iu.test(claim)) {
+      return { problemCategory: "Lattice mathematics", problemSubcategory: "lattice family, parameters, and hypotheses" };
+    }
+    if (/\briemann (?:zeta|hypothesis)\b/iu.test(claim)) {
+      return { problemCategory: "Number theory", problemSubcategory: "analytic functions and their zeros" };
+    }
+    const sides = equality.exec(claim);
+    if (expressionQuestion.test(claim) || (sides && tokens(sides[1]) && tokens(sides[2]))) {
+      return { problemCategory: "Arithmetic", problemSubcategory: "whole numbers" };
+    }
+    if (/\b(?:primes?|divides|divisors?|integers?|numbers?)\b/iu.test(claim)) {
+      return { problemCategory: "Number theory", problemSubcategory: "definitions and divisibility" };
+    }
+    if (/\b(?:triangles?|angles?|circles?|distances?|geometry)\b/iu.test(claim)) {
+      return { problemCategory: "Geometry", problemSubcategory: "diagram, quantities, and invariants" };
+    }
+    if (/\b(?:probability|chance|random|expected)\b/iu.test(claim)) {
+      return { problemCategory: "Probability", problemSubcategory: "sample space and event" };
+    }
+    if (/\b(?:graphs?|vertex|vertices|edges?|colorings?|paths?)\b/iu.test(claim)) {
+      return { problemCategory: "Discrete mathematics", problemSubcategory: "objects, constraints, and finite search" };
+    }
+    if (/\b(?:derivatives?|integrals?|limits?|continuous)\b/iu.test(claim)) {
+      return { problemCategory: "Calculus", problemSubcategory: "domain, hypotheses, and quantified conclusion" };
+    }
+    return {};
+  }
+
   function review(claim) {
     const quantities = extractQuantities(claim);
     const found = Array.from(claim.matchAll(/\d+(?:\.\d+)?/gu), (match) => {
@@ -94,6 +124,7 @@ window.MathCasePipeline = (() => {
     return {
       schema: "mathcase-plain-pipeline-v1",
       claim,
+      ...topicFromClaim(claim),
       status: "NEEDS_FORMALIZATION_REVIEW",
       deterministicVerdict: "NOT_INTERPRETED",
       formalTarget: "",
@@ -591,7 +622,7 @@ window.MathCasePipeline = (() => {
     return state;
   }
 
-  return { start, digest };
+  return { start, digest, topicFromClaim };
 })();
 
 

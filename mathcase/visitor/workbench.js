@@ -313,8 +313,11 @@ function renderPipeline(state) {
     return [dt, dd];
   }));
   elements["pipeline-answer-rows"].hidden = !(answer.rows || []).length;
-  const category = state.problemCategory
-    ? state.problemCategory + (state.problemSubcategory ? " · " + state.problemSubcategory : "")
+  // Older shares may carry a stale topic, and compact shares omit it. Derive
+  // the displayed fallback from the original words without rerunning the case.
+  const topic = state.problemCategory ? state : window.MathCasePipeline.topicFromClaim(state.claim || "");
+  const category = topic.problemCategory
+    ? topic.problemCategory + (topic.problemSubcategory ? " · " + topic.problemSubcategory : "")
     : "Not classified yet";
   if (elements["pipeline-case-meta"]) {
     elements["pipeline-case-meta"].textContent = state.formalTarget
