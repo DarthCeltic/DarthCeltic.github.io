@@ -13,13 +13,13 @@
   <meta property="og:description" content="Open the board to replay a shared result and see the exact calculation.">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="workbench.css?v=20261202-mobile1">
+  <link rel="stylesheet" href="workbench.css?v=20261202-question-entry">
   <link rel="stylesheet" href="../board-view.css?v=20261130-board">
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
   <script defer src="fraction-receipt.js?v=20261202-share"></script>
   <script defer src="pipeline.js?v=be3476d0"></script>
-  <script defer src="workbench.js?v=2c7436aa"></script>
+  <script defer src="workbench.js?v=20261202-question-entry"></script>
 </head>
 <body>
   <a class="skip" href="#board">Skip to your board</a>
@@ -70,10 +70,10 @@
         <details id="pipeline-entry" open>
           <summary><h2 id="pipeline-heading">Put the problem in your words</h2></summary>
           <label for="pipeline-claim">Your question</label>
-          <textarea id="pipeline-claim" rows="2" placeholder="Try “Is 91 prime?” or “What is 2 + 2?”"></textarea>
+          <textarea id="pipeline-claim" rows="3" placeholder="Try “Is 91 prime?” or “What is 2 + 2?”"></textarea>
           <div class="pipeline-entry-actions">
             <button id="pipeline-run" class="welcome-action" type="button">Check my question</button>
-            <span class="pipeline-input-hint">Checks after you pause or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>. Uses no provider and no paid credits.</span>
+            <span class="pipeline-input-hint">You can also press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd>. Uses no provider and no paid credits.</span>
           </div>
           <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
         </details>

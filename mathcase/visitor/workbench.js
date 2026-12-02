@@ -47,7 +47,6 @@ let activeId = "";
 let comparison = 0;
 let targetComparison = 0;
 let fractionComparison = 0;
-let pipelineAutoTimer = 0;
 let pipelineRunning = false;
 
 function readCase(value) {
@@ -291,7 +290,7 @@ function renderPipeline(state) {
   closePipelineEditor();
   elements["pipeline-result"].hidden = !state;
   if (!state) {
-    elements["pipeline-status"].textContent = "Write your question, then choose Check my question.";
+    elements["pipeline-status"].textContent = "";
     elements["pipeline-claim"].value = "";
     return;
   }
@@ -590,7 +589,6 @@ async function checkWithLocalLean({ automatic = false } = {}) {
 
 async function startLocalPipeline() {
   if (pipelineRunning) return;
-  window.clearTimeout(pipelineAutoTimer);
   const claim = elements["pipeline-claim"].value.trim();
   if (!claim) {
     elements["pipeline-status"].textContent = "Write the problem first, in your own words.";
@@ -795,10 +793,10 @@ async function compareTarget() {
   }
 }
 
-function addCase(item) {
+function addCase(item, focusTarget = elements["case-title"]) {
   save(item);
   openCase(item.id);
-  elements["case-title"].focus();
+  focusTarget.focus();
 }
 
 function receiptFields(data) {
@@ -1002,8 +1000,8 @@ function restore() {
   openCase(cases.has(selection) ? selection : cases.keys().next().value);
 }
 
-elements["new-case"].addEventListener("click", () => addCase(newCase()));
-elements["start-new-case"]?.addEventListener("click", () => addCase(newCase()));
+elements["new-case"].addEventListener("click", () => addCase(newCase(), elements["pipeline-claim"]));
+elements["start-new-case"]?.addEventListener("click", () => addCase(newCase(), elements["pipeline-claim"]));
 elements["start-formalize"]?.addEventListener("click", () => {
   const tools = elements["proof-tools"];
   if (tools) tools.open = true;
@@ -1011,15 +1009,13 @@ elements["start-formalize"]?.addEventListener("click", () => {
 });
 elements["pipeline-run"]?.addEventListener("click", startLocalPipeline);
 elements["pipeline-claim"]?.addEventListener("input", () => {
-  window.clearTimeout(pipelineAutoTimer);
-  const claim = elements["pipeline-claim"].value.trim();
-  if (claim.length < 12) return;
-  pipelineAutoTimer = window.setTimeout(() => {
-    if (elements["pipeline-claim"].value.trim() === claim) startLocalPipeline();
-  }, 1400);
+  if (!elements["pipeline-result"].hidden) {
+    elements["pipeline-result"].hidden = true;
+    elements["pipeline-status"].textContent = "Question edited. Check it again for an updated answer.";
+  }
 });
 elements["pipeline-claim"]?.addEventListener("keydown", (event) => {
-  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+  if (!event.isComposing && (event.ctrlKey || event.metaKey) && event.key === "Enter") {
     event.preventDefault();
     startLocalPipeline();
   }
