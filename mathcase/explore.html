@@ -12,9 +12,9 @@
   <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="judging.css">
   <link rel="stylesheet" href="home.css?v=20261130-board-nav2">
-  <link rel="stylesheet" href="explore.css">
+  <link rel="stylesheet" href="explore.css?v=20261202-question-first">
   <script defer src="question-catalog.js"></script>
-  <script defer src="explore.js?v=20261201-anchor"></script>
+  <script defer src="explore.js?v=20261202-question-first"></script>
 </head>
 <body class="home">
   <a class="home-skip" href="#questions">Skip to the questions</a>
@@ -48,20 +48,22 @@
   </header>
   <main class="home-width explore" id="questions">
     <section class="explore-intro" aria-labelledby="explore-title">
-      <h1 id="explore-title">Explore a math question</h1>
-      <p>Try a small example, see how far the evidence goes, then choose what to investigate next.</p>
-      <p><a href="visitor/#board">Bring your own question to the board</a> · <a href="#collaborate">Collaborate</a></p>
+      <h1 id="explore-title">Explore questions</h1>
+      <p>Try a worked question or <a href="visitor/#board">bring your own to the board</a>. <a href="#collaborate">Collaborate</a></p>
     </section>
 
-    <form id="question-filter" class="explore-filter" hidden>
-      <label for="question-search">Search the questions
-        <input id="question-search" type="search" placeholder="Try triangle, Collatz, or Ising" autocomplete="off" maxlength="160">
-      </label>
-      <label for="question-subject">Subject
-        <select id="question-subject"><option value="">All subjects</option></select>
-      </label>
-      <button class="button button-primary" type="submit">Find questions</button>
-    </form>
+    <details id="catalog-search" class="catalog-search" hidden>
+      <summary>Search by question or subject</summary>
+      <form id="question-filter" class="explore-filter">
+        <label for="question-search">Search the questions
+          <input id="question-search" type="search" placeholder="Try triangle, Collatz, or Ising" autocomplete="off" maxlength="160">
+        </label>
+        <label for="question-subject">Subject
+          <select id="question-subject"><option value="">All subjects</option></select>
+        </label>
+        <button class="button button-primary" type="submit">Find questions</button>
+      </form>
+    </details>
 
     <p id="catalog-status" role="status" aria-live="polite"></p>
     <section id="catalog-fallback" aria-labelledby="fallback-title">
@@ -74,22 +76,17 @@
       <p><a href="cases.html">Open the math guide</a> to browse by subject.</p>
     </section>
     <div id="catalog-layout" class="explore-layout" hidden>
-      <section class="explore-directory" aria-label="Matching questions">
-        <button id="question-list-toggle" class="question-list-toggle" type="button" aria-expanded="false" aria-controls="question-list">Choose a question</button>
-        <ul id="question-list"></ul>
-      </section>
-
       <article id="question-detail" class="explore-detail" aria-labelledby="question-title">
         <div class="question-meta" id="question-meta"></div>
         <h2 id="question-title" tabindex="-1"></h2>
+        <div id="question-primary-action" class="question-primary-action" hidden>
+          <a id="question-primary-link" class="button button-primary" href="#">Start with this check <span aria-hidden="true">→</span></a>
+          <p id="question-primary-why"></p>
+        </div>
         <p class="explore-question" id="question-statement"></p>
         <div class="explore-example" aria-label="Worked example">
           <p class="explore-example-label">Worked example</p>
           <p id="question-example"></p>
-        </div>
-        <div id="question-primary-action" class="question-primary-action" hidden>
-          <a id="question-primary-link" class="button button-primary" href="#">Start with this check <span aria-hidden="true">→</span></a>
-          <p id="question-primary-why"></p>
         </div>
         <section class="explore-section" aria-labelledby="checked-title">
           <h3 id="checked-title">What we know</h3>
@@ -105,6 +102,10 @@
           <ul id="question-approaches" class="explore-approaches"></ul>
         </details>
       </article>
+      <section class="explore-directory" aria-label="Matching questions">
+        <button id="question-list-toggle" class="question-list-toggle" type="button" aria-expanded="false" aria-controls="question-list">Choose a question</button>
+        <ul id="question-list"></ul>
+      </section>
     </div>
 
     <section id="catalog-empty" class="explore-detail explore-empty" aria-labelledby="empty-title" hidden>

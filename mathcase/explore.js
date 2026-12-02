@@ -4,6 +4,7 @@
   const catalog = MathCaseQuestionCatalog;
   const byId = (id) => document.getElementById(id);
   const form = byId("question-filter");
+  const searchPanel = byId("catalog-search");
   const search = byId("question-search");
   const subject = byId("question-subject");
   const list = byId("question-list");
@@ -135,7 +136,8 @@
     for (const name of Array.from(new Set(questions.map((question) => question.subject))).sort()) {
       subject.append(new Option(name, name));
     }
-    form.hidden = false;
+    searchPanel.open = window.matchMedia("(min-width: 46.01rem)").matches;
+    searchPanel.hidden = false;
     fallback.hidden = true;
     showResults();
     // The catalog renders after the browser has already jumped to any URL
