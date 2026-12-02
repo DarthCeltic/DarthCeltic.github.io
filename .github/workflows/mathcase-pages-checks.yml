@@ -36,5 +36,7 @@ jobs:
           node-version: "20"
       - name: Run MathCase public-reading checks
         run: python -B tests/public_reading.py
+      - name: Run MathCase Lean helper safety checks
+        run: python -B tests/lean_helper_test.py
       - name: Run MathCase JavaScript checks
         run: node --test tests/*.cjs test-*.cjs

@@ -300,6 +300,13 @@ function renderPipeline(state) {
   }));
   elements["pipeline-answer-rows"].hidden = !(answer.rows || []).length;
   elements["pipeline-answer-actions"].hidden = !state.formalTarget;
+  const localLean = leanHelperRemembered();
+  elements["pipeline-answer-check"].textContent = localLean ? "Check this answer with my Lean" : "Check this answer with Lean";
+  if (elements["pipeline-answer-check-hint"]) {
+    elements["pipeline-answer-check-hint"].textContent = localLean
+      ? "Uses the Lean helper on your computer."
+      : "Opens the free online Lean editor below.";
+  }
   const questions = Array.isArray(state.questions)
     ? state.questions.filter((question) => !/^Run (the|the generated) /u.test(question))
     : [];
@@ -332,6 +339,13 @@ function renderPipeline(state) {
   elements["pipeline-status"].textContent = state.formalTarget
     ? "Done. The answer is below, with each step and an exact Lean statement you can check."
     : "MathCase needs a little more information. See what it found and what is missing below.";
+  if (elements["pipeline-local-status"] && leanCheckRunning !== state.formalTarget) {
+    elements["pipeline-local-status"].textContent = "";
+  }
+  renderLeanVerdict(state.formalTarget);
+  if (state.formalTarget && leanHelperRemembered() && !leanVerdicts.has(state.formalTarget)) {
+    checkWithLocalLean({ automatic: true });
+  }
 }
 
 function closePipelineEditor() {
@@ -367,6 +381,104 @@ function openPipelineEditor() {
   holder.replaceChildren(bar, stage);
   holder.hidden = false;
   holder.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+// The public Lean editor does not accept automated clients, so an automatic verdict
+// comes only from the visitor's own Lean, through lean-helper.py on 127.0.0.1.
+// Verdicts are kept for this page visit only, so an imported case file cannot claim one.
+const leanHelperUrl = "http://127.0.0.1:8797";
+const leanHelperKey = "mathcase.visitor.v1.lean-helper";
+const leanVerdicts = new Map();
+let leanCheckRunning = "";
+
+function leanHelperRemembered() {
+  try { return localStorage.getItem(leanHelperKey) === "on"; } catch { return false; }
+}
+
+function rememberLeanHelper(on) {
+  try {
+    if (on) localStorage.setItem(leanHelperKey, "on");
+    else localStorage.removeItem(leanHelperKey);
+  } catch { /* storage is optional */ }
+}
+
+function renderLeanVerdict(statement) {
+  const badge = elements["pipeline-lean-verdict"];
+  if (!badge) return;
+  const report = statement ? leanVerdicts.get(statement) : null;
+  badge.hidden = !report;
+  badge.className = "pipeline-lean-verdict";
+  // Once Lean has answered, the card's own check button has nothing left to do.
+  if (elements["pipeline-answer-actions"]) {
+    elements["pipeline-answer-actions"].hidden = Boolean(report) || !active()?.pipeline?.formalTarget;
+  }
+  if (!report) { badge.textContent = ""; return; }
+  const run = report.claim?.accepted ? report.claim : report.negation || report.claim;
+  const axioms = run?.axioms?.length ? run.axioms.join(", ") : "none";
+  const facts = `${report.leanVersion || "Lean"} on your computer · ${run?.seconds ?? "?"} s · axioms: ${axioms} · no sorryAx`;
+  if (report.verdict === "LEAN_PROVED") {
+    badge.classList.add("is-proved");
+    badge.textContent = `✓ Lean proved the exact statement behind this answer. ${facts}`;
+  } else if (report.verdict === "LEAN_DISPROVED") {
+    badge.classList.add("is-disproved");
+    badge.textContent = `✗ Lean proved the statement is false (it proved the opposite). ${facts}`;
+  } else {
+    badge.classList.add("is-open");
+    badge.textContent = report.verdict === "LEAN_TIMED_OUT"
+      ? "Lean ran out of time before deciding. Try again, or check it in the online editor."
+      : "Lean could not prove the statement or its opposite with norm_num. Treat the answer as unchecked.";
+  }
+}
+
+async function checkWithLocalLean({ automatic = false } = {}) {
+  const statement = active()?.pipeline?.formalTarget || "";
+  const status = elements["pipeline-local-status"];
+  const button = elements["pipeline-local-check"];
+  if (!statement || !status || leanCheckRunning === statement) return;
+  if (leanVerdicts.has(statement)) {
+    renderLeanVerdict(statement);
+    status.textContent = "Already checked during this visit. The verdict is in the answer card.";
+    return;
+  }
+  leanCheckRunning = statement;
+  button.disabled = true;
+  const started = Date.now();
+  const tick = () => {
+    const seconds = Math.round((Date.now() - started) / 1000);
+    status.textContent = `Lean is checking on your computer… ${seconds} s. The first check loads Mathlib and can take a few minutes.`;
+  };
+  tick();
+  const timer = setInterval(tick, 1000);
+  try {
+    const response = await fetch(leanHelperUrl + "/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ statement }),
+      signal: AbortSignal.timeout(20 * 60 * 1000)
+    });
+    const report = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(report.error || `The helper answered with HTTP ${response.status}.`);
+    if (report.statement !== statement) throw new Error("The helper checked a different statement, so its answer was ignored.");
+    leanVerdicts.set(statement, report);
+    rememberLeanHelper(true);
+    status.textContent = report.cached
+      ? "Done. The helper had already checked this statement."
+      : `Done in ${Math.round((Date.now() - started) / 1000)} s. The verdict is in the answer card.`;
+    if (active()?.pipeline?.formalTarget === statement) {
+      renderLeanVerdict(statement);
+      if (!automatic) elements["pipeline-lean-verdict"].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  } catch (error) {
+    const unreachable = error instanceof TypeError || error?.name === "TimeoutError";
+    if (automatic) rememberLeanHelper(false);
+    status.textContent = unreachable
+      ? "The Lean helper isn't answering. Start it (see How to start the helper) and press Check with my Lean again."
+      : error.message;
+  } finally {
+    clearInterval(timer);
+    leanCheckRunning = "";
+    button.disabled = false;
+  }
 }
 
 async function startLocalPipeline() {
@@ -765,7 +877,11 @@ elements["pipeline-copy-source"]?.addEventListener("click", async () => {
     elements["pipeline-status"].textContent = "Copy didn't work here. Open Full explanation and technical details and select the Lean file.";
   }
 });
-elements["pipeline-answer-check"]?.addEventListener("click", () => elements["pipeline-open-lean"].click());
+elements["pipeline-answer-check"]?.addEventListener("click", () => {
+  if (leanHelperRemembered()) checkWithLocalLean();
+  else elements["pipeline-open-lean"].click();
+});
+elements["pipeline-local-check"]?.addEventListener("click", () => checkWithLocalLean());
 elements["pipeline-open-lean"]?.addEventListener("click", () => {
   const item = active();
   if (!item?.pipeline?.leanSource) return;

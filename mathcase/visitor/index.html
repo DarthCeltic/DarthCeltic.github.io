@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#122b36">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src http://127.0.0.1:8797; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="workbench.css?v=20261202-answer-first2">
+  <link rel="stylesheet" href="workbench.css?v=20261202-lean-helper1">
   <link rel="stylesheet" href="../board-view.css?v=20261130-board">
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
   <script defer src="fraction-receipt.js"></script>
-  <script defer src="pipeline.js?v=20261202-answer-first2"></script>
-  <script defer src="workbench.js?v=20261202-answer-first2"></script>
+  <script defer src="pipeline.js?v=20261202-lean-helper1"></script>
+  <script defer src="workbench.js?v=20261202-lean-helper1"></script>
 </head>
 <body>
   <a class="skip" href="#board">Skip to your board</a>
@@ -76,9 +76,10 @@
             <p class="pipeline-answer-label">Answer</p>
             <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
             <dl id="pipeline-answer-rows" class="pipeline-answer-rows"></dl>
+            <p id="pipeline-lean-verdict" class="pipeline-lean-verdict" role="status" aria-live="polite" hidden></p>
             <div id="pipeline-answer-actions" class="pipeline-answer-actions" hidden>
               <button id="pipeline-answer-check" class="primary" type="button">Check this answer with Lean</button>
-              <span>Opens the free online Lean editor below.</span>
+              <span id="pipeline-answer-check-hint">Opens the free online Lean editor below.</span>
             </div>
           </section>
           <div class="pipeline-columns">
@@ -104,6 +105,21 @@
                 <li>In the panel beside or below the code, open <strong>All Messages</strong>.</li>
                 <li><strong>It worked</strong> if nothing is underlined in red and a message lists the axioms it depends on, with no <code>sorryAx</code>.</li>
               </ol>
+              <div class="pipeline-local">
+                <p class="pipeline-local-title">Have Lean on your computer? Get the verdict here automatically.</p>
+                <p>The online editor can't report back to this page, but your own Lean can. Run the <a href="lean-helper.py" download="mathcase-lean-helper.py">MathCase Lean helper</a> (one Python file), then:</p>
+                <button id="pipeline-local-check" class="secondary" type="button">Check with my Lean</button>
+                <p id="pipeline-local-status" class="pipeline-local-status" role="status" aria-live="polite"></p>
+                <details class="pipeline-local-setup">
+                  <summary>How to start the helper</summary>
+                  <ol>
+                    <li>Install Lean with <a href="https://lean-lang.org/install/" rel="noopener noreferrer" target="_blank">elan</a> if you don't have it.</li>
+                    <li>Make a Mathlib project once (about 5 GB): <code>lake new mathcase_check math</code>, then <code>cd mathcase_check</code> and <code>lake exe cache get</code>.</li>
+                    <li>Start the helper and leave it open: <code>python mathcase-lean-helper.py --project mathcase_check</code></li>
+                  </ol>
+                  <p>The helper only listens on your own computer, only answers this board, and only accepts the arithmetic statement. It writes the Lean file itself, so this page never runs code on your machine. Your browser may ask to let this site reach apps on your device. Allow it to use the helper.</p>
+                </details>
+              </div>
             </section>
           </div>
           <div id="pipeline-lean-frame" class="pipeline-lean-frame" hidden></div>

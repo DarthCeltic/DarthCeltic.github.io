@@ -398,3 +398,19 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
 .pipeline-lean-stage { position: relative; }
 .pipeline-lean-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; color: var(--muted); font-size: .95rem; text-align: center; }
 .pipeline-lean-stage iframe { position: relative; background: transparent; }
+
+/* Automatic verdict from the visitor's own Lean (lean-helper.py). */
+.pipeline-lean-verdict { margin: 12px 0 0; padding: 9px 12px; border-radius: 8px; border: 1px solid #c4d0c7; background: #f4f6f1; color: var(--ink); font: 650 .92rem/1.45 var(--sans); }
+.pipeline-lean-verdict.is-proved { border-color: #2e7d4f66; background: #eaf5ee; color: #17492d; }
+.pipeline-lean-verdict.is-disproved { border-color: #a1463a66; background: #fbeeec; color: #6a2219; }
+.pipeline-lean-verdict.is-open { border-color: #9a7b2a66; background: #fbf6e8; color: #5a4512; }
+.pipeline-local { margin-top: 12px; padding-top: 10px; border-top: 1px solid #dfe5dc; font-size: .86rem; line-height: 1.45; color: var(--muted); }
+.pipeline-local p { margin: 0 0 8px; }
+.pipeline-local-title { color: var(--ink); font-weight: 700; }
+.pipeline-local-status { min-height: 1.2em; margin-top: 8px !important; color: var(--ink); }
+.pipeline-local-status:empty { display: none; }
+.pipeline-local-setup { margin-top: 6px; }
+.pipeline-local-setup summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+.pipeline-local-setup ol { margin: 6px 0; padding-left: 1.2rem; display: grid; gap: 4px; }
+.pipeline-local-setup code { overflow-wrap: anywhere; }
+.pipeline-local-setup code, .pipeline-local code { padding: 1px 5px; border-radius: 4px; background: #e7ece4; color: var(--ink); font-size: .82rem; }
