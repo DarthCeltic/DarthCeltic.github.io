@@ -74,6 +74,7 @@
           <a class="sc-button sc-button-primary" href="visitor/#board">Try the board <span aria-hidden="true">→</span></a>
           <a class="sc-button" href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">Connect your AI</a>
           <a class="sc-button" href="#results">Browse results</a>
+        <a class="sc-button sc-button-quiet" href="#judge-guide">For judges: open the guide</a>
         </div>
         <p class="byline"><a href="/#contact">Work with Ryan</a> · <a href="about.html">What Ryan built</a> · <a href="https://github.com/DarthCeltic/MathCase">Open source on GitHub</a> · <a href="api/">Data and replay routes</a><br>
         Updated <time datetime="2026-12-02">Dec 2, 2026</time> · <a href="#judge-guide">Devpost judging deadline · <time datetime="2026-12-04T15:00:00-05:00">Friday, Dec 4 at 3 p.m. ET</time></a></p>
@@ -95,6 +96,17 @@
         <p class="byline">Read selected saved cases here. The full Case Desk workspace runs locally.</p>
       </aside>
     </section>
+
+    <details id="judge-guide" class="judge-disclosure judge-disclosure-front">
+      <summary>Judges: three-minute walkthrough</summary>
+      <p id="hero-title">MathCase pairs an AI proof attempt with Lean’s response. Use the saved prime-divisibility case for a short, evidence-first walkthrough.</p>
+      <ol>
+        <li><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Read the claim and the rejected attempt.</a> The candidate supplied divisibility where Lean expected primality.</li>
+        <li>Inspect the repaired proof in the same record. It uses the known Lean theorem <code>Nat.Prime.dvd_of_dvd_pow</code>.</li>
+        <li><a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Remove the prime assumption.</a> The saved arithmetic example shows what fails when the divisor is 4.</li>
+      </ol>
+      <p><a href="https://devpost.com/software/mathcase">MathCase on Devpost</a> · <a href="https://youtu.be/-zTEJr35Q2k">Watch the submitted walkthrough ↗</a> · <a href="https://nebiusglobalaihackathon.devpost.com/details/dates">Official judging schedule</a></p>
+    </details>
 
     <section class="home-section sc-exchange" id="exchange" aria-labelledby="exchange-heading">
       <p class="home-kicker">The exchange, step by step</p>
@@ -361,16 +373,6 @@ python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(ela
         <a href="results-index.html"><strong>Latest updates</strong><span>Dated results, including the newest Ising boundary counts.</span></a>
         <a href="explore.html#collaborate"><strong>Collaborate</strong><span>Suggest a question, formalize a proof, or reproduce a result.</span></a>
       </div>
-      <details id="judge-guide" class="judge-disclosure">
-        <summary>Hackathon judge’s guide</summary>
-        <p id="hero-title">MathCase pairs an AI proof attempt with Lean’s response. For a three-minute walkthrough, use the saved prime-divisibility case.</p>
-        <ol>
-          <li><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Read the claim and the rejected attempt.</a> The candidate supplied divisibility where Lean expected primality.</li>
-          <li>Inspect the repaired proof in the same record. It uses the known Lean theorem <code>Nat.Prime.dvd_of_dvd_pow</code>.</li>
-          <li><a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Remove the prime assumption.</a> The saved arithmetic example shows what fails when the divisor is 4.</li>
-        </ol>
-        <p><a href="https://devpost.com/software/mathcase">MathCase on Devpost</a> · <a href="https://youtu.be/-zTEJr35Q2k">Watch the submitted walkthrough ↗</a> · <a href="https://nebiusglobalaihackathon.devpost.com/details/dates">Official judging schedule</a></p>
-      </details>
     </section>
   </main>
   <footer class="home-footer home-width"><span>MathCase</span><nav aria-label="Footer"><a href="explore.html#collaborate">Collaborate</a><a href="/#contact">Work with Ryan</a><a href="/#projects">Projects</a><a href="api/">Public data</a><a href="api/#cite-title">Cite MathCase</a><a href="https://aixiv.online/abs/2612.00663">MathCase evidence atlas</a><a href="https://github.com/DarthCeltic/MathCase">Source on GitHub</a></nav></footer>
