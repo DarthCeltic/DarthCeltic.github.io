@@ -50,7 +50,7 @@
 
     <section class="lesson-followup" aria-labelledby="lesson-prime-heading">
       <h2 id="lesson-prime-heading">What if the divisor is prime?</h2>
-      <p>If a prime divides a whole number’s square, it divides the number too. For example, 3 divides 36 and also divides 6. The proof on the board uses a known theorem about primes to cover every case.</p>
+      <p>Six squared is 6 × 6. If a prime such as 3 divides that product, it must divide one of its factors. Here both factors are 6. The same argument works for any whole number squared. This is the step that later lets us prove that no fraction in lowest terms can square to 2. <a href="https://mathcs.clarku.edu/~djoyce/java/elements/bookVII/propVII30.html">Euclid’s <cite>Elements</cite>, Book VII, proposition 30</a>.</p>
       <div class="lesson-actions"><a href="index.html?starter=prime#case-title">Read the prime proof</a>
         <details><summary>See the statement in Lean</summary><code class="formula">∀ (p n : Nat), p.Prime → p ∣ n ^ 2 → p ∣ n</code></details>
       </div>

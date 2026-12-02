@@ -541,12 +541,16 @@ window.MathCasePipeline = (() => {
       }
       return motionState;
     }
+    let calculatedAnswer = null;
     let match = equality.exec(text);
     if (!match) {
       const question = expressionQuestion.exec(text);
       if (question) {
         const parsed = parseArithmetic(question[1]);
-        if (parsed) match = [text, question[1], String(parsed.value)];
+        if (parsed) {
+          calculatedAnswer = String(parsed.value);
+          match = [text, question[1], calculatedAnswer];
+        }
       }
     }
     if (!match) {
@@ -572,7 +576,9 @@ window.MathCasePipeline = (() => {
       problemCategory: "Arithmetic",
       problemSubcategory: "whole numbers",
       deterministicVerdict: trueClaim ? "DETERMINISTIC_CHECKED_TRUE" : "DETERMINISTIC_CHECKED_FALSE",
-      answer: { headline: trueClaim ? "True" : "False", rows: [["Left side", String(left.value)], ["Right side", String(right.value)]] },
+      answer: calculatedAnswer === null
+        ? { headline: trueClaim ? "True" : "False", rows: [["Left side", String(left.value)], ["Right side", String(right.value)]] }
+        : { headline: calculatedAnswer, rows: [["Calculation", left.compact + " = " + calculatedAnswer]] },
       formalTarget: target,
       leanSource: source,
       teaching: `I parsed natural-number arithmetic and evaluated it exactly: left = ${left.value}, right = ${right.value}. This is a deterministic pre-check, not a Lean kernel receipt. The generated source is a candidate for the pinned checker.`,

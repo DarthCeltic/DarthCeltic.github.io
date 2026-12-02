@@ -27,7 +27,9 @@ test("ordinary questions produce exact answers, worked routes, or a specific cla
   assert.equal(fractions.fractionReceipt.verdict, "IDENTITY_VERIFIED");
   const speed = await pipeline.start("A train travels 60 miles in 1.5 hours. What is its average speed?");
   assert.match(speed.answer.headline, /40 mph/);
-  assert.equal((await pipeline.start("What is 2 + 2?")).problemCategory, "Arithmetic");
+  assert.equal((await pipeline.start("What is 2 + 2?")).answer.headline, "4");
+  assert.equal((await pipeline.start("Calculate 0 + 0")).answer.headline, "0");
+  assert.equal((await pipeline.start("2 + 2 = 4")).answer.headline, "True");
   const unknown = await pipeline.start("My number is 91 and I have 4 shells");
   assert.match(unknown.answer.rows[0][1], /91; 4/);
 });

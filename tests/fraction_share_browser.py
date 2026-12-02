@@ -92,7 +92,7 @@ def run(browser, origin, width, height):
     page.goto(origin + "/mathcase/visitor/")
     for question, answer in [
         ("Is 91 prime?", "91 is not prime."),
-        ("What is 2 + 2?", "True"),
+        ("What is 2 + 2?", "4"),
         ("A train travels 60 miles in 1.5 hours. What is its average speed?", "40 mph"),
         ("Every prime that divides n² divides n.", "divides its root"),
         ("Is 4/21 equal to 1/6 + 1/63 + 1/126?", "fractions match"),
