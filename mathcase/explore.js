@@ -133,6 +133,10 @@
     form.hidden = false;
     fallback.hidden = true;
     showResults();
+    // The catalog renders after the browser has already jumped to any URL
+    // fragment, which shifts the page. Return to the requested section.
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) target.scrollIntoView({ block: "start", behavior: "auto" });
   }
 
   loadQuestions();

@@ -183,6 +183,55 @@
 .sc-limit { margin: auto 0 .55rem !important; padding-top: .7rem; border-top: 1px solid #3e5550; color: #a9bab3 !important; font-size: .88rem; }
 .sc-card > a { color: #f7c797; font-weight: 650; font-size: .92rem; text-underline-offset: .23em; }
 
+/* Receipt detail and replay */
+.sc-receipt-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); margin-top: 1.3rem; }
+.sc-receipt-detail > div { min-width: 0; }
+.sc-detail-label { margin: 0 0 .45rem !important; color: #9bd1ae !important; font: 700 .74rem/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+.sc-receipt-detail pre {
+  margin: 0 0 1rem;
+  padding: .8rem .9rem;
+  overflow-x: auto;
+  border: 1px solid #3e5550;
+  border-radius: .45rem;
+  background: #0d1a1b;
+  color: #f4efe3;
+  font-size: .8rem;
+  line-height: 1.55;
+}
+.sc-receipt-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sc-detail-label code { text-transform: none; letter-spacing: 0; font-size: .82rem; }
+.sc-receipt-detail a { color: #f7c797; font-weight: 650; font-size: .92rem; }
+.sc-fine { margin: 0; font-size: .9rem; }
+.sc-fine strong { color: #fcf2df; }
+
+/* Trust tiers */
+.sc-tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.3rem; }
+.sc-tier { padding: 1.1rem 1.2rem; border: 1px solid #4d655a; border-top-width: 3px; border-radius: .5rem; background: #16292a; }
+.sc-tier h3 { margin: 0 0 .5rem; color: #fcf2df; font: 400 1.35rem/1.2 Georgia, serif; }
+.sc-tier p { margin: 0 0 .6rem; }
+.sc-tier-lean { border-top-color: #9bd1ae; }
+.sc-tier-compute { border-top-color: #f0bf92; }
+.sc-tier-trust { margin: 0 !important; padding-top: .6rem; border-top: 1px solid #3e5550; font-size: .92rem; }
+.sc-tier-trust strong { color: #fcf2df; }
+.sc-tier code { font-size: .82rem; color: #fcf2df; }
+
+/* Always-visible Lean statement on result cards */
+.sc-statement {
+  margin: 0 0 .8rem;
+  padding: .7rem .8rem;
+  overflow-x: auto;
+  border-left: 3px solid #9bd1ae;
+  border-radius: 0 .4rem .4rem 0;
+  background: #0d1a1b;
+  color: #f4efe3;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+.sc-axioms { margin: -.4rem 0 .8rem !important; color: #a9bab3 !important; font-size: .82rem; }
+.sc-axioms code { font-size: .78rem; color: #cfe7d7; }
+.sc-card-links { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: 0 !important; }
+.sc-card-links a { color: #f7c797; font-weight: 650; font-size: .92rem; text-underline-offset: .23em; }
+
 /* Steps */
 .sc-steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; margin: 1.4rem 0 0; padding: 0; }
 .sc-steps li { counter-increment: step; display: grid; align-content: start; gap: .35rem; min-width: 0; padding: .9rem; border-top: 2px solid #f0bf92; background: #16292a; border-radius: 0 0 .45rem .45rem; }
@@ -207,6 +256,7 @@
 @media (max-width: 900px) {
   .sc-hero { grid-template-columns: 1fr; }
   .sc-cards { grid-template-columns: 1fr; }
+  .sc-receipt-detail, .sc-tiers { grid-template-columns: 1fr; }
   .sc-steps { grid-template-columns: 1fr 1fr; }
   .sc-limits { grid-template-columns: 1fr; }
   .sc-deeper { grid-template-columns: 1fr 1fr; }

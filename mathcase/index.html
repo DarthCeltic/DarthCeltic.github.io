@@ -23,12 +23,12 @@
   <link rel="stylesheet" href="judging.css">
   <link rel="stylesheet" href="triangle.css">
   <link rel="stylesheet" href="home.css?v=20261130-board-nav2">
-  <link rel="stylesheet" href="showcase.css?v=20261201-r2">
+  <link rel="stylesheet" href="showcase.css?v=20261201-r5">
   <script defer src="activities-core.js"></script>
   <script defer src="triangle-game.js?v=20261129-hero-check"></script>
   <script defer src="case-desk-launch.js?v=20261123-case-routing"></script>
   <script defer src="judge-guide-anchor.js?v=20261130-anchor-open"></script>
-  <script defer src="showcase.js?v=20261201-r1"></script>
+  <script defer src="showcase.js?v=20261201-r2"></script>
 </head>
 <body class="home">
   <a class="home-skip" href="#exchange">Skip to the proof exchange</a>
@@ -67,11 +67,12 @@
   <main class="home-width">
     <section class="sc-hero" aria-labelledby="hero-heading">
       <div class="sc-hero-copy">
-        <p class="home-kicker">Lean-verified mathematics · every step on the record</p>
+        <p class="home-kicker">Replayable receipts for AI-assisted Lean proofs</p>
         <h1 id="hero-heading">AI proposes. Lean checks. <em>You see why.</em></h1>
-        <p class="sc-lede">MathCase keeps the whole exchange between an AI model and the Lean proof checker: the attempt Lean rejected, the exact error, the fix it accepted, and a plain-language explanation. Each step is saved in a verified receipt that anyone can replay.</p>
+        <p class="sc-lede">MathCase records the whole exchange between an AI model and the Lean proof checker: the attempt Lean rejected, the exact error, the fix the kernel accepted, its axiom audit, and a plain-language explanation. Every input and output is bound by SHA-256 in a receipt you can replay on your own machine.</p>
         <div class="sc-actions">
           <a class="sc-button sc-button-primary" href="#exchange">Watch a proof get corrected <span aria-hidden="true">↓</span></a>
+          <a class="sc-button" href="#replay">Replay it yourself</a>
           <a class="sc-button" href="#results">See the results</a>
         </div>
         <p class="byline"><a href="/#contact">About the creator · contact Ryan</a> · <a href="https://github.com/DarthCeltic/MathCase">Source on GitHub</a></p>
@@ -85,6 +86,7 @@
           <div class="sc-row-fail"><dt>Attempt 1</dt><dd><span class="sc-mark" aria-hidden="true">✗</span> Rejected by the Lean kernel</dd></div>
           <div class="sc-row-pass"><dt>Attempt 2</dt><dd><span class="sc-mark" aria-hidden="true">✓</span> Verified by the Lean kernel</dd></div>
           <div><dt>Axioms</dt><dd><code>propext</code> <code>Classical.choice</code> <code>Quot.sound</code> · no <code>sorry</code></dd></div>
+          <div><dt>Checker</dt><dd>Lean 4.33.1 (<code>819816b</code>) · Mathlib <code>0df444a</code> · pinned image, network off</dd></div>
           <div><dt>Reused in</dt><dd>A proof that √2 is irrational</dd></div>
           <div><dt>Cost</dt><dd>2 model calls · $0.00066</dd></div>
         </dl>
@@ -137,81 +139,142 @@ type Nat.Prime ?m</code></pre>
           <p>The verified proof is imported unchanged into a proof that √2 is irrational. If <i>p</i>² = 2<i>q</i>², then <i>p</i> is even, so <i>q</i> is even too. Halving both gives a smaller solution, so no solution can exist.</p>
         </li>
       </ol>
-      <p class="sc-note">Every message above is stored in the receipt with its SHA-256 hash. The model proposes; only Lean decides. The theorem is textbook mathematics: this shows the loop working, not the model's mathematical ability. <a data-case-desk-launch="hero-prime-divisibility-r1" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Inspect the record →</a></p>
+      <p class="sc-note">Every message above is stored in the record with its SHA-256 hash. The model proposes; only Lean decides. The theorem is textbook mathematics: this shows the loop working, not the model's mathematical ability. <a data-case-desk-launch="hero-prime-divisibility-r1" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Inspect the record →</a></p>
+    </section>
+
+    <section class="home-section" id="replay" aria-labelledby="replay-heading">
+      <p class="home-kicker">Don't trust this website</p>
+      <h2 id="replay-heading">What a receipt contains, and how to replay one</h2>
+      <div class="sc-receipt-detail">
+        <div>
+          <p class="sc-detail-label">Excerpt from the Lean receipt above (hashes shortened)</p>
+          <pre class="sc-json"><code>{
+  "schema_version": "mathcase-lean-verification-v3",
+  "problem_id": "hero-prime-divisibility-r1",
+  "input_proof": "by intro p n hp h; exact Nat.Prime.dvd_of_dvd_pow hp h",
+  "problem_statement_sha256": "a4847b79…36321832",
+  "proof_sha256": "03602b73…4a3e26ca",
+  "generated_source_sha256": "34b5edc1…497caaa9",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "imports": ["Mathlib.Data.Nat.Prime.Basic"],
+  "allowed_axioms": ["Classical.choice", "Quot.sound", "propext"],
+  "observed_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "kernel_passed": true,
+  "status": "PASSED"
+}</code></pre>
+          <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/lean-receipts/lean-48a7b6c489cdefa1e7783ffdefbd6f24.json">Read the full receipt on GitHub →</a>
+        </div>
+        <div>
+          <p class="sc-detail-label">Replay a Lean-checked Collatz theorem (Lean core only, about 15 seconds)</p>
+          <pre><code>git clone https://github.com/DarthCeltic/MathCase.git
+cd MathCase
+python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean PATH_TO_LEAN_4_33_1</code></pre>
+          <p class="sc-detail-label">Replay the prime and √2 proofs (fetches Mathlib <code>0df444a</code>; needs several GB)</p>
+          <pre><code>python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --bootstrap ../mathcase-mathlib-4.33.1 --output replay.json</code></pre>
+          <p class="sc-fine"><strong>What the hashes do:</strong> SHA-256 makes the record tamper-evident and ties each verdict to exact bytes. It does not prove anything by itself; the Lean kernel's check is the proof. A replay recompiles the pinned source with the same toolchain and prints the axioms again, so you can compare the result with the receipt.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="trust" aria-labelledby="trust-heading">
+      <p class="home-kicker">Two kinds of evidence, never mixed</p>
+      <h2 id="trust-heading">What is proved in Lean, and what is computed</h2>
+      <div class="sc-tiers">
+        <article class="sc-tier sc-tier-lean">
+          <h3>Kernel-checked proofs</h3>
+          <p>The Lean 4.33.1 kernel accepted the exact theorem statement, and the axiom report was audited: only <code>propext</code>, <code>Quot.sound</code>, and where noted <code>Classical.choice</code>. The sources of the results below contain no <code>sorry</code>, <code>admit</code>, or <code>native_decide</code>.</p>
+          <p class="sc-tier-trust"><strong>You trust:</strong> the Lean kernel, and that the statement says what the English claims.</p>
+        </article>
+        <article class="sc-tier sc-tier-compute">
+          <h3>Pinned computations</h3>
+          <p>Exact-arithmetic results such as the Ising boundary counts, fraction checks, and residue-class censuses come from pinned scripts with recorded inputs and outputs. They are replayable, and many are cross-checked by a second implementation, but they are not Lean proofs.</p>
+          <p class="sc-tier-trust"><strong>You trust:</strong> the pinned code and environment, which you can rerun yourself.</p>
+        </article>
+      </div>
     </section>
 
     <section class="home-section" id="results" aria-labelledby="results-heading">
-      <p class="home-kicker">Checked results</p>
-      <h2 id="results-heading">Each result, three ways: in words, why it's true, and the Lean statement</h2>
+      <p class="home-kicker">Kernel-checked results</p>
+      <h2 id="results-heading">Each result: the exact Lean statement, the idea in words, and why it's true</h2>
       <div class="sc-cards">
         <article class="sc-card" data-layers>
-          <p class="sc-card-tag">Collatz · Lean-verified</p>
+          <p class="sc-card-tag">Collatz · Lean-checked</p>
           <h3>Most starting numbers drop quickly</h3>
-          <div class="sc-tabs" role="tablist" aria-label="Collatz descent rule views" hidden>
-            <button type="button" role="tab" id="c1-t1" aria-controls="c1-p1">In words</button>
-            <button type="button" role="tab" id="c1-t2" aria-controls="c1-p2">Why</button>
-            <button type="button" role="tab" id="c1-t3" aria-controls="c1-p3">Lean</button>
-          </div>
-          <div role="tabpanel" id="c1-p1" aria-labelledby="c1-t1"><p>Run 22 Collatz steps from any <i>n</i> ≥ 3. If at most 13 of those steps land on an odd number, <i>n</i> has already fallen below where it started, within 35 ordinary steps. That condition holds for 85.69% of the remainder classes modulo 2²².</p></div>
-          <div role="tabpanel" id="c1-p2" aria-labelledby="c1-t2"><p>An odd step grows a number by about 3/2, and an even step halves it. With 13 odd steps out of 22, the growth is at most 3¹³/2²² ≈ 0.38, so the number must shrink once <i>n</i> ≥ 313. Lean checks every start below 313 directly.</p></div>
-          <div role="tabpanel" id="c1-p3" aria-labelledby="c1-t3"><pre><code>theorem at_most_thirteen_of_twenty_two_descend
+          <pre class="sc-statement"><code>theorem at_most_thirteen_of_twenty_two_descend
   (n : Nat) (hn : 3 ≤ n) (ho : odds n 22 ≤ 13) :
-  ordinaryIter n (22 + odds n 22) &lt; n</code></pre><p>Axioms: <code>propext</code>, <code>Quot.sound</code>.</p></div>
+  ordinaryIter n (22 + odds n 22) &lt; n</code></pre>
+          <p class="sc-axioms">Axioms: <code>propext</code>, <code>Quot.sound</code> · no <code>sorry</code>, <code>admit</code>, or <code>native_decide</code></p>
+          <div class="sc-tabs" role="tablist" aria-label="Collatz descent rule explanations" hidden>
+            <button type="button" role="tab" id="c1-t1" aria-controls="c1-p1">In words</button>
+            <button type="button" role="tab" id="c1-t2" aria-controls="c1-p2">Why it's true</button>
+          </div>
+          <div role="tabpanel" id="c1-p1" aria-labelledby="c1-t1"><p>Run 22 accelerated Collatz steps from any <i>n</i> ≥ 3. If at most 13 of them start on an odd number, <i>n</i> has already fallen below where it started, within 35 ordinary steps. That condition holds for 85.69% of the remainder classes modulo 2²², and Lean proves that count too.</p></div>
+          <div role="tabpanel" id="c1-p2" aria-labelledby="c1-t2"><p>An odd step grows a number by about 3/2, and an even step halves it. With 13 odd steps out of 22, the growth is at most 3¹³/2²² ≈ 0.38, so the number must shrink once <i>n</i> ≥ 313. Lean checks every start from 3 to 312 directly.</p></div>
           <p class="sc-limit">This is a bounded first-drop rule, not a proof of the Collatz conjecture. The argument goes back to Terras (1976).</p>
-          <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md#2-collatz-descent-from-a-parity-count">Read the full argument →</a>
+          <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/collatz-at-most-thirteen-of-twenty-two-v2/AtMostThirteen22.lean">Lean source ↗</a> <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md#2-collatz-descent-from-a-parity-count">Full argument ↗</a></p>
         </article>
 
         <article class="sc-card" data-layers>
-          <p class="sc-card-tag">Collatz · Lean-verified</p>
+          <p class="sc-card-tag">Collatz · Lean-checked</p>
           <h3>One drop proves infinitely many</h3>
-          <div class="sc-tabs" role="tablist" aria-label="Lift lemma views" hidden>
+          <pre class="sc-statement"><code>theorem collatz_iterate_pow2_lift (n k d : Nat) :
+  collatzIter (n + 2 ^ d * k) d =
+    collatzIter n d + 6 ^ (collatzOddInputs n d) * k</code></pre>
+          <p class="sc-axioms">Axioms: <code>propext</code>, <code>Quot.sound</code> · no <code>sorry</code>, <code>admit</code>, or <code>native_decide</code></p>
+          <div class="sc-tabs" role="tablist" aria-label="Lift lemma explanations" hidden>
             <button type="button" role="tab" id="c2-t1" aria-controls="c2-p1">In words</button>
-            <button type="button" role="tab" id="c2-t2" aria-controls="c2-p2">Why</button>
-            <button type="button" role="tab" id="c2-t3" aria-controls="c2-p3">Lean</button>
+            <button type="button" role="tab" id="c2-t2" aria-controls="c2-p2">Why it's true</button>
           </div>
           <div role="tabpanel" id="c2-p1" aria-labelledby="c2-t1"><p>If a number drops after <i>d</i> steps, then so does every number that shares its last <i>d</i> binary digits, as long as 6<sup><i>a</i></sup> &lt; 2<sup><i>d</i></sup>, where <i>a</i> counts the odd steps. One check covers an infinite family of numbers.</p></div>
           <div role="tabpanel" id="c2-p2" aria-labelledby="c2-t2"><p>Adding 2<sup><i>d</i></sup>·<i>k</i> doesn't change which of the first <i>d</i> steps are odd. Each halving halves the extra amount and each odd step triples it, so after <i>d</i> steps exactly 6<sup><i>a</i></sup>·<i>k</i> remains.</p></div>
-          <div role="tabpanel" id="c2-p3" aria-labelledby="c2-t3"><pre><code>theorem collatz_iterate_pow2_lift (n k d : Nat) :
-  collatzIter (n + 2 ^ d * k) d =
-    collatzIter n d + 6 ^ (collatzOddInputs n d) * k</code></pre><p>Axioms: <code>propext</code>, <code>Quot.sound</code>.</p></div>
           <p class="sc-limit">The lemma is applied to 860 explicit families. Together they cover only a small fraction of all numbers.</p>
-          <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md#3-collatz-the-power-of-two-lift-lemma">Read the full argument →</a>
+          <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/collatz-m31-lift-v1/CollatzLift.lean">Lean source ↗</a> <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md#3-collatz-the-power-of-two-lift-lemma">Full argument ↗</a></p>
         </article>
 
         <article class="sc-card" data-layers>
-          <p class="sc-card-tag">Ramsey theory · Lean-verified</p>
+          <p class="sc-card-tag">Ramsey theory · Lean-checked</p>
           <h3>A 101-person party with no group of six</h3>
-          <div class="sc-tabs" role="tablist" aria-label="Ramsey bound views" hidden>
-            <button type="button" role="tab" id="c3-t1" aria-controls="c3-p1">In words</button>
-            <button type="button" role="tab" id="c3-t2" aria-controls="c3-p2">Why</button>
-            <button type="button" role="tab" id="c3-t3" aria-controls="c3-p3">Lean</button>
-          </div>
-          <div role="tabpanel" id="c3-p1" aria-labelledby="c3-t1"><p>There is a way to arrange 101 people so that no six of them all know each other and no six are all strangers. So R(6,6), the Ramsey number, is at least 102. The six-dot puzzle below asks the smallest version of the same question.</p></div>
-          <div role="tabpanel" id="c3-p2" aria-labelledby="c3-t2"><p>Join two people when the difference of their numbers is a nonzero square modulo 101. This graph is so symmetric that checking one connection by brute force covers every other connection, so Lean only has to search one case.</p></div>
-          <div role="tabpanel" id="c3-p3" aria-labelledby="c3-t3"><pre><code>theorem ramsey_number_six_six_lower_bound_candidate :
+          <pre class="sc-statement"><code>theorem ramsey_number_six_six_lower_bound_candidate :
   ∃ G : SimpleGraph (Fin 101),
-    G.CliqueFree 6 ∧ (Gᶜ).CliqueFree 6</code></pre><p>Axioms: <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</p></div>
-          <p class="sc-limit">This is a known bound, re-proved and machine-checked. It is not a new result.</p>
-          <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md">Read the full argument →</a>
+    G.CliqueFree 6 ∧ (Gᶜ).CliqueFree 6</code></pre>
+          <p class="sc-axioms">Axioms: <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> · no <code>sorry</code>, <code>admit</code>, or <code>native_decide</code></p>
+          <div class="sc-tabs" role="tablist" aria-label="Ramsey bound explanations" hidden>
+            <button type="button" role="tab" id="c3-t1" aria-controls="c3-p1">In words</button>
+            <button type="button" role="tab" id="c3-t2" aria-controls="c3-p2">Why it's true</button>
+          </div>
+          <div role="tabpanel" id="c3-p1" aria-labelledby="c3-t1"><p>There is a way to arrange 101 people so that no six of them all know each other and no six are all strangers. So the Ramsey number R(6,6) is at least 102.</p></div>
+          <div role="tabpanel" id="c3-p2" aria-labelledby="c3-t2"><p>Join two people when the difference of their numbers is a nonzero square modulo 101. This Paley graph is so symmetric that one connection checked exhaustively with <code>decide</code> covers every other connection, and multiplying by a non-square turns the graph into its complement.</p></div>
+          <p class="sc-limit">A known bound (Mathlib <code>0df444a</code>), re-proved and machine-checked. It is not a new result.</p>
+          <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/ramsey-r66-lean-v1/MathCase/R66/Composition.lean">Lean source ↗</a> <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/RESULTS_EXPLAINED.md">Full argument ↗</a></p>
         </article>
 
         <article class="sc-card" data-layers>
-          <p class="sc-card-tag">Collatz · Lean-verified · replayed from source</p>
+          <p class="sc-card-tag">Collatz · Lean-checked · 363 modules replayed</p>
           <h3>2,652 families, each proved to drop</h3>
-          <div class="sc-tabs" role="tablist" aria-label="M20 families views" hidden>
-            <button type="button" role="tab" id="c4-t1" aria-controls="c4-p1">In words</button>
-            <button type="button" role="tab" id="c4-t2" aria-controls="c4-p2">Why</button>
-            <button type="button" role="tab" id="c4-t3" aria-controls="c4-p3">Lean</button>
-          </div>
-          <div role="tabpanel" id="c4-p1" aria-labelledby="c4-t1"><p>For each of 2,652 listed remainders <i>r</i>, every number 2²⁰<i>k</i> + <i>r</i> falls below its start after exactly 32 Collatz steps, for every <i>k</i>.</p></div>
-          <div role="tabpanel" id="c4-p2" aria-labelledby="c4-t2"><p>Each family follows the same path: 12 odd steps that triple and 20 halvings. The start grows by 2²⁰ = 1,048,576 per unit of <i>k</i>, but the endpoint grows by only 3¹² = 531,441, so the endpoint stays below the start for every <i>k</i>.</p></div>
-          <div role="tabpanel" id="c4-p3" aria-labelledby="c4-t3"><pre><code>theorem descent_mod1048576_239 : ∀ k : Nat,
+          <pre class="sc-statement"><code>theorem descent_mod1048576_239 : ∀ k : Nat,
   iterate (1048576 * k + 239) 32 = 531441 * k + 122 ∧
-  531441 * k + 122 &lt; 1048576 * k + 239</code></pre><p>One of 2,652 such theorems, compiled in 363 modules.</p></div>
+  531441 * k + 122 &lt; 1048576 * k + 239</code></pre>
+          <p class="sc-axioms">Axioms: <code>propext</code>, <code>Quot.sound</code> · no <code>sorry</code>, <code>admit</code>, or <code>native_decide</code></p>
+          <div class="sc-tabs" role="tablist" aria-label="M20 families explanations" hidden>
+            <button type="button" role="tab" id="c4-t1" aria-controls="c4-p1">In words</button>
+            <button type="button" role="tab" id="c4-t2" aria-controls="c4-p2">Why it's true</button>
+          </div>
+          <div role="tabpanel" id="c4-p1" aria-labelledby="c4-t1"><p>For each of 2,652 listed remainders <i>r</i>, every number 2²⁰<i>k</i> + <i>r</i> falls below its start after exactly 32 Collatz steps, for every <i>k</i>. The theorem shown is one of the 2,652.</p></div>
+          <div role="tabpanel" id="c4-p2" aria-labelledby="c4-t2"><p>Each family follows the same path: 12 odd steps that triple and 20 halvings. The start grows by 2²⁰ = 1,048,576 per unit of <i>k</i>, but the endpoint grows by only 3¹² = 531,441, so the endpoint stays below the start for every <i>k</i>.</p></div>
           <p class="sc-limit">The full source has been replayed on Linux, Windows, and a clean public clone. Independent review is still open.</p>
-          <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/MATH_RESULTS.md">See the replay record →</a>
+          <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/m15-m20-r2/sources/repository/research/collatz/m20/lean/modules/M20Shard001.lean">Lean source ↗</a> <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/MATH_RESULTS.md">Replay record ↗</a></p>
         </article>
       </div>
+    </section>
+
+    <section class="home-section research-strip sc-research" aria-labelledby="research-heading">
+      <div>
+        <p class="home-kicker">Open for review · pinned computation · November 30, 2026</p>
+        <h2 id="research-heading">How narrow can the wrapped grid be?</h2>
+        <p>In the Ising proof now open for review, the three boundary-count formulas for a 12-row triangular grid start at 16 columns. The packet includes the argument, exact counts near the boundary, and Python replay commands. Finding an error is a welcome result.</p>
+        <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/50699bb045d4acfe4384f8a250133b5da305ef28/reproduction/ising-triangular-fixed-height-v1/uniform-presence-width-review-v1/START-HERE.md">Review the proof and run the checks ↗</a> <a href="ising-triangular-4x5/">Try the 4×5 example</a> <a href="explore.html#collaborate">Other open tasks</a></p>
+      </div>
+      <div class="research-notation" aria-hidden="true"><span>12 × 16</span><small>First covered board at height 12</small></div>
     </section>
 
     <section class="home-section" id="how" aria-labelledby="how-heading">
@@ -226,10 +289,20 @@ type Nat.Prime ?m</code></pre>
       </ol>
     </section>
 
+    <section class="home-section" aria-labelledby="limits-heading">
+      <p class="home-kicker">Straight answers</p>
+      <h2 id="limits-heading">What MathCase does not claim</h2>
+      <ul class="sc-limits">
+        <li><strong>A Lean pass is not peer review.</strong> It confirms the exact statement and proof bytes, not that the statement is the interesting one.</li>
+        <li><strong>Known results are labeled as known.</strong> The Collatz and Ramsey checks above re-prove established mathematics; none of them settles an open problem.</li>
+        <li><strong>An empty search stays “unknown.”</strong> A bounded search that finds nothing is recorded as a search, never as proof that nothing exists.</li>
+      </ul>
+    </section>
+
     <section class="home-section sc-try" id="try-math" aria-labelledby="puzzle-title">
       <div class="puzzle">
         <div class="puzzle-intro">
-          <p class="home-kicker">Try one yourself · Ramsey’s triangle puzzle</p>
+          <p class="home-kicker">A warm-up you can try · Ramsey’s triangle puzzle</p>
           <h2 id="puzzle-title" class="sc-puzzle-title">Can six dots avoid a <em><span>one-color</span> triangle?</em></h2>
           <p class="puzzle-question">Every pair of dots is connected. Can you color the lines so that every triangle uses both red and blue?</p>
           <p id="triangle-help">Tap a line to switch its color, then check your work. You can also edit each line by number.</p>
@@ -266,20 +339,10 @@ type Nat.Prime ?m</code></pre>
       </div>
     </section>
 
-    <section class="home-section" aria-labelledby="limits-heading">
-      <p class="home-kicker">Straight answers</p>
-      <h2 id="limits-heading">What MathCase does not claim</h2>
-      <ul class="sc-limits">
-        <li><strong>A Lean pass is not peer review.</strong> It confirms the exact statement and proof bytes, not that the statement is the interesting one.</li>
-        <li><strong>Known results are labeled as known.</strong> The Collatz and Ramsey checks above re-prove established mathematics; none of them settles an open problem.</li>
-        <li><strong>An empty search stays “unknown.”</strong> A bounded search that finds nothing is recorded as a search, never as proof that nothing exists.</li>
-      </ul>
-    </section>
-
     <section class="home-section home-library" aria-labelledby="browse-title">
       <h2 id="browse-title">Go deeper</h2>
       <div class="home-quick-grid sc-deeper">
-        <a href="visitor/#board"><strong>Your board</strong><span>Write a claim, check it, and save a receipt in your browser.</span></a>
+        <a href="visitor/#board"><strong>Your board</strong><span>Draft a claim in your browser. The embedded editor runs Lean online; a MathCase receipt comes from the local checker.</span></a>
         <a href="work.html"><strong>Research results</strong><span>What was checked, what was only finite, and what remains open.</span></a>
         <a href="explore.html"><strong>Explore questions</strong><span>Collatz, Ising models, geometry, fractions, and graphs.</span></a>
         <a href="cases.html"><strong>Math guide</strong><span>Worked examples, organized by familiar subject names.</span></a>
