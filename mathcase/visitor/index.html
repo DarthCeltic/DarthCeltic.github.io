@@ -46,6 +46,18 @@
         </div>
       </header>
       <p id="fraction-open-status" class="feedback" role="status"></p>
+      <section class="board-start" id="board-start" aria-labelledby="board-start-title">
+        <div>
+          <h2 id="board-start-title">Start here</h2>
+          <p id="board-start-copy">Write one plain-language claim, or choose a worked example. Prepare a draft request from these words, then review the exact Lean target before anything is checked.</p>
+        </div>
+        <div class="board-start-actions">
+          <a class="welcome-action" href="?starter=counterexample#case-title">Try the 4 and 2 example</a>
+          <a href="?starter=prime#case-title">Try the prime example</a>
+          <button class="secondary" id="start-formalize" type="button">Prepare a draft request</button>
+          <button class="text-action" id="start-new-case" type="button">Start a new claim</button>
+        </div>
+      </section>
       <section id="fraction-result" class="fraction-result" aria-labelledby="fraction-result-title" hidden>
         <h2 id="fraction-result-title" tabindex="-1">Fraction receipt</h2>
         <p id="fraction-equation"></p>
@@ -87,7 +99,7 @@
             <ul id="claim-review-checks"></ul>
           </aside>
           <div class="formalization-helper">
-            <p>New to Lean? Write the claim in your own words, then prepare a draft request for an AI you choose. MathCase copies the request; it does not send your words to an AI or verify that the proposed Lean statement says the same thing.</p>
+            <p>New to Lean? MathCase does not auto-convert arbitrary English into Lean. Write the claim in your own words, then prepare a reviewable draft request for an AI you choose. MathCase copies the request; it does not send your words to an AI or verify that the proposed Lean statement says the same thing.</p>
             <p>If you are unsure how to phrase it, start with the objects, what you are allowed to assume, and the result you want to prove.</p>
             <button class="secondary" id="add-claim-outline" type="button">Add a claim outline</button>
             <ol class="formalization-steps" aria-label="Three steps to a checked claim">

@@ -6,16 +6,16 @@
   <meta name="description" content="An AI model proposes a proof, Lean checks it, and MathCase keeps the whole exchange as a verified receipt with a plain-language explanation.">
   <meta name="theme-color" content="#0b1823">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>MathCase | AI proposes. Lean checks. You see why.</title>
+  <title>MathCase | AI proposes. Lean checks. Inspect the evidence.</title>
   <link rel="canonical" href="https://darthceltic.github.io/mathcase/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MathCase | AI proposes. Lean checks. You see why.">
+  <meta property="og:title" content="MathCase | AI proposes. Lean checks. Inspect the evidence.">
   <meta property="og:description" content="An AI model proposes a proof, Lean checks it, and MathCase keeps the whole exchange as a verified receipt with a plain-language explanation.">
   <meta property="og:url" content="https://darthceltic.github.io/mathcase/">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta property="og:image:alt" content="MathCase wordmark">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MathCase | AI proposes. Lean checks. You see why.">
+  <meta name="twitter:title" content="MathCase | AI proposes. Lean checks. Inspect the evidence.">
   <meta name="twitter:description" content="An AI model proposes a proof, Lean checks it, and MathCase keeps the whole exchange as a verified receipt with a plain-language explanation.">
   <meta name="twitter:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta name="twitter:image:alt" content="MathCase wordmark">
@@ -68,7 +68,7 @@
     <section class="sc-hero" aria-labelledby="hero-heading">
       <div class="sc-hero-copy">
         <p class="home-kicker">Replayable receipts for AI-assisted Lean proofs</p>
-        <h1 id="hero-heading">AI proposes. Lean checks. <em>You see why.</em></h1>
+        <h1 id="hero-heading">AI proposes. Lean checks. <em>Inspect the evidence.</em></h1>
         <p class="sc-lede">MathCase records the whole exchange between an AI model and the Lean proof checker: the attempt Lean rejected, the exact error, the fix the kernel accepted, its axiom audit, and a plain-language explanation. Every input and output is bound by SHA-256 in a receipt you can replay on your own machine.</p>
         <div class="sc-actions">
           <a class="sc-button sc-button-primary" href="#exchange">Watch a proof get corrected <span aria-hidden="true">↓</span></a>
@@ -86,7 +86,7 @@
           <div class="sc-row-fail"><dt>Attempt 1</dt><dd><span class="sc-mark" aria-hidden="true">✗</span> Rejected by the Lean kernel</dd></div>
           <div class="sc-row-pass"><dt>Attempt 2</dt><dd><span class="sc-mark" aria-hidden="true">✓</span> Verified by the Lean kernel</dd></div>
           <div><dt>Axioms</dt><dd><code>propext</code> <code>Classical.choice</code> <code>Quot.sound</code> · no <code>sorry</code></dd></div>
-          <div><dt>Checker</dt><dd>Lean 4.33.1 (<code>819816b</code>) · Mathlib <code>0df444a</code> · pinned image, network off</dd></div>
+          <div><dt>Checker</dt><dd>Lean 4.33.1 · core commit <code>819816b2e0a3bf405af45ae5c7af2491d8f5bee6</code> · Mathlib <code>0df444a360eaa60ab8c11dca51a86af692955474</code> · image <code>sha256:ec3377f34aaf0b83502e6755d5403ca36382adb99e4c7ab1470d42a1ac5abdc7</code> · network off</dd></div>
           <div><dt>Reused in</dt><dd>A proof that √2 is irrational</dd></div>
           <div><dt>Cost</dt><dd>2 model calls · $0.00066</dd></div>
         </dl>
@@ -147,14 +147,14 @@ type Nat.Prime ?m</code></pre>
       <h2 id="replay-heading">What a receipt contains, and how to replay one</h2>
       <div class="sc-receipt-detail">
         <div>
-          <p class="sc-detail-label">Excerpt from the Lean receipt above (hashes shortened)</p>
+         <p class="sc-detail-label">Excerpt from the Lean receipt above (full SHA-256 bindings)</p>
           <pre class="sc-json"><code>{
   "schema_version": "mathcase-lean-verification-v3",
   "problem_id": "hero-prime-divisibility-r1",
   "input_proof": "by intro p n hp h; exact Nat.Prime.dvd_of_dvd_pow hp h",
-  "problem_statement_sha256": "a4847b79…36321832",
-  "proof_sha256": "03602b73…4a3e26ca",
-  "generated_source_sha256": "34b5edc1…497caaa9",
+  "problem_statement_sha256": "a4847b7914de65538472cdef088ad69b39d59f66e9e2af81ad852ad836321832",
+  "proof_sha256": "03602b73efcddecf3f025c5bf6e5b8cfaac5abedc065a9b8c3e0626e4a3e26ca",
+  "generated_source_sha256": "34b5edc1d9b5bbd5b750e23184edcfaa481de195ed504a28f379b059497caaa9",
   "toolchain": "leanprover/lean4:v4.33.1",
   "imports": ["Mathlib.Data.Nat.Prime.Basic"],
   "allowed_axioms": ["Classical.choice", "Quot.sound", "propext"],
@@ -166,11 +166,14 @@ type Nat.Prime ?m</code></pre>
         </div>
         <div>
           <p class="sc-detail-label">Replay a Lean-checked Collatz theorem (Lean core only, about 15 seconds)</p>
-          <pre><code>git clone https://github.com/DarthCeltic/MathCase.git
+           <pre><code>git clone https://github.com/DarthCeltic/MathCase.git
 cd MathCase
-python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean PATH_TO_LEAN_4_33_1</code></pre>
-          <p class="sc-detail-label">Replay the prime and √2 proofs (fetches Mathlib <code>0df444a</code>; needs several GB)</p>
-          <pre><code>python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --bootstrap ../mathcase-mathlib-4.33.1 --output replay.json</code></pre>
+elan toolchain install leanprover/lean4:v4.33.1
+elan run leanprover/lean4:v4.33.1 python -B scripts/run_public_case.py collatz-parity-envelope-23-14</code></pre>
+           <p class="sc-fine">Run this block from the cloned <code>MathCase</code> directory. It needs <a href="https://github.com/leanprover/elan">elan</a>; the command selects the recorded Lean 4.33.1 toolchain instead of asking you to fill in a local executable path.</p>
+           <p class="sc-detail-label">Replay the prime and √2 proofs (fetches pinned Mathlib <code>0df444a360eaa60ab8c11dca51a86af692955474</code>; needs several GB)</p>
+           <pre><code>cd MathCase
+python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --bootstrap ./mathlib4-v4.33.1 --repo . --output ./replay.json</code></pre>
           <p class="sc-fine"><strong>What the hashes do:</strong> SHA-256 makes the record tamper-evident and ties each verdict to exact bytes. It does not prove anything by itself; the Lean kernel's check is the proof. A replay recompiles the pinned source with the same toolchain and prints the axioms again, so you can compare the result with the receipt.</p>
         </div>
       </div>
@@ -271,7 +274,7 @@ python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean PATH_T
       <div>
         <p class="home-kicker">Open for review · pinned computation · November 30, 2026</p>
         <h2 id="research-heading">How narrow can the wrapped grid be?</h2>
-        <p>In the Ising proof now open for review, the three boundary-count formulas for a 12-row triangular grid start at 16 columns. The packet includes the argument, exact counts near the boundary, and Python replay commands. Finding an error is a welcome result.</p>
+        <p>In the Ising count check now open for review, the three boundary-count formulas for a 12-row triangular grid start at 16 columns. The packet includes the argument, exact counts near the boundary, and Python replay commands. Finding an error is a welcome result.</p>
         <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/50699bb045d4acfe4384f8a250133b5da305ef28/reproduction/ising-triangular-fixed-height-v1/uniform-presence-width-review-v1/START-HERE.md">Review the proof and run the checks ↗</a> <a href="ising-triangular-4x5/">Try the 4×5 example</a> <a href="explore.html#collaborate">Other open tasks</a></p>
       </div>
       <div class="research-notation" aria-hidden="true"><span>12 × 16</span><small>First covered board at height 12</small></div>

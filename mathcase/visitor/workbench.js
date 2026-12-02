@@ -172,6 +172,16 @@ function updateClaimReview() {
 
 function updateActions() {
   const item = active();
+  const startCopy = elements["board-start-copy"];
+  if (startCopy && item) {
+    const hasStatement = item.statement.trim();
+    const hasFormalTarget = targetBindingReady(item);
+    startCopy.textContent = hasFormalTarget
+      ? "This example already has an exact Lean target. Open Check a proof to compare the English sentence, source, and receipt."
+      : hasStatement
+        ? "You are editing a saved draft. Prepare a draft request, then compare the proposed formal target with your words; MathCase does not silently translate arbitrary English into Lean."
+        : "Write one plain-language claim, or choose a worked example. Prepare a draft request, then review the exact Lean target before anything is checked.";
+  }
   const packet = casePacketFilename(item);
   const receipt = packet.replace(/\.mathcase\.json$/i, ".receipt.json");
   elements["check-command"].textContent = "python scripts/check_visitor_case.py --case-packet " + packet + " --receipt " + receipt;
@@ -519,6 +529,12 @@ function restore() {
 }
 
 elements["new-case"].addEventListener("click", () => addCase(newCase()));
+elements["start-new-case"]?.addEventListener("click", () => addCase(newCase()));
+elements["start-formalize"]?.addEventListener("click", () => {
+  const tools = elements["proof-tools"];
+  if (tools) tools.open = true;
+  elements["copy-formalization"]?.click();
+});
 elements.cases.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-case-id]");
   if (!button) return;

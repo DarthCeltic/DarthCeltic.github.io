@@ -47,6 +47,33 @@
       <h2 id="roadmap-overview-title">Ways to explore today</h2>
       <div class="subject-links"><a href="cases.html#subjects">Browse questions by subject</a><a href="cases.html#five-levels">Read one proof at five levels</a><a href="tools.html#triangle-game">Play the triangle puzzle and find its hand proof</a></div>
     </section>
+    <section class="roadmap-reading" id="current-status" aria-labelledby="current-status-title">
+      <h2 id="current-status-title">Current status: checked, replayable, open</h2>
+      <p>MathCase keeps three kinds of evidence separate. A saved result is useful only when its scope and next action are visible.</p>
+      <div class="subject-map">
+        <details open>
+          <summary><span>Public and runnable</span><strong>What can a visitor try now?</strong></summary>
+          <div class="subject-body">
+            <p>Use the board to write a claim or start with a worked example. The fraction identity, Ramsey coloring, geometry, Collatz first-drop cases, prime-divisibility check, and √2 replay each show an exact input, an output, and a route to the saved source or receipt.</p>
+            <p>Lean-checked records bind one formal statement to one source and one replay receipt. The page does not infer that the English sentence and the Lean proposition mean the same thing; the reader reviews that connection.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>Finite evidence</span><strong>What has computation established?</strong></summary>
+          <div class="subject-body">
+            <p>Graph colorings, wrapped-grid counts, fraction searches, and other experiments are labeled as finite checks. They can expose a witness, a counterexample, or a bounded miss, but they are not automatically theorems and do not settle a universal question.</p>
+            <p>Each public result should carry its input, checker, expected output, damaged-input control, and exact scope. If a package is private or still under review, this site says so instead of presenting it as settled.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>Open review</span><strong>What still needs another person?</strong></summary>
+          <div class="subject-body">
+            <p>Independent reproduction, semantic review of English against formal targets, prior-art and novelty checks, and broader generalization remain open. Universal Collatz convergence, a general theorem behind a finite grid pattern, and publication priority are not claimed here.</p>
+            <p>The next work is deliberately split: improve everyday examples, reproduce one hard established result on a clean machine, and pursue frontier questions with a falsifiable proof or certificate. <a href="explore.html#collaborate">Choose a concrete review task</a> or read the <a href="https://github.com/DarthCeltic/MathCase/blob/main/reproduction/INDEPENDENT_REVIEW_CHECKLIST.md">review checklist ↗</a>.</p>
+          </div>
+        </details>
+      </div>
+    </section>
     <details class="level-reader ways-reader">
       <summary>Ways to do mathematics</summary>
       <div id="ways-to-do-math">

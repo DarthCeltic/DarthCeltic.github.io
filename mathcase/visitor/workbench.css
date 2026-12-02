@@ -57,6 +57,13 @@ h1, h2, h3, p { margin: 0; }
   gap: clamp(20px, 3.8vw, 58px);
 }
 .desk-welcome { grid-column: 1 / -1; padding: clamp(18px,2.5vw,32px); border: 1px solid #c4955666; border-left: 4px solid var(--accent); background: #e3e8de; display: grid; gap: 12px; }
+.board-start { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 22px; margin: 0 0 18px; padding: 13px 15px; border: 1px solid #c4955666; border-left: 4px solid var(--accent); background: #e3e8de; }
+.board-start h2 { margin: 0 0 3px; font: 650 1.05rem/1.2 var(--serif); }
+.board-start p { max-width: 70ch; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.board-start-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.board-start-actions a { font-size: .86rem; font-weight: 650; }
+.board-start-actions .welcome-action { padding: 8px 11px; color: #fff !important; }
+.board-start-actions .text-action { padding: 4px 0; }
 .desk-welcome h1 { max-width: 30ch; margin: 0; font: 600 clamp(1.5rem,3vw,2.5rem)/1.14 var(--serif); letter-spacing: -.025em; }
 .desk-welcome > p { max-width: 78ch; margin: 0; color: var(--ink); line-height: 1.5; }
 .desk-help { max-width: 78ch; }
@@ -314,6 +321,8 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
 .library .desk-welcome p, .library .desk-help { margin-top: .6rem; }
 @media (max-width: 790px) {
   .desk { grid-template-areas: "workspace" "library"; grid-template-columns: minmax(0, 1fr); }
+  .board-start { grid-template-columns: 1fr; }
+  .board-start-actions { justify-content: flex-start; }
   .library { display: block; padding: .7rem 0 0; }
   .cases { display: block; max-height: min(40vh, 22rem); border-top: 1px solid var(--line); }
   .case-link { width: 100%; max-width: none; }

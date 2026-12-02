@@ -24,15 +24,17 @@ p { line-height: 1.55; }
 .masthead nav, .links { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.4rem; }
 .signature { color: var(--ink); font-family: var(--serif); font-weight: 700; text-decoration: none; }
 .masthead nav a, .links a, .source { font-size: .92rem; font-weight: 650; }
-.hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: end; gap: clamp(2rem, 7vw, 7rem); padding: clamp(3rem, 7vw, 6rem) 0 clamp(2.8rem, 6vw, 5.5rem); }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: end; gap: clamp(1.5rem, 4vw, 4.5rem); padding: clamp(2rem, 4.5vw, 3.75rem) 0 clamp(2.1rem, 4vw, 3.5rem); }
 .role { color: var(--accent); margin: 0 0 1rem; font-weight: 700; }
 h1, h2, h3 { margin: 0; }
 h1, h2 { font-family: var(--serif); font-weight: 400; }
-h1 { font-size: clamp(3.7rem, 8vw, 8.75rem); line-height: .9; letter-spacing: -.065em; }
+h1 { font-size: clamp(3rem, 6vw, 5.8rem); line-height: .92; letter-spacing: -.06em; }
 .intro { border-left: 2px solid var(--accent); padding: .1rem 0 .25rem 1.6rem; }
-.intro p:first-child { font-size: clamp(1.16rem, 2vw, 1.55rem); line-height: 1.38; margin: 0; }
+.intro p:first-child { font-size: clamp(1.02rem, 1.55vw, 1.3rem); line-height: 1.42; margin: 0; }
 .availability { color: var(--muted); font-size: 1rem; margin: 1rem 0; max-width: 37ch; }
 .section { border-top: 1px solid var(--ink); padding: 1.45rem 0 3rem; }
+.background-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.5rem; max-width: 62rem; }
+.background-grid p { margin: 0; color: var(--muted); }
 h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); letter-spacing: -.025em; margin-bottom: 1.15rem; }
 .project-list { border-bottom: 1px solid var(--rule); }
 .project { display: grid; grid-template-columns: minmax(13rem, .85fr) 1.45fr auto; align-items: baseline; gap: .6rem 1.6rem; padding: 1.3rem 0; border-top: 1px solid var(--rule); }
@@ -62,6 +64,7 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); letter-spacing: -.025em; margin-bott
   .project p { grid-row: 2; grid-column: 1 / -1; }
   .project .source { grid-column: 2; grid-row: 1; }
   .credits { grid-template-columns: 1fr; gap: 1.25rem; }
+  .background-grid { grid-template-columns: 1fr; gap: .8rem; }
 }
 @media (max-width: 450px) {
   .masthead { flex-wrap: wrap; padding: .85rem 0; gap: .45rem 1rem; }

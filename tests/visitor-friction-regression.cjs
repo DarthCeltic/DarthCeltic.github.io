@@ -41,11 +41,13 @@ test("a rejected triangle receipt clears the old checked result", () => {
 
 test("the non-coder path offers a safe local Lean scaffold", () => {
   assert.match(workbenchHTML, /id="make-starter"[^>]*>Generate a local Lean scaffold</);
+  assert.match(workbenchHTML, /id="start-formalize"[^>]*>Prepare a draft request</);
   assert.match(workbenchHTML, /scaffold is starter code, not a translation or proof/);
   assert.match(workbenchJS, /function starterSource\(item, theoremName\)/);
   assert.ok(workbenchJS.includes('.replace(/\\*\\//g, "* /")'));
   assert.match(workbenchJS, /theorem \$\{theoremName\} : True := by/);
   assert.match(workbenchJS, /Proof code already exists[\s\S]*will not overwrite it/);
+  assert.match(workbenchJS, /elements\["start-formalize"\][\s\S]*elements\["copy-formalization"\]\?\.click\(\)/);
 });
 
 test("the non-coder path conservatively interprets closed arithmetic only", () => {
