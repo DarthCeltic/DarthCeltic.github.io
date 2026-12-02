@@ -12,7 +12,7 @@ const draft = require(path.join(root, "visitor/lean-draft.js"));
 test("plain-language intake makes the human review boundary explicit", () => {
   assert.match(html, /Three steps to a checked claim/);
   assert.match(html, /Run the exact target and save a receipt; a draft is not a proof/);
-  assert.match(html, /What MathCase understands so far/);
+  assert.match(html, /What the board has recorded/);
   assert.match(html, /id="claim-review-text"/);
   assert.match(html, /id="add-claim-outline"[^>]*>Add a claim outline/);
   assert.match(html, /objects, what you are allowed to assume, and the result you want to prove/);
