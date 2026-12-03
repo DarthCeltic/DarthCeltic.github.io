@@ -29,6 +29,10 @@ test('merged MathCase pages keep exact result identity and query state', () => {
   assert.equal(sqrtChild.pathname, '/mathcase/cases-archive.html');
   assert.equal(sqrtChild.hash, '#sqrt2-child');
   assert.equal(sqrtChild.search, '?scope=public');
+  const isingSubject = run(routeSource, '/mathcase/cases.html', '?subject=ising', '#subject-ising');
+  assert.equal(isingSubject.pathname, '/mathcase/results-index.html');
+  assert.equal(isingSubject.hash, '#update-ising-3x3');
+  assert.equal(isingSubject.search, '?subject=ising');
   const openRamsey = run(routeSource, '/mathcase/frontier.html', '', '#ramsey-6-6');
   assert.equal(openRamsey.pathname, '/mathcase/roadmap.html');
   assert.equal(openRamsey.hash, '#ramsey-6-6');
@@ -61,7 +65,8 @@ test('protected routes remain unchanged and retirements stay same-origin', () =>
     ['/mathcase/reader.html', '?scope=public', '#case/hero-prime-divisibility-r1'],
     ['/mathcase/visitor/', '', '#board'],
     ['/mathcase/visitor/kit-order.html', '', ''],
-    ['/mathcase/api/', '', '']
+    ['/mathcase/api/', '', ''],
+    ['/mathcase/papers/', '', '']
   ]) assert.equal(run(routeSource, pathname, search, hash), null);
   const retired = run(retiredSource, '/week3-git-lab/index.html', '?x=1', '#old');
   assert.equal(retired.origin, 'https://darthceltic.github.io');
