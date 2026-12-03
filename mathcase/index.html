@@ -76,12 +76,12 @@
           <a class="sc-button" href="#results">Browse results</a>
           <a class="sc-button sc-button-quiet" href="#judge-guide">For judges: open the guide</a>
         </div>
-        <p class="byline"><span class="byline-links"><a href="/#contact">Work with Ryan</a> · <a href="about.html">What Ryan built</a> · <a href="https://github.com/DarthCeltic/MathCase">Open source on GitHub</a> · <a href="api/">Data and replay routes</a></span> <span class="byline-date">Updated <time datetime="2026-12-02">Dec 2, 2026</time></span></p>
+        <p class="byline"><span class="byline-links"><a href="/#contact">Work with Ryan</a> · <a href="about.html">What Ryan built</a> · <a href="https://github.com/DarthCeltic/MathCase">Open source on GitHub</a> · <a href="api/">Data and replay routes</a></span> <span class="byline-date">Updated <time datetime="2026-12-03">Dec 3, 2026</time></span></p>
         <details id="judge-guide" class="judge-disclosure judge-disclosure-front">
           <summary>Judges: three-minute walkthrough</summary>
           <p id="hero-title">MathCase pairs an AI proof attempt with Lean’s response. Use the saved prime-divisibility case for a short, evidence-first walkthrough.</p>
           <ol>
-            <li><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Read the claim and the rejected attempt.</a> The candidate supplied divisibility where Lean expected primality.</li>
+            <li><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Read the claim and the rejected attempt.</a> The prompt included a proof hint using both assumptions. The candidate supplied divisibility where Lean expected primality.</li>
             <li>Inspect the repaired proof in the same record. It uses the known Lean theorem <code>Nat.Prime.dvd_of_dvd_pow</code>.</li>
             <li><a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Remove the prime assumption.</a> The saved arithmetic example shows what fails when the divisor is 4.</li>
           </ol>
@@ -116,7 +116,7 @@
         </li>
         <li class="sc-turn sc-relay">
           <span class="sc-who">MathCase → AI</span>
-          <p>Sends only the exact Lean statement. The known proof is withheld.</p>
+          <p>The first request includes the statement, the Mathlib lemma’s signature and a proof hint that applies the lemma using both assumptions. <a href="https://github.com/DarthCeltic/MathCase/blob/839fdde23132312bf064f407a1caea774bf77b74/docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/calls/provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json">Read the saved request on GitHub</a>.</p>
           <pre><code>∀ (p n : ℕ), p.Prime → p ∣ n ^ 2 → p ∣ n</code></pre>
         </li>
         <li class="sc-turn sc-ai">
@@ -151,7 +151,7 @@ type Nat.Prime ?m</code></pre>
           <p>The verified proof is imported unchanged into a proof that √2 is irrational. If <i>p</i>² = 2<i>q</i>², then <i>p</i> is even, so <i>q</i> is even too. Halving both gives a smaller solution, so no solution can exist.</p>
         </li>
       </ol>
-      <p class="sc-note">Every message above is stored in the record with its SHA-256 hash. The model proposes; only Lean decides. The theorem is textbook mathematics: this shows the loop working, not the model's mathematical ability. <a data-case-desk-launch="hero-prime-divisibility-r1" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Inspect the record →</a></p>
+      <p class="sc-note">The record preserves both model requests, both proposed proofs and Lean’s verdicts. The result shows how MathCase caught and repaired a mistake on a known theorem with a supplied proof hint. <a data-case-desk-launch="hero-prime-divisibility-r1" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Inspect the record →</a></p>
     </section>
 
     <section class="home-section" id="replay" aria-labelledby="replay-heading">

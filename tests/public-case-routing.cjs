@@ -21,20 +21,34 @@ function findNode(node, predicate) {
   for (const child of node.children || []) { const found = findNode(child, predicate); if (found) return found; }
   return null;
 }
-function loadReader(hash) {
-  const nodes = Object.fromEntries(["case-nav", "case-stage", "tavily-panel", "tavily-body"].map(id => [id, new NodeStub(id)]));
+function loadReader(hash, page = "reader.html", sourceBytes) {
+  const html = fs.readFileSync(path.join(root, page), "utf8");
+  const nodes = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, new NodeStub(id)]));
   const replaced = [];
+  const requests = [];
   const location = { hash, replace(target) { replaced.push(target); } };
   const window = {};
   const context = {
     window, location, history: { replaceState() {} },
-    document: { getElementById(id) { return nodes[id]; }, createElement(tag) { return new NodeStub(tag); } },
-    addEventListener() {}, fetch: async () => { throw new Error("offline test"); }, URL, TextDecoder,
-    crypto: require("node:crypto").webcrypto,
+    document: {
+      getElementById(id) { return nodes[id]; },
+      createElement(tag) { return new NodeStub(tag); },
+      createTextNode(text) { return { textContent: text }; },
+    },
+    addEventListener() {}, URL, TextDecoder,
+    fetch: async url => {
+      requests.push(url);
+      if (!sourceBytes) throw new Error("offline test");
+      return { ok: true, arrayBuffer: async () => sourceBytes };
+    },
+    crypto: { subtle: { digest: async (algorithm, bytes) => {
+      assert.equal(algorithm, "SHA-256");
+      return require("node:crypto").createHash("sha256").update(bytes).digest();
+    } } },
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, "saved-demo/public-reader-data.js"), "utf8"), context);
   vm.runInNewContext(fs.readFileSync(path.join(root, "app.js"), "utf8"), context);
-  return { nodes, replaced };
+  return { nodes, replaced, requests };
 }
 function loadRouteScript(file, href) {
   const replaced = [];
@@ -59,6 +73,31 @@ test("legacy square-root child routes to its actual public case", () => {
   const reader = loadReader("#case/hero-sqrt2-parent-reuse-r2/understand");
   assert.deepEqual(reader.replaced, ["/mathcase/cases.html#sqrt2-child"]);
   assert.deepEqual(loadRouteScript("case-desk-launch.js", "https://darthceltic.github.io/mathcase/#case/hero-sqrt2-parent-reuse-r2/understand"), ["https://darthceltic.github.io/mathcase/cases.html#sqrt2-child"]);
+});
+
+test("proof routes show the saved attempts and the addition search stays in its own archive", async () => {
+  const prime = loadReader("#case/hero-prime-divisibility-r1");
+  const text = descendantsText(prime.nodes["case-stage"]);
+  assert.match(text, /a proof hint using both assumptions/);
+  assert.match(text, /exact Nat\.Prime\.dvd_of_dvd_pow h\b/);
+  assert.match(text, /exact Nat\.Prime\.dvd_of_dvd_pow hp h\b/);
+  assert.ok(findNode(prime.nodes["case-stage"], child => child.href?.endsWith("provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json")));
+  for (const route of [prime, loadReader("#case/hero-composite-counterexample-r1"), loadReader("#case/unknown")]) {
+    assert.deepEqual(route.requests, []);
+    assert.equal(route.nodes["tavily-body"], undefined);
+  }
+  assert.deepEqual(loadReader("#case/nat-add-assoc").replaced, ["/mathcase/api/#addition-search"]);
+
+  const bytes = fs.readFileSync(path.join(root, "saved-demo/tavily-sources.json"));
+  const archive = loadReader("#addition-search", "api/index.html", bytes);
+  const altered = loadReader("#addition-search", "api/index.html", Buffer.from(bytes.toString().replace("TOPICS", "OTHER")));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(archive.requests, ["/mathcase/saved-demo/tavily-sources.json"]);
+  const list = findNode(archive.nodes["tavily-body"], node => node.tag === "ol");
+  assert.equal(list.children.length, 6);
+  assert.match(descendantsText(list), /TOPICS IN NUMBER THEORY/);
+  assert.match(descendantsText(altered.nodes["tavily-body"]), /could not be verified/);
+  assert.equal(findNode(altered.nodes["tavily-body"], node => node.tag === "a"), null);
 });
 
 test("unknown IDs show a missing-case message and catalog link", () => {

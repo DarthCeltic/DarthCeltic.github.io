@@ -15,26 +15,26 @@
   <a class="home-skip" href="#work">Skip to the work samples</a>
   <header class="home-header home-width">
     <a class="brand" href="/mathcase/"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
-    <nav aria-label="Site navigation"><a href="visitor/#board">Board</a> · <a href="work.html">Results</a> · <a href="/#contact">Contact Ryan</a></nav>
+    <nav aria-label="Site navigation"><a href="visitor/#board">Board</a><a href="work.html">Results</a><a href="#engineering-contact">Contact Ryan</a></nav>
   </header>
   <main class="home-width" id="work">
     <section class="archive-intro" aria-labelledby="title">
       <p class="eyebrow">Ryan J. Gurganious · Research software</p>
       <h1 id="title">What I built with MathCase</h1>
-      <p>I built MathCase so someone who questions an AI’s answer can open the evidence and try a change of their own. My work is designing the case workflow, directing AI-assisted development, and deciding what evidence earns a public claim. AI agents helped write implementation code, propose proof steps, and test changes. Each sample below shows what checked the result.</p>
-      <div class="archive-intro-actions"><a class="button button-primary" href="/#contact">Work with Ryan</a><a class="button button-secondary" href="https://github.com/DarthCeltic/MathCase">Inspect the source</a></div>
+      <p>I built MathCase so someone who questions an AI’s answer can find the step that went wrong and try a change of their own. I design the tests and the workflow for saving evidence, direct the development, and decide what each public result supports. AI assistants help me write code, research the math and propose proof steps.</p>
+      <div class="archive-intro-actions"><a class="button button-primary" id="engineering-contact" href="mailto:darthceltic1985@gmail.com">Email me about remote engineering work</a><a class="button button-secondary" href="https://github.com/DarthCeltic/MathCase">Inspect the source</a></div>
     </section>
     <section class="snapshot" aria-label="Three work samples">
       <article class="record-section">
         <h2>Watch Lean catch a bad proof step</h2>
-        <p>Four divides the square of two. Does four divide two? That tiny counterexample exposes the missing assumption in a familiar number-theory question. Follow the saved case from the false claim, through a model’s rejected proof step, to a checked theorem about prime divisors. A second proof uses that theorem to show that the square root of two is irrational.</p>
-        <p><a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Try the example and read the proof exchange</a> · <a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/reproduction/prime-sqrt2-source-replay-v1">Replay both Lean targets and the changed assumption</a></p>
+        <p>If a prime divides a square, it divides the number you squared. The first model request included a proof hint showing how to use both assumptions. The model still left out the fact that the divisor was prime. Lean rejected that step. After receiving the error, the model supplied the missing argument and Lean accepted the proof. A later proof uses the result to show that √2 is irrational.</p>
+        <p><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Compare the rejected proof and the repair</a> · <a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Try the separate example with 4 and 2</a> · <a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/reproduction/prime-sqrt2-source-replay-v1">Replay both Lean targets</a></p>
       </article>
       <article class="record-section">
         <h2>Change one digit and share the verdict</h2>
-        <p>Does 1/40 + 1/2094 + 1/6575160 equal 4/157? Change the last denominator to 6575161. To the eye the sums look almost identical. The integer check gives equality for the first and a difference of two in the cross products for the second. The same inputs travel from an AI client to a browser board in a link someone else can open.</p>
-        <p>The MathCase MCP server gives a connected AI eight tools. It can check a fraction identity, a right triangle’s midpoint, a rational equality, or a bounded linear implication over integers using Z3. The client can save a checkpoint to resume work later.</p>
-        <p><a href="tools.html#fraction-identity">Try the fraction activity</a> · <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">Connect an AI client</a></p>
+        <p>Does 1/40 + 1/2094 + 1/6575160 equal 4/157? Yes. Change the last denominator to 6575161 and the cross products differ by two. Open either receipt to check the exact integers in your browser.</p>
+        <p><a href="visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ">Check the original sum</a> · <a href="visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MSJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfRkFMU0UiLCJyZWNlaXB0X3NoYTI1NiI6IjJmYjFlMmUxYmY1OGE5NDQ0ZGU3Yjk4YzdiZDg1ZDFlZWY1MDUzN2EwNDEzZGQyODg1ODE3NjlmMTBiYzUxNmUifQ">Check the one-digit change</a></p>
+        <p>The hosted MathCase MCP server lets an AI client run the same calculation and return a board link with the inputs and verdict. <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">Connect a client to the hosted MCP server</a>.</p>
       </article>
       <article class="record-section">
         <h2>A model comparison that ended in a tie</h2>

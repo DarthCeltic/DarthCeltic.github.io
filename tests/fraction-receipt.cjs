@@ -3,6 +3,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
 const { calculate, fragment, fromFragment, verify } = require("../mathcase/visitor/fraction-receipt.js");
 
 function makeReceipt(denominators, verdict) {
@@ -45,4 +47,16 @@ test("activity creates portable MCP receipts and reduces unequal sums", async ()
   await assert.rejects(calculate("21", ["7", "7", "7"]), /different/);
   await assert.rejects(calculate("1", ["1", "2", "3"]), /at least 2/);
   await assert.rejects(calculate("1".repeat(81), ["1", "2", "3"]), /80 digits/);
+});
+
+test("the work sample links replay its original and one-digit-changed fraction", async () => {
+  const about = readFileSync(path.join(__dirname, "../mathcase/about.html"), "utf8");
+  const links = [...about.matchAll(/href="visitor\/(#fraction-receipt=[^"]+)"/g)];
+  assert.equal(links.length, 2);
+  const [original, changed] = await Promise.all(links.map(([, hash]) => verify(fromFragment(hash))));
+  assert.equal(original.statement, "4/157 = 1/40 + 1/2094 + 1/6575160");
+  assert.equal(changed.statement, "4/157 = 1/40 + 1/2094 + 1/6575161");
+  assert.equal(original.receipt.verdict, "IDENTITY_VERIFIED");
+  assert.equal(changed.receipt.verdict, "IDENTITY_FALSE");
+  assert.equal(BigInt(changed.left) - BigInt(changed.right), 2n);
 });

@@ -267,6 +267,15 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("Open the public Case Desk", hero)
         self.assertIn("The full Case Desk workspace runs locally", hero)
 
+    def test_prime_exchange_describes_the_hint_in_the_saved_first_request(self):
+        root = Path(__file__).resolve().parents[1] / "mathcase"
+        home = (root / "index.html").read_text(encoding="utf-8")
+        exchange = home.split('id="exchange"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("proof hint that applies the lemma using both assumptions", exchange)
+        self.assertIn("839fdde23132312bf064f407a1caea774bf77b74", exchange)
+        self.assertIn("provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json", exchange)
+        self.assertNotIn("known proof is withheld", exchange.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

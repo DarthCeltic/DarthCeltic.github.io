@@ -30,6 +30,7 @@
     const match = /^case\/([a-z0-9-]+)(?:\/(.*))?$/i.exec(route);
     if (!match) return { kind: "missing", requested: route };
     const id = match[1].toLowerCase();
+    if (id === data.tavily.case_id) return { kind: "redirect", href: "/mathcase/api/#addition-search" };
     if (id === "hero-sqrt2-parent-reuse-r2") return { kind: "redirect", href: "/mathcase/cases.html#sqrt2-child" };
     if (caseMap.has(id)) return { kind: "case", id };
     return { kind: "missing", requested: id };
@@ -102,10 +103,13 @@
     if (item.rejected_attempt) {
       const failure = item.rejected_attempt;
       const detail = make("details", "details");
-      const summary = make("summary", "", "Read the rejected code and Lean’s error");
-      const note = make("p", "", "First attempt by NVIDIA Nemotron on Nebius. The letter h stands for the fact that the divisor divides the square.");
-      const errorLabel = make("p", "", "Saved Lean error excerpt");
-      detail.append(summary, note, make("pre", "", failure.candidate), errorLabel, make("pre", "", failure.lean_error_excerpt));
+      const summary = make("summary", "", "Compare the rejected proof and the accepted repair");
+      const note = make("p", "", "The first request gave NVIDIA Nemotron the Mathlib rule and a proof hint using both assumptions. Its first answer omitted hp, the fact that the divisor is prime, and supplied only h, the fact that it divides the square.");
+      const requestLink = make("a", "", "Read the first model request on GitHub");
+      requestLink.href = "https://github.com/DarthCeltic/MathCase/blob/839fdde23132312bf064f407a1caea774bf77b74/docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/calls/provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json";
+      detail.append(summary, note, requestLink, make("p", "", "First attempt"), make("pre", "", failure.candidate),
+        make("p", "", "Lean’s error"), make("pre", "", failure.lean_error_excerpt),
+        make("p", "", "Second attempt, accepted by Lean"), make("pre", "", item.proof));
       stepArea.append(detail);
     }
     const controls = make("div", "step-controls");
@@ -207,9 +211,7 @@
   async function renderTavily() {
     const host = byId("tavily-body");
     const t = data.tavily;
-    host.append(make("p", "", `${t.note} The saved record reports ${t.result_count} results on ${t.completed_at_utc}.`));
-    host.append(make("p", "", "Query: " + t.query));
-    host.append(make("p", "", "Saved file location: " + t.path + " and saved-demo/tavily-sources.json. This was a separate related-work search, not an input to the proof."));
+    host.append(make("p", "", t.query));
     const status = make("p", "", "Reading six saved source locators…");
     host.append(status);
     try {
@@ -224,25 +226,27 @@
           record.original_redacted_receipt_sha256 !== "20903a9efd69bd3c02a527be254f2a2a27d11fbe176a9287ca0fe903e0ae6bb9" ||
           record.source_content_included !== false || record.proof_input !== false ||
           !Array.isArray(record.sources) || record.sources.length !== 6) throw new Error("Saved source locator binding mismatch");
-      const cards = make("div", "tavily-sources");
+      const cards = make("ol");
       record.sources.forEach((source, index) => {
         const url = new URL(source.url);
         if (source.rank !== index + 1 || typeof source.title !== "string" || !source.title ||
             url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid saved source locator");
-        const card = make("article", "tavily-source");
+        const card = make("li");
         const anchor = make("a", "", source.title);
         anchor.href = url.href; anchor.target = "_blank"; anchor.rel = "noopener noreferrer";
-        card.append(make("span", "", `Saved result ${index + 1} · ${url.hostname}`), anchor);
+        card.append(anchor, document.createTextNode(" · " + url.hostname));
         cards.append(card);
       });
-      status.textContent = "Six saved result titles and URLs from the separate addition search. No excerpts or page text are included; these were not proof inputs.";
+      status.textContent = `This search returned ${record.result_count} sources on ${record.completed_at_utc.slice(0, 10)}.`;
       host.append(cards);
     } catch {
-      status.textContent = "Saved source links could not be verified. The source-free receipt summary remains available.";
+      status.textContent = "The saved source links could not be verified.";
     }
   }
 
-  void renderTavily();
-  renderCase();
-  addEventListener("hashchange", renderCase);
+  if (byId("tavily-body")) void renderTavily();
+  if (byId("case-stage")) {
+    renderCase();
+    addEventListener("hashchange", renderCase);
+  }
 })();

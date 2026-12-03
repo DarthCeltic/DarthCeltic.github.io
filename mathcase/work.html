@@ -444,7 +444,7 @@
         <div>
           <h2 id="proof-workbench-title">What went wrong in the AI’s first proof?</h2>
           <p>A prime that divides a square also divides the number you squared. For instance, 3 divides 36 and also divides 6. The proof had to work for every prime and every square.</p>
-          <p>The AI supplied “divides the square” when Lean first needed “is prime.” It supplied both facts in the correct order on its second attempt. Lean accepted the repaired proof of this known theorem.</p>
+          <p>The model received a hint that used both assumptions. Its first answer supplied “divides the square” where Lean needed “is prime.” After Lean returned the error, the model supplied both facts in the correct order and Lean accepted the proof.</p>
           <a class="result-next" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Read the two saved attempts <span aria-hidden="true">→</span></a>
         </div>
 
