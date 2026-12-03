@@ -29,6 +29,7 @@
         <h2>Watch Lean catch a bad proof step</h2>
         <p>If a prime divides a square, it divides the number you squared. The first model request included a proof hint showing how to use both assumptions. The model still left out the fact that the divisor was prime. Lean rejected that step. After receiving the error, the model supplied the missing argument and Lean accepted the proof. A later proof uses the result to show that √2 is irrational.</p>
         <p><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Compare the rejected proof and the repair</a> · <a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Try the separate example with 4 and 2</a> · <a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/reproduction/prime-sqrt2-source-replay-v1">Replay both Lean targets</a></p>
+        <p id="lab-lemma">In a separate test I used a polynomial lemma published by Anthropic. At 1, the line reaches its endpoint. At 0, it is back at the origin. Lean accepted the proof for the first claim and rejected the same proof for the second. <a href="https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/anthropic-nc-eval-one-line-v1">Compare the statements, diagnostic and replay command</a>.</p>
       </article>
       <article class="record-section">
         <h2>Change one digit and share the verdict</h2>
