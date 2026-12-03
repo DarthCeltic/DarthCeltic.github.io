@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ryan J. Gurganious builds open-source AI systems, formal proof tools, and research software. Explore MathCase, ARGUS, Determinex, and his public projects.">
+  <meta name="description" content="Ryan J. Gurganious, AI systems engineer. Explore his CORE-ET model ports, Villa fixes, and open-source tools for testing AI-generated code and checking math.">
   <meta name="theme-color" content="#f4f1e9">
   <link rel="canonical" href="https://darthceltic.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ryan J. Gurganious | AI systems and research software">
-  <meta property="og:description" content="Explore MathCase, ARGUS, Determinex, and Ryan’s open-source contributions.">
+  <meta property="og:description" content="Explore Ryan’s merged open-source work, CORE-ET model ports, Determinex and MathCase.">
   <meta property="og:url" content="https://darthceltic.github.io/">
   <title>Ryan J. Gurganious | AI systems and research software</title>
   <link rel="stylesheet" href="/portfolio.css">
@@ -23,9 +23,9 @@
   <header class="masthead wrap" id="top">
     <a class="signature" href="/">Ryan J. Gurganious</a>
     <nav aria-label="Main navigation">
-      <a href="#background">Background</a>
-      <a href="#projects">Projects</a>
       <a href="#contributions">Contributions</a>
+      <a href="#projects">Projects</a>
+      <a href="#background">Background</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
@@ -36,17 +36,31 @@
         <h1 id="home-title">Ryan J.<br>Gurganious</h1>
       </div>
       <div class="intro">
-        <p>I build tools that check an AI’s math, test its code, and trace how researchers get from a scroll scan to a result. Recent work spans Lean 4 proof checking with Go and Python tooling, merged fixes to the Vesuvius Challenge’s Villa, and validated model ports for the CORE-ET hackathon.</p>
-        <p class="availability">Open to engineering work in AI systems, inference, and research software.</p>
+        <p>I build tools that test AI-generated code and check mathematical claims. With Determinex, I used compilers and tests to guide model porting on RISC-V hardware. With MathCase, I give people a record they can replay when an AI proposes a proof.</p>
+        <p class="availability">Open to remote engineering roles in AI systems, evaluation tooling, and inference.</p>
         <div class="links"><a href="https://github.com/DarthCeltic">GitHub <span aria-hidden="true">↗</span></a><a href="https://www.linkedin.com/in/ryan-gurganious/">LinkedIn <span aria-hidden="true">↗</span></a><a href="mailto:darthceltic1985@gmail.com">darthceltic1985@gmail.com</a></div>
       </div>
     </section>
 
-    <section class="section background" id="background" aria-labelledby="background-title">
-      <h2 id="background-title">Background</h2>
-      <div class="background-grid">
-        <p>I’m currently studying computer programming at the California Institute of Applied Technology (2024–2027) while building Determinex and research software that makes AI-generated work easier to test and inspect.</p>
-        <p>My public work spans formal proof tooling, open scientific infrastructure, the Vesuvius Challenge’s Villa, and the CORE-ET model-porting hackathon. The <a href="https://www.linkedin.com/in/ryan-gurganious/">public profile</a> has the fuller education and employment chronology; this site keeps the focus on shipped, reviewable work.</p>
+    <section class="section" id="contributions" aria-labelledby="contributions-title">
+      <h2 id="contributions-title">Contributions and awards</h2>
+      <p>Two open-source projects have merged 12 of my pull requests. Browse the changes in <a href="https://github.com/ScrollPrize/villa/pulls?q=is%3Apr+is%3Amerged+author%3ADarthCeltic">Villa</a> and the <a href="https://github.com/aifoundry-org/hf-hackathon/pulls?q=is%3Apr+is%3Amerged+author%3ADarthCeltic">CORE-ET repository</a>.</p>
+      <div class="credits">
+        <article>
+          <h3>Most Validated Model Ports</h3>
+          <p>The CORE-ET Hackathon credited me with 16 validated model variants across 15 families.</p>
+          <div class="links"><a href="https://blog.aifoundry.org/p/the-people-the-drama-the-kernels">Organizer recap ↗</a><a href="https://github.com/aifoundry-org/hf-hackathon/pull/61">Register assignment ↗</a><a href="https://github.com/aifoundry-org/hf-hackathon/pull/115">Vector-mask optimization ↗</a></div>
+        </article>
+        <article>
+          <h3>Vesuvius Challenge Progress Prizes</h3>
+          <p>The August prize recognized my Villa fixes for dataset selection and large downloads. In September, Daine Ball and I shared a second prize for single-pass Hecate inference. The organizers report about a 35% speedup.</p>
+          <div class="links"><a href="https://scrollprize.org/winners">Official results ↗</a><a href="https://github.com/ScrollPrize/villa/pull/1439">Dataset fix ↗</a><a href="https://github.com/ScrollPrize/villa/pull/1440">Transfer fix ↗</a></div>
+        </article>
+        <article>
+          <h3>AMD AI DevMaster Excellent Award</h3>
+          <p>AMD named team DarthCeltic an Excellent Award recipient in the Agentic AI track.</p>
+          <div class="links"><a href="https://www.amd.com/en/developer/resources/technical-articles/2026/lessons-from-the-amd-devmaster-hackathon.html">AMD recap ↗</a></div>
+        </article>
       </div>
     </section>
 
@@ -54,8 +68,13 @@
       <h2 id="projects-title">Projects</h2>
       <div class="project-list">
         <article class="project">
+          <h3><a href="/determinex/">Determinex <span aria-hidden="true">→</span></a></h3>
+          <p>A coding agent that runs candidate changes against a compiler or test suite. Its offline self-check shows both a passing candidate and a plausible wrong answer.</p>
+          <a class="source" href="https://github.com/DarthCeltic/Determinex" aria-label="Determinex source on GitHub">Source <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="project">
           <h3><a href="/mathcase/">MathCase <span aria-hidden="true">→</span></a></h3>
-          <p>Replayable, SHA-256-bound receipts for AI-assisted Lean proofs: the model’s attempts, the Lean kernel’s verdicts and axiom audits, and plain-language explanations. Pinned computational checks are kept separate from kernel-checked proofs.</p>
+          <p>Read a rejected proof attempt alongside its repair and Lean’s verdict. The <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">MathCase MCP server</a> also lets an AI client check a fraction identity and return a receipt another person can replay.</p>
           <a class="source" href="https://github.com/DarthCeltic/MathCase" aria-label="MathCase source on GitHub">Source <span aria-hidden="true">↗</span></a>
         </article>
         <article class="project">
@@ -64,15 +83,18 @@
           <a class="source" href="https://github.com/DarthCeltic/argus" aria-label="ARGUS source on GitHub">Source <span aria-hidden="true">↗</span></a>
         </article>
         <article class="project">
-          <h3><a href="/determinex/">Determinex <span aria-hidden="true">→</span></a></h3>
-          <p>A local coding agent that uses the compiler and test suite to check proposed changes.</p>
-          <a class="source" href="https://github.com/DarthCeltic/Determinex" aria-label="Determinex source on GitHub">Source <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="project">
           <h3><a href="/herculaneum-scroll-tools/">Herculaneum Scroll Tools <span aria-hidden="true">→</span></a></h3>
           <p>Open tools for aligning scans, comparing X-ray energies, and checking surface predictions.</p>
           <a class="source" href="https://github.com/DarthCeltic/herculaneum-scroll-tools" aria-label="Herculaneum Scroll Tools source on GitHub">Source <span aria-hidden="true">↗</span></a>
         </article>
+      </div>
+    </section>
+
+    <section class="section background" id="background" aria-labelledby="background-title">
+      <h2 id="background-title">Background</h2>
+      <div class="background-grid">
+        <p>I’m currently studying computer programming at the California Institute of Applied Technology (2024–2027) while building Determinex and research software that makes AI-generated work easier to test and inspect.</p>
+        <p>My experience in Social Security and union leadership shapes the questions I bring to engineering. When an automated system gives someone an answer, I want them to be able to see how it got there. <a href="https://www.linkedin.com/in/ryan-gurganious/">Employment and education on LinkedIn</a>.</p>
       </div>
     </section>
 
@@ -85,53 +107,6 @@
           <a class="source" href="/Millennial-Mayhem/" aria-label="Play Millennial Mayhem">Play <span aria-hidden="true">→</span></a>
         </article>
       </div>
-    </section>
-
-    <section class="section" id="contributions" aria-labelledby="contributions-title">
-      <h2 id="contributions-title">Contributions and awards</h2>
-      <div class="credits">
-        <article>
-          <h3>Most Validated Model Ports</h3>
-          <p>The CORE-ET Hackathon credited me with 16 validated model variants across 15 families.</p>
-          <div class="links"><a href="https://blog.aifoundry.org/p/the-people-the-drama-the-kernels">Organizer recap ↗</a><a href="https://github.com/aifoundry-org/hf-hackathon/pull/61">Register assignment ↗</a><a href="https://github.com/aifoundry-org/hf-hackathon/pull/115">Vector-mask optimization ↗</a></div>
-        </article>
-        <article>
-          <h3>Vesuvius Challenge Progress Prize</h3>
-          <p>Villa merged my fixes for selecting the active volume’s dataset and recovering stalled binary transfers.</p>
-          <div class="links"><a href="https://scrollprize.org/winners">Official results ↗</a><a href="https://github.com/ScrollPrize/villa/pull/1439">Dataset fix ↗</a><a href="https://github.com/ScrollPrize/villa/pull/1440">Transfer fix ↗</a></div>
-        </article>
-        <article>
-          <h3>AMD AI DevMaster Excellent Award</h3>
-          <p>Recognized in the Agentic AI track.</p>
-          <div class="links"><a href="https://www.amd.com/en/developer/resources/technical-articles/2026/lessons-from-the-amd-devmaster-hackathon.html">AMD recap ↗</a></div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section repository-index" aria-labelledby="repos-title">
-      <h2 id="repos-title">More on GitHub</h2>
-      <div class="repository-columns">
-        <div>
-          <h3>Early work and archives</h3>
-          <ul>
-            <li><a href="/week3-git-lab/">Week 3 Git lab</a></li>
-            <li><a href="/python-text-calculator/">Python Text Calculator</a></li>
-            <li><a href="/linux_mint_test/">Linux Mint test</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Public forks</h3>
-          <ul>
-            <li><a href="https://github.com/DarthCeltic/villa">Villa</a></li>
-            <li><a href="https://github.com/DarthCeltic/hf-hackathon">CORE-ET model porting</a></li>
-            <li><a href="https://github.com/DarthCeltic/Radeon-hackathon-2026-07">Radeon hackathon</a></li>
-            <li><a href="https://github.com/DarthCeltic/llama.cpp">llama.cpp</a></li>
-            <li><a href="https://github.com/DarthCeltic/requests">Requests</a></li>
-            <li><a href="https://github.com/DarthCeltic/first-contributions">First Contributions</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="links"><a href="https://github.com/DarthCeltic?tab=repositories">All GitHub repositories ↗</a><a href="https://github.com/DarthCeltic/DarthCeltic.github.io">This website’s source ↗</a></div>
     </section>
   </main>
   <footer class="wrap footer" id="contact">

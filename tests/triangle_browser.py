@@ -50,7 +50,7 @@ def run(viewport):
             expect(page.locator("#triangle-check")).to_be_visible()
             expect(page.locator(".sc-hero").get_by_role("link", name="Work with Ryan")).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth") == viewport["width"]
-            expect(page.get_by_role("link", name="Devpost judges")).to_be_visible()
+            expect(page.get_by_role("link", name="Proof walkthrough")).to_be_visible()
             # The verified-proof receipt leads the page; the puzzle follows the
             # proof exchange further down.
             receipt_box = page.locator(".sc-receipt").bounding_box()
@@ -62,7 +62,7 @@ def run(viewport):
             check_status(page)
             sample_status = page.locator("#triangle-status").inner_text()
             page.evaluate("window.scrollTo(0, 0)")
-            page.get_by_role("link", name="Devpost judges").click()
+            page.get_by_role("link", name="Proof walkthrough").click()
             expect(page.locator("#judge-guide")).to_have_attribute("open", "")
             expect(page.get_by_role("link", name="Watch the submitted walkthrough ↗")).to_be_visible()
 

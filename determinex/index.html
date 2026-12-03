@@ -22,17 +22,20 @@
   <main class="wrap project-page" id="main">
     <section class="project-intro" aria-labelledby="title">
       <h1 id="title">Determinex</h1>
-      <p>Determinex is an open-source coding agent designed to run on your computer. It checks candidate changes against the compiler and test suite and records what failed.</p>
-      <div class="links"><a href="https://github.com/DarthCeltic/Determinex">Open the GitHub repository <span aria-hidden="true">↗</span></a></div>
+      <p>Determinex asks a model for candidate code, runs each candidate through the configured compiler or tests, and records the result. The first question is what those tests can actually catch.</p>
+      <div class="links"><a href="https://youtu.be/eI_AE5k_yv8">Watch the end-to-end demo ↗</a><a href="https://github.com/DarthCeltic/Determinex">Source on GitHub ↗</a></div>
     </section>
-    <section class="section" aria-labelledby="explore">
-      <h2 id="explore">Explore the project</h2>
-      <p>Use the repository’s setup instructions to run it locally. The walkthrough shows the project in action, and the white paper explains the verification loop. The public source is licensed under AGPL-3.0-or-later.</p>
-      <ul>
-        <li><a href="https://github.com/DarthCeltic/Determinex#quick-start">Read the setup instructions</a></li>
-        <li><a href="https://youtu.be/-RR2YlUERfQ">Watch the walkthrough</a></li>
-        <li><a href="https://github.com/DarthCeltic/Determinex/blob/main/docs/papers/WHITE_PAPER.md">Read the white paper</a></li>
-      </ul>
+    <section class="section" aria-labelledby="check">
+      <h2 id="check">Run the local check</h2>
+      <p>From a checkout of the public repository, run <code>python verify.py</code>. The script checks a correct candidate, a wrong answer, an underspecified task, and a damaged reference. A passing run tells you how the checker handled those four cases.</p>
+      <div class="links"><a href="https://github.com/DarthCeltic/Determinex/blob/main/verify.py">Inspect the four checks ↗</a></div>
+    </section>
+    <section class="section" aria-labelledby="results">
+      <h2 id="results">Results you can trace</h2>
+      <p>At CORE-ET, the organizers credited my work with Determinex for 16 validated model variants across 15 families on ET-SoC-1 hardware. Their recap links my YOLO register-allocation change to a 2.86-second run.</p>
+      <div class="links"><a href="https://blog.aifoundry.org/p/the-people-the-drama-the-kernels">Read the organizer’s account ↗</a><a href="https://github.com/aifoundry-org/hf-hackathon/pull/61">Inspect the merged change ↗</a></div>
+      <p>In the project’s May 2026 SWE-bench Lite snapshot, the DeepSeek V4 run with obfuscation disabled resolved 42 of 300 instances (14%). The project calls for a fresh run before using that number as a publication baseline.</p>
+      <div class="links"><a href="https://github.com/DarthCeltic/Determinex/blob/18e9e5196feeb97a11866dc61ba118bb9fab3c49/README.md#swe-bench-lite-300-instances-post-hardening-ablation">Read the benchmark table and limits ↗</a></div>
     </section>
   </main>
   <footer class="wrap footer"><a href="/#projects">← All projects</a></footer>

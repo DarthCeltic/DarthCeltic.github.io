@@ -228,7 +228,7 @@ class PublicReadingTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         home = (root / "index.html").read_text(encoding="utf-8")
         anchor = (root / "judge-guide-anchor.js").read_text(encoding="utf-8")
-        self.assertIn('href="#judge-guide">Devpost judges</a>', home)
+        self.assertIn('href="#judge-guide">Proof walkthrough</a>', home)
         self.assertIn('id="judge-guide"', home)
         self.assertIn('window.location.hash !== "#judge-guide"', anchor)
         self.assertIn('guide.open = true', anchor)
