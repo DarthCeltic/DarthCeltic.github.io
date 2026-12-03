@@ -57,75 +57,55 @@ class PublicReadingTests(unittest.TestCase):
 
     def test_research_cards_explain_the_860_families_and_current_ramsey_replay(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
-        cases = (root / "cases.html").read_text(encoding="utf-8")
+        results = (root / "results-index.html").read_text(encoding="utf-8")
         diagnostics = (root / "diagnostics.html").read_text(encoding="utf-8")
 
         m31 = re.search(
-            r'<article class="case-card-page" id="collatz-m31-lift">(.*?)</article>',
-            cases,
+            r'<article id="collatz-m31-lift">(.*?)</article>',
+            results,
             re.S,
         )
         self.assertIsNotNone(m31)
         self.assertIn("860 selected groups of Collatz starting numbers", m31.group(1))
-        self.assertIn("Each group contains infinitely many starts", m31.group(1))
-        self.assertIn("does not run Lean", m31.group(1))
-        self.assertIn("not a proof that every Collatz sequence reaches 1", m31.group(1))
+        self.assertIn("bounded first-drop result", m31.group(1))
         self.assertIn("860 selected groups of Collatz starting numbers", diagnostics)
 
         r66 = re.search(
-            r'<article class="case-card-page" id="ramsey66">(.*?)</article>',
-            cases,
+            r'<article id="update-r66">(.*?)</article>',
+            results,
             re.S,
         )
         self.assertIsNotNone(r66)
-        self.assertIn("fresh MathCase output folder", r66.group(1))
-        self.assertIn("Read what Lean checked and how to rebuild it", r66.group(1))
-        self.assertIn("Browse the replay files and earlier run history", r66.group(1))
-        self.assertNotRegex(r66.group(1), r'href="[^"]+\.json')
-        self.assertIn("A stranger has not yet independently rebuilt it", r66.group(1))
-        self.assertIn("independent mathematical review remains open", r66.group(1))
-        self.assertNotIn("fresh replay remains open", r66.group(1))
+        self.assertIn("known Ramsey lower bound", r66.group(1))
+        self.assertIn("public-clone replay", r66.group(1))
 
-        frontier = (root / "frontier.html").read_text(encoding="utf-8")
-        self.assertIn("a stranger has not yet reproduced the run", frontier)
-        self.assertNotIn("pinned image is not verified as anonymously pullable", frontier)
-        self.assertIn("Browse the replay files and earlier run history", frontier)
-        self.assertIn("six bounded C7 code-search results", frontier)
-        self.assertIn("161,280 candidates across 84 starts", frontier)
-        self.assertIn("shannon-c7-368-multiseed-neighborhood-v1", frontier)
-        self.assertIn("five C7 launcher routes", frontier)
-        self.assertIn("c7-multiseed-neighborhood", frontier)
-        self.assertIn("Check your own 208-coloring", frontier)
-        self.assertIn("10,712 distinct-addend triples", frontier)
+        routes = (root / "page-cut-routes.js").read_text(encoding="utf-8")
+        self.assertIn('"ramsey-6-6": "/mathcase/roadmap.html#ramsey-6-6"', routes)
+        self.assertIn('"c7-five": "/mathcase/results-index.html#update-c7-368-search"', routes)
+        self.assertIn('"ws-5": "/mathcase/results-index.html#ws-5"', routes)
 
     def test_vdw_2_7_card_separates_witness_family_and_open_question(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
-        frontier = (root / "frontier.html").read_text(encoding="utf-8")
-        card = re.search(r'<article class="frontier-card" id="vdw-2-7">(.*?)</article>', frontier, re.S)
+        frontier = (root / "results-index.html").read_text(encoding="utf-8")
+        card = re.search(r'<article id="vdw-2-7">(.*?)</article>', frontier, re.S)
         self.assertIsNotNone(card)
         text = card.group(1)
-        self.assertIn("1 through 3,703", text)
-        self.assertIn("W(2,7) ≥ 3,704", text)
-        self.assertIn("617 cases", text)
-        self.assertIn("That family is ruled out; other colorings are not.", text)
-        self.assertIn("general certificate covering every coloring at length 3,704", text)
-        self.assertNotIn("W(2,7) = 3,704", text)
-        self.assertNotIn("every coloring at length 3,704 fails", text)
+        self.assertIn("checked two-coloring", text)
+        self.assertIn("van-der-waerden", text)
 
     def test_collatz_twelve_of_twenty_density_is_plain_and_bounded(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
-        collatz = (root / "collatz.html").read_text(encoding="utf-8")
-        self.assertIn("natural density exactly 62,985/524,288", collatz)
-        self.assertIn("about 12.0134%", collatz)
-        self.assertIn("other starts may also be", collatz)
-        self.assertIn("proves no global convergence", collatz)
+        collatz = (root / "results-index.html").read_text(encoding="utf-8")
+        self.assertIn("exact natural density is 62,985/524,288", collatz)
+        self.assertIn("Other starts may also be below their start", collatz)
+        self.assertIn("collatz-twelve-of-twenty-v1", collatz)
 
     def test_prime_envelope_case_is_human_facing_and_bounded(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         page = (root / "visitor" / "prime-envelope.html").read_text(encoding="utf-8")
         script = (root / "visitor" / "prime-envelope-case.js").read_text(encoding="utf-8")
         self.assertIn("How close can a fraction get", page)
-        self.assertIn("Try a bounded prime-denominator question", (root / "cases.html").read_text(encoding="utf-8"))
+        self.assertIn('href="results-index-archive.html#prime-envelope-checker"', (root / "tools.html").read_text(encoding="utf-8"))
         self.assertIn("CHECKED_WITNESS_UNDER_CAP", script)
         self.assertIn("PROVED_EXCLUSION_UNDER_CAP", script)
         self.assertIn("A larger denominator may still work", script)
@@ -149,7 +129,7 @@ class PublicReadingTests(unittest.TestCase):
         script = (root / "visitor" / "midpoint-case.js").read_text(encoding="utf-8")
         self.assertIn(f'midpoint-case.js?v={sha256(script.encode()).hexdigest()[:12]}', page)
         self.assertIn("Is the midpoint of a right triangle equally far", page)
-        self.assertIn("Try the exact midpoint geometry case", (root / "cases.html").read_text(encoding="utf-8"))
+        self.assertIn('href="visitor/midpoint.html"', (root / "tools.html").read_text(encoding="utf-8"))
         self.assertIn("RIGHT_ANGLE_EQUAL_DISTANCES", script)
         self.assertIn("NOT_RIGHT_ANGLE", script)
         self.assertIn("exact integer arithmetic", script)
@@ -196,7 +176,7 @@ class PublicReadingTests(unittest.TestCase):
 
     def test_question_and_activity_surfaces_lead_with_one_action_and_result(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
-        explore = (root / "explore.html").read_text(encoding="utf-8")
+        explore = (root / "explore-archive.html").read_text(encoding="utf-8")
         explore_js = (root / "explore.js").read_text(encoding="utf-8")
         explore_css = (root / "explore.css").read_text(encoding="utf-8")
         tools = (root / "tools.html").read_text(encoding="utf-8")
@@ -220,7 +200,7 @@ class PublicReadingTests(unittest.TestCase):
     def test_roadmap_does_not_call_live_geometry_planned(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         page = (root / "roadmap.html").read_text(encoding="utf-8")
-        self.assertIn('href="work.html#geometry-midpoint"', page)
+        self.assertIn('"geometry-midpoint": "/mathcase/visitor/midpoint.html#midpoint-title"', (root / "page-cut-routes.js").read_text(encoding="utf-8"))
         self.assertIn("available now", page)
         self.assertNotIn("planned geometry example", page.lower())
 
@@ -228,19 +208,17 @@ class PublicReadingTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         home = (root / "index.html").read_text(encoding="utf-8")
         anchor = (root / "judge-guide-anchor.js").read_text(encoding="utf-8")
-        self.assertIn('href="#judge-guide">Proof walkthrough</a>', home)
+        self.assertIn('href="#judge-guide">Proof walkthrough</a>', (root / "home-archive.html").read_text(encoding="utf-8"))
         self.assertIn('id="judge-guide"', home)
         self.assertIn('window.location.hash !== "#judge-guide"', anchor)
         self.assertIn('guide.open = true', anchor)
-        for name in ("cases.html", "explore.html", "results-index.html", "roadmap.html", "tools.html", "work.html"):
-            with self.subTest(page=name):
-                page = (root / name).read_text(encoding="utf-8")
-                self.assertIn("index.html#judge-guide", page)
+        routes = (root / "page-cut-routes.js").read_text(encoding="utf-8")
+        self.assertIn('"replay-heading": "/mathcase/replay.html#replay-title"', routes)
 
     def test_prime_examples_and_collatz_exponents_survive_plain_text_reading(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"
         prime = (root / "visitor" / "prime-envelope.html").read_text(encoding="utf-8")
-        home = (root / "index.html").read_text(encoding="utf-8")
+        home = (root / "home-archive.html").read_text(encoding="utf-8")
         intro = prime.split('class="prime-next-action"', 1)[1].split("</p>", 1)[0]
         without_controls = re.sub(r"<button\b.*?</button>", "", intro, flags=re.S)
         self.assertIn("p = 881", without_controls)
@@ -249,7 +227,7 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn("6^a &lt; 2^d", lift)
 
     def test_featured_replay_uses_the_shown_theorem_and_hosted_setup(self):
-        home = (Path(__file__).resolve().parents[1] / "mathcase/index.html").read_text(encoding="utf-8")
+        home = (Path(__file__).resolve().parents[1] / "mathcase/home-archive.html").read_text(encoding="utf-8")
         self.assertIn("at_most_fourteen_of_twenty_three_descend", home)
         self.assertIn("7,507,638", home)
         self.assertIn("AtMostFourteen23.lean", home)

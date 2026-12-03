@@ -91,7 +91,9 @@ test("the narrow first screen keeps the guide and board actions in a readable or
   assert.equal((homeHTML.match(/id="judge-guide"/g) || []).length, 1);
   assert.ok(homeHTML.indexOf('id="judge-guide"') < homeHTML.indexOf('<aside class="sc-receipt"'));
   assert.match(homeHTML, /class="byline-links"/);
-  assert.match(homeHTML, /class="byline-date"/);
+  const nav = /<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/.exec(homeHTML);
+  assert.ok(nav);
+  assert.equal((nav[1].match(/<a\b/g) || []).length, 5);
   assert.doesNotMatch(judgingCSS, /min-width:\s*320px/);
   assert.doesNotMatch(judgingCSS, /overflow-x:\s*hidden/);
   assert.match(homeCSS, /\.home-header nav\s*\{[\s\S]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)/);

@@ -47,7 +47,7 @@ test("the top-level math routes point to the existing claim board", () => {
   const visitor = read("visitor/index.html");
   assert.match(visitor, /<article[^>]+id="board"/);
   assert.match(visitor, /id="working-notes"/);
-  for (const file of ["index.html", "tools.html", "explore.html", "cases.html", "work.html", "results-index.html", "reader.html"]) {
+  for (const file of ["index.html", "tools.html", "results-index.html", "reader.html", "about.html", "roadmap.html", "api/index.html"]) {
     const nav = /<nav\b[^>]*aria-label="(?:Main|Site) navigation"[^>]*>([\s\S]*?)<\/nav>/.exec(read(file));
     assert.ok(nav, file);
     assert.match(nav[1], /<a[^>]+href="(?:\/mathcase\/)?visitor\/#board">Your board<\/a>/);

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lean-checked bounded Collatz descent for 2,652 listed progressions and Lean-checked parity-conditioned Collatz descent families.">
+  <meta name="theme-color" content="#0b1823">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>A bounded Collatz theorem | MathCase</title>
+  <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="judging.css">
+  <link rel="stylesheet" href="research.css">
+  <script defer src="collatz-coefficient.js"></script>
+  <script defer src="collatz-twelve-of-twenty.js"></script>
+  <link rel="stylesheet" href="research-reading.css">
+<meta name="robots" content="noindex,follow"></head><body>
+<header><a href="/mathcase/">MathCase</a></header><main>
+<section class="record-section" id="twelve-of-twenty" aria-labelledby="twelve-title">
+    <h2 id="twelve-title">Can you predict a drop by counting odd numbers?</h2>
+    <p>Use a shortcut. From an odd input, do two ordinary moves together. For instance, <strong>5 → 16 → 8</strong> becomes <strong>5 → 8</strong>. From an even input, just halve it. Count the odd numbers you <em>start</em> a shortcut move on.</p>
+    <p>When exactly 12 of the first 20 shortcut moves start on an odd number, those moves use 32 ordinary steps. Lean proved the endpoint is below the start for every such number.</p><div class="coefficient-audit-panel">
+            <p class="coefficient-local-note">This calculator follows one starting number in your browser. Try 239, then 27, and compare their odd-input counts.</p>
+            <form class="coefficient-form" id="twelve-form">
+              <label for="twelve-start">Starting number
+                <input id="twelve-start" type="text" inputmode="numeric" autocomplete="off" value="239" aria-describedby="twelve-hint">
+              </label>
+              <button type="submit">Check this start</button>
+            </form>
+            <p id="twelve-hint">Enter a positive whole number of up to 120 digits.</p>
+            <p class="coefficient-result-card" id="twelve-result" role="status" aria-live="polite" aria-atomic="true"></p>
+            <noscript>Enable JavaScript to calculate the examples.</noscript>
+          </div>
+    <details class="reading-details">
+    <summary>See how Lean proved and counted the qualifying patterns</summary>
+    <p><strong>Plain statement:</strong> if exactly 12 of the first 20 accelerated inputs are odd, the value after 32 ordinary Collatz steps is smaller than the start. Lean proves this for every qualifying residue progression, with every natural parameter.</p>
+          <p class="record-formula">125,970 of the 1,048,576 residues modulo 2²⁰ have exactly 12 odd inputs; for every such r and k, C³²(2²⁰k+r) = 531,441k + A²⁰(r) &lt; 2²⁰k+r.</p>
+          <p>An accelerated step halves an even input. For an odd input, it applies <code>(3n+1)/2</code>. The parity condition makes 20 accelerated steps correspond to 32 ordinary steps. Lean proves the count by a recurrence on sibling residue classes, then ties that exact count to the same parity predicate used by the descent theorem.</p>
+          <p>Because the condition depends only on n modulo 2²⁰, these starts have natural density exactly 62,985/524,288 (about 12.0134%). So at least that share of all starts is below its starting value at ordinary step 32; other starts may also be.</p>
+          <p class="record-note"><strong>Limits:</strong> this covers a fixed parity pattern, not every starting number. It gives no eventual-return rule, proves no global convergence, and makes no priority claim. The count is a residue-class density, not a percentage of Collatz solved.</p>
+          <div class="record-links">
+            <a href="https://github.com/DarthCeltic/MathCase/tree/main/reproduction/collatz-twelve-of-twenty-v1" target="_blank" rel="noopener noreferrer">Read the exact Lean sources, receipts, and commands ↗</a>
+            <a href="cases.html#collatz-twelve-of-twenty">Open the public case catalog</a>
+          </div>
+    </details>
+    </section><section class="record-section coefficient-section" id="coefficient-check" aria-labelledby="coefficient-title">
+    <h2 id="coefficient-title">Build another starting number in a listed family</h2>
+    <p>Each row picks a progression. The second box says how many times to add 1,048,576 to its first number. Try row 1 with 0, then 1. Watch how the gap between the start and the endpoint changes.</p>
+    <div class="coefficient-audit-panel">
+            <p class="coefficient-local-note">The browser checks the saved table before enabling the calculator. It uses whole-number arithmetic to work out the two endpoints.</p>
+            <p id="coefficient-status" class="coefficient-status" role="status" aria-live="polite">Loading and checking the source-pair table…</p>
+            <form id="coefficient-form" class="coefficient-form">
+              <label for="coefficient-pair">Listed pair row (1–2,652)
+                <input id="coefficient-pair" type="text" inputmode="numeric" autocomplete="off" maxlength="4" value="1" disabled>
+              </label>
+              <label for="coefficient-k">Natural number k (0 or larger)
+                <input id="coefficient-k" type="text" inputmode="numeric" autocomplete="off" maxlength="1000" value="0" disabled>
+              </label>
+              <button id="coefficient-run" type="submit" disabled>Calculate exact values</button>
+            </form>
+            <div id="coefficient-result" class="coefficient-result" aria-live="polite"></div>
+          </div>
+
+    <details class="reading-details">
+    <summary>Inspect the calculation and the saved table</summary>
+    <p><strong>Plain statement:</strong> choose a row from the pinned 2,652-pair table and a natural number <code>k</code>; this tool recomputes the start, endpoint, and exact difference using integer arithmetic.</p>
+          <p class="record-formula">start = 1,048,576k+r · endpoint = 531,441k+q · start−endpoint = 517,135k+(r−q)</p>
+          <p class="file-location"><strong>Method and source:</strong> <a href="evidence/collatz/m20-source-replay-2026-11-18/coefficient-audit/README.md">Read the human audit and reproduction steps</a>. The browser table is loaded from <code>evidence/collatz/m20-source-replay-2026-11-18/coefficient-audit/pairs.tsv</code>, SHA-256 <code>30f06904507a35d180fab9d0d9195759047d13edfd857c04e2ef483eaf75194a</code>, pinned in <code>collatz-coefficient.js</code>.</p>
+    </details>
+    </section><section class="record-section" id="coefficient-proof" aria-labelledby="coefficient-proof-title">
+    <h2 id="coefficient-proof-title">Why does the gap stay positive?</h2>
+    <p>In the family beginning at 239, the first gap is 239 − 122 = 117. Each time the start grows by 1,048,576, the endpoint grows by only 531,441. The gap grows by 517,135. Every listed family also begins with a positive gap.</p>
+    <details class="reading-details">
+    <summary>Follow the algebra and compare the separate coverage count</summary>
+    <p><strong>Plain statement:</strong> for every listed pair, the starting expression exceeds the endpoint expression by a positive amount for every natural <code>k</code>.</p>
+          <p class="record-formula">(2²⁰k+r) − (3¹²k+q) = 517,135k + (r−q)</p>
+          <p>The source-pair audit checks all 2,652 intercepts <code>r−q</code>. Every one is positive; the minimum is 117. Since <code>k ≥ 0</code> and the coefficient of <code>k</code> is positive, the displayed gap is positive. This algebra explains the inequality, while the Lean replay establishes that 32 Collatz steps actually reach the stated endpoint.</p>
+          <details class="record-note">
+            <summary>How much of the residue space is covered?</summary>
+            <p>This theorem covers 2,652 listed infinite progressions; it does not itself imply a density statement. A separate finite audit records certificates for 1,021,248 of 1,048,576 remainders modulo <code>2²⁰</code> (about 97.394%). That is a finite share of one residue space, not a share of all natural numbers and not a percentage of the conjecture solved. <a href="work.html#collatz-coverage">Read that separate audit</a>.</p>
+          </details>
+    </details>
+    </section>
+</main></body></html>

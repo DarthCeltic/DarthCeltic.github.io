@@ -1,0 +1,24 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A dated guide to MathCase results, saved checks, research notes, and open questions, with links to the supporting evidence.">
+  <meta name="theme-color" content="#0b1823">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>MathCase | Results and dated updates</title>
+  <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="judging.css">
+  <link rel="stylesheet" href="home.css?v=20261130-board-nav2">
+  <link rel="stylesheet" href="results.css">
+<script defer src="page-cut-routes.js"></script></head><body class="home"><main class="home-width"><div class="prime-envelope-checker" id="prime-envelope-checker">
+            <h4>Try your own prime</h4>
+            <p>Choose a prime from 43 through 1,000,000. Leave s blank for the widest range with a uniqueness guarantee. In the centered window you can enter a larger width to list every triple while the size bounds hold.</p>
+            <p>Examples: the original window finds <code>(228, 10572, 16739)</code> for p = 881; the wider criterion finds <code>(420, 24555, 45836)</code> for <a href="results-index.html?prime=1637&amp;s=7&amp;window=wide#prime-envelope-checker">p = 1637 with s = 7</a>. For p = 887 with s = 7, its theorem-side upper condition fails and the checker stops without claiming a result.</p>
+            <form class="prime-envelope-fields" id="envelope-form" novalidate>
+              <label for="envelope-prime">Prime p<input id="envelope-prime" type="number" min="43" max="1000000" value="881" inputmode="numeric"></label>
+              <label for="envelope-s">Width s (optional)<input id="envelope-s" type="number" min="0" inputmode="numeric"></label>
+              <label for="envelope-window">Criterion<select id="envelope-window"><option value="original">Original window</option><option value="wide">Wider verified window</option><option value="centered">Centered window</option></select></label>
+              <button type="submit" id="envelope-check">Check this prime</button>
+            </form>
+            <p id="envelope-status" role="status" aria-live="polite"></p>
+            <div id="envelope-result" class="prime-envelope-result" aria-live="polite"></div>
+          </div></main><script defer src="egyptian-prime-envelope.js?v=20261127-centered"></script></body></html>
