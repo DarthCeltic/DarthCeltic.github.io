@@ -2,7 +2,7 @@
 
 [The portfolio](https://darthceltic.github.io/) introduces the projects and links to their source, demos, and upstream contributions.
 
-- [MathCase](https://darthceltic.github.io/mathcase/) contains the activities, proof reader, workbench, classroom materials, research results, and public evidence.
+- [MathCase](https://darthceltic.github.io/mathcase/) contains the activities, proof reader, workbench, classroom materials, research results, and public evidence. The [plain-question scoreboard](https://darthceltic.github.io/mathcase/scoreboard.html) records the current 30-question provider-free baseline.
 - [ARGUS](https://darthceltic.github.io/argus/), [Determinex](https://darthceltic.github.io/determinex/), and [Herculaneum Scroll Tools](https://darthceltic.github.io/herculaneum-scroll-tools/) have project guides with setup or source links.
 - [Millennial Mayhem](https://darthceltic.github.io/Millennial-Mayhem/) hosts the playable preview.
 

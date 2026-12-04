@@ -1,0 +1,18 @@
+.scoreboard-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1.25rem 0 1.5rem; }
+.scoreboard-card { display: flex; flex-direction: column; gap: .25rem; border: 1px solid #55685e; border-radius: .35rem; padding: 1rem; background: #132d2d; }
+.scoreboard-card strong { display: block; color: #ffe2ad; font: 400 1.8rem/1.1 Georgia, serif; }
+.scoreboard-card span { color: #c7d5cf; font-size: .86rem; }
+.scoreboard-table-wrap { overflow-x: auto; border: 1px solid #55685e; border-radius: .35rem; background: #102728; }
+.scoreboard-table { width: 100%; min-width: 60rem; border-collapse: collapse; color: #e6eee8; font-size: .88rem; }
+.scoreboard-table th, .scoreboard-table td { padding: .65rem .7rem; border-bottom: 1px solid #334d49; text-align: left; vertical-align: top; }
+.scoreboard-table thead th { color: #f8d5a5; background: #183535; position: sticky; top: 0; }
+.scoreboard-table tbody th { color: #f8d5a5; font-weight: 700; }
+.scoreboard-table code { font-size: .72rem; overflow-wrap: anywhere; }
+.scoreboard-table .checked td:nth-child(4) { color: #d6efcf; }
+.scoreboard-table .declined td:nth-child(4) { color: #c7d5cf; }
+.scoreboard-table .muted { color: #8ea49b; }
+.scoreboard-footnote { color: #c7d5cf; font-size: .9rem; line-height: 1.6; }
+.scoreboard-table tr:last-child td, .scoreboard-table tr:last-child th { border-bottom: 0; }
+@media (max-width: 45rem) {
+  .scoreboard-table { min-width: 58rem; }
+}
