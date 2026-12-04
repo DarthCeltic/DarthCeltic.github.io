@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review exactly what an optional MathCase provider route may receive and cost before you grant it.">
+  <meta name="theme-color" content="#0b1823">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>MathCase | Cost and consent</title>
+  <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="judging.css">
+  <link rel="stylesheet" href="home.css?v=20261202-mobile1">
+  <link rel="stylesheet" href="provider-consent.css">
+  <script defer src="provider-consent.js"></script>
+</head>
+<body class="home">
+  <a class="home-skip" href="#consent-title">Skip to consent form</a>
+  <header class="home-header home-width">
+    <a class="brand" href="/mathcase/" aria-label="MathCase home"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
+    <nav aria-label="Main navigation"><a href="/mathcase/">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/tools.html">Activities</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a></nav>
+  </header>
+  <main class="home-width consent-page">
+    <header class="consent-heading">
+      <p class="home-kicker">Optional route · local first</p>
+      <h1 id="consent-title">See the cost and data boundary before anything leaves your device.</h1>
+      <p>MathCase never calls a provider by default. Use this small local form to prepare a reviewable <code>mathcase-provider-consent-v1</code> record. It does not log in, upload, call a model, or store a key.</p>
+    </header>
+    <div class="consent-grid">
+      <section class="consent-card" aria-labelledby="form-title">
+        <h2 id="form-title">1 · Describe the route</h2>
+        <form id="consent-form">
+          <label for="provider">Provider or adapter name</label>
+          <input id="provider" name="provider" value="my-provider" autocomplete="off" required>
+          <label for="purpose">Why would you send this data?</label>
+          <textarea id="purpose" name="purpose" rows="2" required>review this exact proof draft</textarea>
+          <label for="data-fields">Fields that may leave the device <span>(one per line)</span></label>
+          <textarea id="data-fields" name="data-fields" rows="3" required>prompt
+formal_target</textarea>
+          <p class="consent-help">Name fields, not values. Never enter a token, password, API key, or provider response.</p>
+          <label for="scopes">OAuth scopes, if any <span>(one per line)</span></label>
+          <textarea id="scopes" name="scopes" rows="2" placeholder="model:invoke"></textarea>
+          <label for="max-cost">Hard maximum per call (USD)</label>
+          <input id="max-cost" name="max-cost" value="0.25" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,8})?" required>
+          <label class="consent-check"><input id="allow-network" type="checkbox"> I understand this route may send the named fields over a network.</label>
+          <label class="consent-check"><input id="confirm" type="checkbox"> I have reviewed these exact fields, scopes, network permission, and ceiling.</label>
+          <div class="consent-actions"><button class="consent-button" type="submit">Build local disclosure</button><button id="download" class="consent-button consent-button-secondary" type="button" disabled>Download JSON</button></div>
+          <p id="consent-status" class="consent-status" role="status" aria-live="polite">No disclosure created.</p>
+        </form>
+      </section>
+      <section class="consent-card" aria-labelledby="record-title">
+        <h2 id="record-title">2 · Inspect the record</h2>
+        <p>The digest binds the disclosure. A pending record cannot authorize a route; checking the box changes only its status and digest. Dispatch still requires a separately configured adapter and the same provider identity.</p>
+        <pre id="consent-record" class="consent-record">Your JSON record will appear here.</pre>
+        <p class="consent-boundary"><strong>No request was sent.</strong> This page is a static disclosure builder. It stores the record only if you download it.</p>
+      </section>
+    </div>
+    <section class="consent-card consent-hosting" aria-labelledby="hosting-title">
+      <h2 id="hosting-title">Free hosting and paid-route choices</h2>
+      <p>GitHub Pages is free for this static, provider-free site. Cloudflare Pages is a free static alternative; a light Worker can handle small receipt or health requests within its free daily CPU envelope. The public MCP preview uses Render Free, which sleeps and has ephemeral storage, so it is a demo rather than durable production hosting. A paid Worker starts at $5/month only if the free envelope is not enough.</p>
+      <p><a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md#free-hosting-choices-and-the-data-boundary">Read the pinned limits and source instructions →</a> <a href="scoreboard.html">See the current no-provider scoreboard →</a></p>
+    </section>
+  </main>
+  <footer class="home-footer home-width"><span>MathCase · evidence before claims</span><nav aria-label="Footer"><a href="scoreboard.html">Scoreboard</a><a href="provider-consent.html" aria-current="page">Cost and consent</a><a href="/mathcase/visitor/#board">Your board</a><a href="https://github.com/DarthCeltic/MathCase">Source on GitHub</a></nav></footer>
+</body>
+</html>

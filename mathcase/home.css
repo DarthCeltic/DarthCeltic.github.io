@@ -168,3 +168,5 @@
   .home-width { width: calc(100% - 1rem); }
   .home-header nav a, .home-header summary { font-size: .68rem; }
 }
+.sc-consent-link { margin: .7rem 0 0; color: #a9bcb1; font-size: .86rem; line-height: 1.5; }
+.sc-consent-link a { color: #ffd1a0; text-underline-offset: .2em; }

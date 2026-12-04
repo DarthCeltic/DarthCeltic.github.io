@@ -1,0 +1,30 @@
+.consent-page { padding-bottom: 2.5rem; }
+.consent-heading { max-width: 68ch; padding: clamp(1.75rem, 4.5vw, 3.25rem) 0 1.4rem; }
+.consent-heading h1, .consent-card h2 { font-family: Georgia, serif; font-weight: 400; color: #fbefdb; }
+.consent-heading h1 { margin: 0 0 .75rem; font-size: clamp(2.35rem, 5.1vw, 4.25rem); line-height: 1.05; letter-spacing: -.045em; }
+.consent-heading p:not(.home-kicker), .consent-card p { color: #c7d5cf; line-height: 1.6; }
+.consent-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 1rem; align-items: start; }
+.consent-card { border-top: 1px solid #55685e; padding: 1.35rem 0; }
+.consent-card h2 { margin: 0 0 .8rem; font-size: clamp(1.55rem, 3vw, 2.15rem); }
+.consent-card label { display: grid; gap: .25rem; margin: .8rem 0 .25rem; color: #f2e6d0; font-size: .92rem; }
+.consent-card label span, .consent-help { color: #9eb2a8; font-size: .82rem; }
+.consent-card input:not([type="checkbox"]), .consent-card textarea { width: 100%; box-sizing: border-box; padding: .62rem .7rem; border: 1px solid #82978a; border-radius: .25rem; background: #f8f1e5; color: #142523; font: inherit; }
+.consent-card textarea { resize: vertical; }
+.consent-check { display: flex !important; grid-template-columns: auto 1fr; align-items: start; gap: .5rem; line-height: 1.45; }
+.consent-check input { margin-top: .2rem; accent-color: #f0c08c; }
+.consent-help { margin: .25rem 0 .75rem; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.consent-button { min-height: 2.5rem; padding: .55rem .85rem; border: 1px solid #e8bd83; border-radius: .25rem; background: #e8bd83; color: #172b2a; font: inherit; font-weight: 700; cursor: pointer; }
+.consent-button-secondary { background: transparent; color: #ffe1b7; }
+.consent-button:disabled { cursor: not-allowed; opacity: .45; }
+.consent-status { min-height: 1.5rem; color: #ffe1b7 !important; font-weight: 700; }
+.consent-record { min-height: 22rem; margin: 0; overflow: auto; padding: 1rem; border: 1px solid #55685e; border-radius: .3rem; background: #102728; color: #e5efe8; font-size: .78rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.consent-boundary { margin-bottom: 0; }
+.consent-hosting { margin-top: 1rem; max-width: 78ch; }
+.consent-page a { color: #ffd1a0; text-underline-offset: .2em; }
+.consent-page code { color: #ffe1b7; }
+@media (max-width: 45rem) {
+  .consent-grid { display: block; }
+  .consent-heading h1 { font-size: clamp(2.25rem, 11vw, 3.3rem); }
+  .consent-record { min-height: 18rem; }
+}
