@@ -88,8 +88,17 @@ test("the browser engine can retry a failed load without a page reload", () => {
   assert.match(pyodideJS, /state\.status === "FAILED"[\s\S]*state\.status = "NOT_LOADED"/);
   assert.match(pyodideJS, /state\.errorCode = ""[\s\S]*firstCheck = true/);
   assert.match(workbenchJS, /checked this claim in \$\{state\.browserEngine\.check_ms\} ms/);
+  assert.match(workbenchJS, /first check takes a few seconds/);
+  assert.match(workbenchJS, /is unavailable; nothing was checked/);
   assert.match(workbenchJS, /is ready; no receipt was produced/);
   assert.doesNotMatch(workbenchJS, /receipt · \$\{state\.browserEngine\.check_ms \?\? "\?"\}/);
+});
+
+test("value questions show their expression and value", () => {
+  const pipelineJS = fs.readFileSync(path.join(root, "visitor/pipeline.js"), "utf8");
+  assert.match(pipelineJS, /function isValueQuestion\(formalization\)/);
+  assert.match(pipelineJS, /arithmeticQuestionText\(formalization, receipt\)/);
+  assert.match(pipelineJS, /return claim[\s\S]*replace\(\/\\s\*=\\s\*\/gu, " = "\)/);
 });
 
 test("the narrow first screen keeps the guide and board actions in a readable order", () => {

@@ -67,13 +67,29 @@ window.MathCasePipeline = (() => {
     }
     return String(value ?? "");
   }
-  function plainAnswer(formalization, receipt) {
+  function isValueQuestion(formalization) {
+    const words = String(formalization?.original_words || formalization?.native_inputs?.claim || "").trim();
+    return /^(?:what|how much|compute|calculate|evaluate)\b/i.test(words);
+  }
+  function arithmeticQuestionText(formalization, receipt) {
+    const claim = String(receipt.normalized_claim || formalization?.native_inputs?.claim || "").trim();
+    if (!claim) return `${receipt.left} = ${receipt.right}`;
+    return claim
+      .replace(/\s+/gu, " ")
+      .replace(/\s*=\s*/gu, " = ")
+      .trim();
+  }
+  function plainAnswer(formalization, receipt, claim) {
     const schema = String(receipt.schema || "");
     const operation = receipt.operation;
     if (receipt.left !== undefined && receipt.right !== undefined &&
         (schema.includes("rational-equality") || String(receipt.verdict || "").startsWith("ARITHMETIC_"))) {
       const equal = receipt.verdict === "ARITHMETIC_TRUE";
-      return `${equal ? "True" : "False"} — ${receipt.left} ${equal ? "=" : "≠"} ${receipt.right}`;
+      const valueContext = formalization?.original_words
+        ? formalization
+        : { ...formalization, original_words: claim };
+      if (isValueQuestion(valueContext)) return arithmeticQuestionText(valueContext, receipt);
+      return `${equal ? "True" : "False"} \u2014 ${receipt.left} ${equal ? "=" : "\u2260"} ${receipt.right}`;
     }
     if (Array.isArray(receipt.roots)) return `Roots: ${receipt.roots.join(" and ")}`;
     if (Array.isArray(receipt.factors)) {
@@ -139,7 +155,7 @@ window.MathCasePipeline = (() => {
     const receipt = formalization.native_receipt;
     const verdict = formalization.deterministic_verdict || "NOT_INTERPRETED";
     const answer = receipt
-      ? { headline: plainAnswer(formalization, receipt), rows: [
+      ? { headline: plainAnswer(formalization, receipt, pipeline.claim), rows: [
         ["Verdict code", verdict],
         ["Receipt SHA-256", receipt.receipt_sha256 || ""],
         ["Case", formalization.native_case_id || "typed connector"]

@@ -330,11 +330,15 @@ function renderPipeline(state) {
     ? topic.problemCategory + (topic.problemSubcategory ? " · " + topic.problemSubcategory : "")
     : "Not classified yet";
   if (elements["pipeline-case-meta"]) {
-    const engine = state.browserEngine
-      ? (Number.isFinite(state.browserEngine.check_ms)
-        ? ` Browser Python ${state.browserEngine.pyodide_version || "engine"} checked this claim in ${state.browserEngine.check_ms} ms after load.`
-        : ` Browser Python ${state.browserEngine.pyodide_version || "engine"} is ready; no receipt was produced.`)
-      : "";
+    const engine = state.browserEngine ? (() => {
+      const status = String(state.browserEngine.status || "").toUpperCase();
+      if (Number.isFinite(state.browserEngine.check_ms)) {
+        return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} checked this claim in ${state.browserEngine.check_ms} ms after load.`;
+      }
+      if (status === "LOADING") return " Browser Python is loading; the first check takes a few seconds.";
+      if (status === "FAILED" || status === "NOT_LOADED") return " Browser Python is unavailable; nothing was checked.";
+      return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} is ready; no receipt was produced.`;
+    })() : "";
     elements["pipeline-case-meta"].textContent = state.formalTarget
       ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.${engine}`
       : `Saved to this board · ${category}.${engine}`;

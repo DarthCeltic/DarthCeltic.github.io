@@ -11,6 +11,7 @@ import argparse
 import functools
 import json
 import os
+import re
 import time
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -38,7 +39,7 @@ class SourceHandler(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def site(source_root: Path):
+def site(source_root: Path | None):
     SourceHandler.source_root = source_root
     handler = functools.partial(SourceHandler, directory=str(PAGES_ROOT))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
@@ -75,6 +76,15 @@ def _fraction(value: object) -> str:
     return numerator if denominator == "1" else f"{numerator}/{denominator}"
 
 
+def _value_question(question: str) -> bool:
+    return bool(re.match(r"^\s*(?:what|how much|compute|calculate|evaluate)\b", question, re.IGNORECASE))
+
+
+def _question_expression(question: str) -> str:
+    expression = re.sub(r"^\s*(?:what\s+is|how\s+much\s+is|compute|calculate|evaluate)\s+", "", question, flags=re.IGNORECASE)
+    return expression.rstrip(" ?").strip()
+
+
 def expected_visible_answer(row: dict) -> str | None:
     """Mirror the intentionally small visible projection, not verdict codes."""
     result = row.get("result")
@@ -83,6 +93,8 @@ def expected_visible_answer(row: dict) -> str | None:
     if result is None:
         return None
     if isinstance(result, dict) and "left" in result and "right" in result:
+        if _value_question(question):
+            return f"{_question_expression(question)} = {result['right']}"
         equal = result["left"] == result["right"]
         return f"{'True' if equal else 'False'} — {result['left']} {'=' if equal else '≠'} {result['right']}"
     if isinstance(result, list) and all(isinstance(item, str) for item in result):
@@ -164,7 +176,7 @@ def host_row(endpoint: str, question: str, request_id: int) -> dict:
     }
 
 
-def run(browser, origin: str, source_root: Path, report: dict, host_endpoint: str | None) -> dict:
+def run(browser, origin: str, source_root: Path | None, report: dict, host_endpoint: str | None, raw_source: bool) -> dict:
     context = browser.new_context(viewport={"width": 1366, "height": 900})
     page = context.new_page()
     cdp = context.new_cdp_session(page)
@@ -178,10 +190,12 @@ def run(browser, origin: str, source_root: Path, report: dict, host_endpoint: st
     request_urls: dict[str, str] = {}
     cdp.on("Network.responseReceived", lambda event: request_urls.__setitem__(event["requestId"], event["response"]["url"]))
     cdp.on("Network.loadingFinished", lambda event: network_bytes.__setitem__(request_urls.get(event["requestId"], event["requestId"]), int(event.get("encodedDataLength", 0))))
-    page.add_init_script(
-        f"window.MATHCASE_BROWSER_SOURCE_ROOT = {json.dumps(origin + '/browser-source')};"
-        f"window.MATHCASE_BROWSER_SOURCE_REVISION = {json.dumps('local-' + source_root.name)};"
-    )
+    if not raw_source:
+        assert source_root is not None
+        page.add_init_script(
+            f"window.MATHCASE_BROWSER_SOURCE_ROOT = {json.dumps(origin + '/browser-source')};"
+            f"window.MATHCASE_BROWSER_SOURCE_REVISION = {json.dumps('local-' + source_root.name)};"
+        )
     navigation_started = time.perf_counter()
     page.goto(origin + "/mathcase/visitor/#board", wait_until="load")
     navigation_ms = round((time.perf_counter() - navigation_started) * 1000, 1)
@@ -231,6 +245,7 @@ def run(browser, origin: str, source_root: Path, report: dict, host_endpoint: st
     context.close()
     return {
         "source": report, "board": rows, "host_endpoint": host_endpoint,
+        "source_mode": "raw-github" if raw_source else "local-override",
         "browser_engine": browser_engine,
         "cold_load": {
             "network_profile": "4G throttled (150 ms, 9 Mbps down)",
@@ -245,20 +260,23 @@ def run(browser, origin: str, source_root: Path, report: dict, host_endpoint: st
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-root", default=os.environ.get("MATHCASE_SOURCE_ROOT"))
+    parser.add_argument("--raw-source", action="store_true", help="use the pinned raw.githubusercontent.com source without a browser override")
     parser.add_argument("--host-endpoint", default=os.environ.get("MATHCASE_HOST_ENDPOINT"))
     parser.add_argument("--scoreboard-script", default=os.environ.get("MATHCASE_SCOREBOARD_SCRIPT"))
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    if not args.source_root:
-        raise SystemExit("--source-root or MATHCASE_SOURCE_ROOT is required")
+    if args.raw_source and args.source_root:
+        raise SystemExit("--raw-source cannot be combined with --source-root")
+    if not args.raw_source and not args.source_root:
+        raise SystemExit("--source-root or MATHCASE_SOURCE_ROOT is required unless --raw-source is set")
     if not args.scoreboard_script and not os.environ.get("MATHCASE_SCOREBOARD_JSON"):
         raise SystemExit("--scoreboard-script or MATHCASE_SCOREBOARD_SCRIPT is required when generating the source report")
-    source_root = Path(args.source_root).resolve()
+    source_root = Path(args.source_root).resolve() if args.source_root else None
     report = source_report(Path(args.scoreboard_script).resolve()) if args.scoreboard_script else json.loads(Path(os.environ["MATHCASE_SCOREBOARD_JSON"]).read_text(encoding="utf-8"))
     with site(source_root) as origin, sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome")
         try:
-            result = run(browser, origin, source_root, report, args.host_endpoint)
+            result = run(browser, origin, source_root, report, args.host_endpoint, args.raw_source)
         finally:
             browser.close()
     if args.out:

@@ -6,7 +6,7 @@
 window.MathCasePyodide = (() => {
   const PYODIDE_VERSION = "0.26.2";
   const LOAD_TIMEOUT_MS = 45_000;
-  const SOURCE_REVISION = "f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76";
+  const SOURCE_REVISION = "5c5de3e631249c014754de4860e98b05d4eea45d";
   const SOURCE_ROOT = `https://raw.githubusercontent.com/DarthCeltic/MathCase/${SOURCE_REVISION}`;
   const PYODIDE_MODULE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/pyodide.mjs`;
   // Transitive Python modules imported by the scoreboard catalog/pipeline.
