@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#122b36">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src http://127.0.0.1:8797; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
   <meta name="description" content="Check a fraction receipt, try a worked proof, or explore an arithmetic question on your MathCase board.">
   <meta property="og:title" content="Your MathCase board">
@@ -20,6 +20,7 @@
   <script defer src="fraction-receipt.js?v=20261202-share"></script>
   <script defer src="pipeline.js?v=be3476d0"></script>
   <script defer src="workbench.js?v=20261202-question-entry"></script>
+  <script defer src="/page-views.js"></script>
 </head>
 <body>
   <a class="skip" href="#board">Skip to your board</a>

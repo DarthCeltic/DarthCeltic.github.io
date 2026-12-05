@@ -17,8 +17,12 @@ function loadedScripts(url, navigator = {}, window = {}) {
   return scripts;
 }
 
-test("loads one beacon on the portfolio and saved reader and disables SPA tracking", () => {
-  for (const path of ["/", "/index.html", "/mathcase/reader.html?scope=public#case/example"]) {
+test("loads one beacon on the portfolio, MathCase home, board and saved reader and disables SPA tracking", () => {
+  for (const path of [
+    "/", "/index.html", "/mathcase/reader.html?scope=public#case/example",
+    "/mathcase/", "/mathcase/index.html",
+    "/mathcase/visitor/", "/mathcase/visitor/index.html", "/mathcase/visitor/?starter=prime#board",
+  ]) {
     const scripts = loadedScripts(site + path);
     assert.equal(scripts.length, 1);
     assert.equal(scripts[0].src, "https://static.cloudflareinsights.com/beacon.min.js");
@@ -28,7 +32,7 @@ test("loads one beacon on the portfolio and saved reader and disables SPA tracki
 });
 
 test("respects privacy signals and excludes local previews and other pages", () => {
-  for (const url of ["http://localhost:8000/", site + "/mathcase/visitor/", site + "/mathcase/"]) {
+  for (const url of ["http://localhost:8000/", "http://127.0.0.1:8765/mathcase/visitor/", site + "/mathcase/tools.html", site + "/mathcase/scoreboard.html"]) {
     assert.equal(loadedScripts(url).length, 0);
   }
   for (const prefs of [{ globalPrivacyControl: true }, { doNotTrack: "1" }, { msDoNotTrack: "1" }]) {
