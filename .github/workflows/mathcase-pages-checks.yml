@@ -36,6 +36,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Check the generated coverage map
+        run: python -B scripts/build_coverage_page.py --check
       - name: Run MathCase public-reading checks
         run: python -B tests/public_reading.py
       - name: Run MathCase Lean helper safety checks

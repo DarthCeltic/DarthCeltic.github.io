@@ -30,14 +30,17 @@
         <table>
           <thead><tr><th>Kind</th><th>State</th><th>Example</th><th>How it is checked</th><th>Boundary</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Exact arithmetic</th><td>Answers</td><td>What is 2 + 2?</td><td>Typed exact-arithmetic receipt and replay</td><td>Finite exact integers and decimals; unsupported notation declines</td></tr>
-            <tr><th scope="row">Number properties</th><td>Answers</td><td>Is 91 prime?</td><td>Allowlisted bounded connector receipt</td><td>Finite inputs and exact integer arithmetic</td></tr>
-            <tr><th scope="row">Roots and factors</th><td>Answers</td><td>What is the square root of 144?</td><td>Whole-number root and factor receipts</td><td>Perfect-square roots and bounded integer factorisation</td></tr>
-            <tr><th scope="row">Geometry basics</th><td>Answers</td><td>Area of a circle with radius 3</td><td>Exact coefficient-of-π and midpoint checkers</td><td>Typed dimensions or coordinates; no unit inference</td></tr>
-            <tr><th scope="row">Probability</th><td>Answers</td><td>Exactly two heads in three flips</td><td>Finite binomial probability receipt</td><td>Finite independent-trial model with assumptions</td></tr>
-            <tr><th scope="row">Symbolic polynomial calculus</th><td>Answers</td><td>Derivative of x^3</td><td>Bounded coefficient-differentiation receipt</td><td>Finite integer-coefficient polynomials only</td></tr>
-            <tr><th scope="row">Linear inequalities</th><td>Recognised, not yet checkable</td><td>If x &lt; 5 and y &lt; 3, is x + y &lt; 8?</td><td>Needs explicit domain and bounds for the typed checker</td><td>Plain wording asks for the missing assumptions</td></tr>
-            <tr><th scope="row">Research and open problems</th><td>Not yet</td><td>Is every even number greater than 2 a sum of two primes?</td><td>Explore links and bounded evidence up to N, never an unrestricted proof</td><td>Open claims remain open</td></tr>
+<!-- coverage:generated:start -->
+            <tr><th scope="row">exact arithmetic</th><td>Answers</td><td>What is 2 + 2?<br>Is 7 times 8 equal to 54?</td><td>bounded-concrete-math and decimal-rational receipt replay</td><td>finite exact integers and decimals; unsupported notation declines</td></tr>
+            <tr><th scope="row">number properties</th><td>Answers</td><td>Is 91 prime?<br>What is the gcd of 84 and 126?<br>What is 15% of 80?</td><td>typed bounded-concrete-math receipt</td><td>allowlisted finite inputs and exact integer arithmetic</td></tr>
+            <tr><th scope="row">roots and factors</th><td>Answers</td><td>What is the square root of 144?<br>Factor 1001</td><td>integer and quadratic root/factor receipts</td><td>whole-number roots and bounded integer factorization only</td></tr>
+            <tr><th scope="row">geometry basics</th><td>Answers</td><td>What is the area of a circle with radius 3?<br>Check a right-triangle midpoint</td><td>exact coefficient-of-pi and midpoint checkers</td><td>typed dimensions or coordinates; no unit inference</td></tr>
+            <tr><th scope="row">probability</th><td>Answers</td><td>What is the probability of exactly two heads in three coin flips?</td><td>finite binomial probability receipt</td><td>finite independent-trial models with stated assumptions</td></tr>
+            <tr><th scope="row">symbolic polynomial calculus</th><td>Answers</td><td>What is the derivative of x^3?</td><td>bounded polynomial coefficient differentiation receipt</td><td>finite integer-coefficient polynomials; no arbitrary expressions</td></tr>
+            <tr><th scope="row">linear inequalities</th><td>Recognised, not yet checkable</td><td>If x &lt; 5 and y &lt; 3, is x + y &lt; 8 for integers?</td><td>linear SMT checker is available for typed bounds</td><td>plain-language route asks for explicit domain/bounds before checking</td></tr>
+            <tr><th scope="row">research and open problems</th><td>Not yet</td><td>Is every even number greater than 2 the sum of two primes?<br>Is there a largest prime number?</td><td>Explore links and bounded saved evidence, never an unrestricted proof</td><td>open claims decline or point to scoped evidence up to N</td></tr>
+            <tr><th scope="row">guided proof and revision</th><td>Recognised, not yet checkable</td><td>Odd numbers build squares (TS01)<br>n^2+n+41 counterexample (TS12)<br>gcd certificate (TS14)</td><td>ordered provider-free session records, bounded attack, and replayable receipt</td><td>the caller supplies wording and methods; the first slice is limited to TS01, TS12 and TS14</td></tr>
+          <!-- coverage:generated:end -->
           </tbody>
         </table>
       </div>
@@ -45,7 +48,9 @@
     <section class="record-section">
       <h2>What happens when a row is not ready?</h2>
       <p>MathCase does not guess. It names the kind of question, tells you the missing input, and gives an example that works. Open problems go to Explore with the evidence limit stated beside the run.</p>
-      <p class="file-location">Engine source: <code>mathcase/connect/coverage.py</code> · MCP tool: <code>mathcase_get_coverage</code> · source pin: <code>10b49056</code></p>
+      <p class="file-location">Engine source: <!-- coverage-source:generated:start -->
+          <code>10b49056c5882806c0d7b8a0cb3c0cf609bc6374</code> · <code>mathcase/connect/coverage.py</code>
+          <!-- coverage-source:generated:end --> · MCP tool: <code>mathcase_get_coverage</code></p>
     </section>
   </main>
   <footer><nav aria-label="Footer"><a href="about.html#add-to-chat">Add MathCase to your chat</a> · <a href="visitor/#board">Your board</a></nav></footer>

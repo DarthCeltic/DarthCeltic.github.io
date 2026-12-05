@@ -170,3 +170,23 @@
 }
 .sc-consent-link { margin: .7rem 0 0; color: #a9bcb1; font-size: .86rem; line-height: 1.5; }
 .sc-consent-link a { color: #ffd1a0; text-underline-offset: .2em; }
+
+/* The coverage map is a five-field table on wide screens and readable cards
+   on phones. Keep the generated rows visible without horizontal scrolling. */
+.table-wrap { overflow-x: auto; }
+.table-wrap table { width: 100%; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { padding: .75rem .65rem; border-bottom: 1px solid #40574f; vertical-align: top; text-align: left; }
+.table-wrap th { color: #f1d3aa; }
+@media (max-width: 42rem) {
+  .table-wrap { overflow: visible; }
+  .table-wrap table, .table-wrap thead, .table-wrap tbody, .table-wrap tr, .table-wrap th, .table-wrap td { display: block; }
+  .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .table-wrap tr { margin: 0 0 1rem; padding: .8rem; border: 1px solid #4f675e; border-radius: .45rem; background: #172a2b; }
+  .table-wrap th, .table-wrap td { padding: .25rem 0; border: 0; }
+  .table-wrap th[scope="row"] { color: #fcf2df; font-size: 1.05rem; }
+  .table-wrap td::before { display: block; margin-top: .45rem; color: #a9bcb1; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .table-wrap td:nth-child(2)::before { content: "State"; }
+  .table-wrap td:nth-child(3)::before { content: "Example"; }
+  .table-wrap td:nth-child(4)::before { content: "How it is checked"; }
+  .table-wrap td:nth-child(5)::before { content: "Boundary"; }
+}
