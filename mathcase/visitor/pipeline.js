@@ -82,6 +82,12 @@ window.MathCasePipeline = (() => {
   function plainAnswer(formalization, receipt, claim) {
     const schema = String(receipt.schema || "");
     const operation = receipt.operation;
+    if (receipt.verdict === "PARITY_VERIFIED") {
+      return "True \u2014 the sum of two odd numbers is even";
+    }
+    if (receipt.verdict === "PARITY_CLAIM_FALSE") {
+      return "False \u2014 the sum of two odd numbers is not always even";
+    }
     if (receipt.left !== undefined && receipt.right !== undefined &&
         (schema.includes("rational-equality") || String(receipt.verdict || "").startsWith("ARITHMETIC_"))) {
       const equal = receipt.verdict === "ARITHMETIC_TRUE";

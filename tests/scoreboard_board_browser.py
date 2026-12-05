@@ -106,6 +106,10 @@ def expected_visible_answer(row: dict) -> str | None:
         )
         number = question.split()[1] if len(question.split()) > 1 else "the number"
         return f"{number} = {factors}"
+    if isinstance(result, dict) and result.get("verdict") == "PARITY_VERIFIED":
+        return "True — the sum of two odd numbers is even"
+    if isinstance(result, dict) and result.get("verdict") == "PARITY_CLAIM_FALSE":
+        return "False — the sum of two odd numbers is not always even"
     if isinstance(result, dict) and "coefficient" in result:
         return f"Area: {_fraction(result['coefficient'])}π"
     if isinstance(result, dict) and "numerator" in result and "denominator" in result:
