@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How MathCase handles questions sent to the checker, page-path analytics, receipts and optional provider routes.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Privacy and data · MathCase</title>
+  <link rel="canonical" href="https://darthceltic.github.io/mathcase/privacy.html">
+  <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="judging.css">
+  <link rel="stylesheet" href="home.css">
+  <script defer src="/page-views.js"></script>
+</head>
+<body>
+  <a class="home-skip" href="#privacy">Skip to privacy and data</a>
+  <header class="home-header home-width">
+    <a class="brand" href="/mathcase/"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
+    <nav aria-label="Main navigation"><a href="/mathcase/">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a></nav>
+  </header>
+  <main class="home-width" id="privacy">
+    <section class="archive-intro" aria-labelledby="privacy-title">
+      <p class="eyebrow">MathCase · plain-language data boundary</p>
+      <h1 id="privacy-title">Privacy and data</h1>
+      <p>MathCase is a public, provider-free math workbench. This page says what leaves your browser, what the static site counts, and which parts are controlled by the hosting providers.</p>
+    </section>
+    <section class="snapshot" aria-label="Privacy details">
+      <article class="record-section">
+        <h2>Questions and receipts</h2>
+        <p>The local board runs its supported checks in the browser. If you connect an AI client to the hosted MCP, the question and the typed inputs you submit are sent to the Render-hosted checker so it can calculate a result and return a receipt. The service does not need a MathCase account.</p>
+        <p>A receipt, board link or downloaded JSON is data you choose to keep or share. MathCase does not put questions into a user profile or sell them. The public preview is stateless; its filesystem is ephemeral. Operational platform logs may still contain request metadata under Render's service policy.</p>
+      </article>
+      <article class="record-section">
+        <h2>Page-path analytics</h2>
+        <p>The static site sends page-path counts to Cloudflare Web Analytics and Umami. The path is sent without the query string or fragment. The board's local “Check my question” event does not include the question text. Analytics are disabled when the browser sends Do Not Track or Global Privacy Control.</p>
+        <p>These services may receive ordinary browser and network metadata needed for aggregate measurement, such as referrer (without its query), language, screen size and an approximate location. MathCase does not send question text, receipts or board contents to either analytics service.</p>
+      </article>
+      <article class="record-section">
+        <h2>Who receives it</h2>
+        <ul>
+          <li><strong>Render:</strong> runs the public MCP checker and handles the request you submit to it.</li>
+          <li><strong>GitHub Pages:</strong> serves this static site and its public files.</li>
+          <li><strong>Cloudflare:</strong> provides Web Analytics and may serve the analytics beacon.</li>
+          <li><strong>Umami:</strong> receives the privacy-filtered page-view event for aggregate site measurement.</li>
+        </ul>
+        <p>Pinned public source files may be read from GitHub when a browser opens a source-backed case. Optional paid or OAuth-backed provider routes are off by default and require the separate consent screen; MathCase does not store provider credentials or responses.</p>
+      </article>
+      <article class="record-section">
+        <h2>Retention and contact</h2>
+        <p>MathCase itself has no account database or fixed retention schedule for question text. The public host keeps only what is needed while handling a request; platform and analytics providers apply their own published log and aggregate-retention policies. Receipts saved in a browser, URL, download or another service remain there until you remove them.</p>
+        <p>For a data-boundary question or a removal request about a MathCase-controlled record, contact <a href="mailto:darthceltic1985@gmail.com">Ryan J. Gurganious</a>. Include the page or receipt link, but do not email a secret, API key or password.</p>
+      </article>
+    </section>
+    <p><a href="about.html">Read how MathCase was built</a> · <a href="provider-consent.html">Review optional provider consent</a> · <a href="visitor/#board">Use the board</a></p>
+  </main>
+  <footer class="home-footer home-width"><span>MathCase · evidence before claims</span><nav aria-label="Footer"><a href="privacy.html" aria-current="page">Privacy and data</a><a href="about.html">About</a><a href="archive/">Archive</a></nav></footer>
+</body>
+</html>
