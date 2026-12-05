@@ -115,6 +115,13 @@ test("the browser engine runs in one verified worker bundle", () => {
   assert.match(workbenchHTML, /Open support and diagnostics/);
 });
 
+test("all board script cache labels derive from the pinned source revision", () => {
+  const revision = pyodideJS.match(/const SOURCE_REVISION = "([0-9a-f]{40})"/)[1];
+  for (const script of ["pyodide-engine.js", "pipeline.js", "workbench.js"]) {
+    assert.match(workbenchHTML, new RegExp(`${script}\\?v=${revision}`));
+  }
+});
+
 test("the public about page explains how a non-developer adds MathCase to chat", () => {
   assert.match(aboutHTML, /id="add-to-chat"/);
   assert.match(aboutHTML, /https:\/\/mathcase-mcp\.onrender\.com\/mcp/);

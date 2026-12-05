@@ -208,6 +208,10 @@ def host_row(endpoint: str, question: str, request_id: int) -> dict:
 def run(browser, origin: str, source_root: Path | None, report: dict, host_endpoint: str | None, raw_source: bool) -> dict:
     context = browser.new_context(viewport={"width": 1366, "height": 900})
     page = context.new_page()
+    console_errors: list[str] = []
+    uncaught_exceptions: list[str] = []
+    page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
+    page.on("pageerror", lambda error: uncaught_exceptions.append(str(error)))
     cdp = context.new_cdp_session(page)
     cdp.send("Network.enable")
     cdp.send("Network.emulateNetworkConditions", {
@@ -252,6 +256,19 @@ def run(browser, origin: str, source_root: Path | None, report: dict, host_endpo
             "engine_status": state.get("browserEngine", {}).get("status"),
             "engine_error": state.get("browserEngine", {}).get("error"),
         }
+        status_line = page.locator("#pipeline-status").inner_text().strip()
+        worked_out = (page.locator("#pipeline-breakdown").text_content() or "").strip()
+        row["status_line"] = status_line
+        row["status_line_expected"] = status_line in {
+            "Answer ready. You can check its statement with Lean.",
+            "Saved. Review the question and its assumptions below.",
+            "Saved. See the answer and the calculation below.",
+        }
+        row["worked_out"] = worked_out
+        row["worked_out_dom"] = page.locator("#pipeline-breakdown").evaluate("(element) => ({text: element.textContent, html: element.innerHTML, hidden: element.hidden, parent_open: element.parentElement && element.parentElement.open})")
+        row["worked_out_nonempty"] = bool(worked_out)
+        row["console_errors"] = len(console_errors)
+        row["uncaught_exceptions"] = len(uncaught_exceptions)
         expected_answer = expected_visible_answer(expected)
         row["visible_answer"] = page.locator("#pipeline-answer-headline").inner_text().strip()
         row["expected_visible_answer"] = expected_answer
@@ -276,6 +293,8 @@ def run(browser, origin: str, source_root: Path | None, report: dict, host_endpo
         "source": report, "board": rows, "host_endpoint": host_endpoint,
         "source_mode": "raw-github" if raw_source else "local-override",
         "browser_engine": browser_engine,
+        "console_errors": console_errors,
+        "uncaught_exceptions": uncaught_exceptions,
         "cold_load": {
             "network_profile": "4G throttled (150 ms, 9 Mbps down)",
             "navigation_ms": navigation_ms,
@@ -317,10 +336,18 @@ def main() -> int:
         "host_matches_source": sum(row.get("matches_host", False) for row in result["board"]) if args.host_endpoint else None,
         "engine_statuses": sorted({row["engine_status"] for row in result["board"]}),
         "browser_engine": result.get("browser_engine"),
+        "console_errors": len(result.get("console_errors", [])),
+        "uncaught_exceptions": len(result.get("uncaught_exceptions", [])),
+        "status_lines_expected": sum(row["status_line_expected"] for row in result["board"]),
+        "worked_out_nonempty": sum(row["worked_out_nonempty"] for row in result["board"]),
         "cold_load": result.get("cold_load"),
         "out": str(args.out) if args.out else None,
     }, indent=2))
-    return 0 if all(row["matches_source"] and row["matches_visible_answer"] for row in result["board"]) else 1
+    return 0 if (
+        all(row["matches_source"] and row["matches_visible_answer"] and row["status_line_expected"] and row["worked_out_nonempty"] for row in result["board"])
+        and not result.get("console_errors")
+        and not result.get("uncaught_exceptions")
+    ) else 1
 
 
 if __name__ == "__main__":

@@ -287,6 +287,9 @@ function openCase(id, preserveShareLink = false) {
 
 function renderPipeline(state) {
   if (!elements["pipeline-result"]) return;
+  const questions = state && Array.isArray(state.questions)
+    ? state.questions.filter((question) => !/^Run (the|the generated) /u.test(question))
+    : [];
   // A read-only browser-test hook. It exposes the already-rendered Python
   // projection, never credentials or provider data, so the typed board test
   // can compare status and receipt fingerprints with the source scoreboard.
@@ -314,9 +317,6 @@ function renderPipeline(state) {
   }
   if (elements["pipeline-answer-help"]) {
     const declined = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
-    const questions = Array.isArray(state.questions)
-      ? state.questions.filter((question) => !/^Run (the|the generated) /u.test(question))
-      : [];
     elements["pipeline-answer-help"].hidden = !declined;
     if (declined) {
       const explanation = String(state.teaching || "").trim()
@@ -393,7 +393,18 @@ function renderPipeline(state) {
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
   elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
   elements["pipeline-lean-details"].hidden = !state.formalTarget;
-  const breakdown = Array.isArray(state.breakdown) ? state.breakdown : [];
+  const breakdown = Array.isArray(state.breakdown) && state.breakdown.length
+    ? state.breakdown
+    : hasReceipt
+      ? [
+        "Read the question in its original words.",
+        "Used the selected exact checker.",
+        "Kept the replayable receipt and changed-input control with this case."
+      ]
+      : [
+        "Read the question in its original words.",
+        state.teaching || "Asked for the missing interpretation before checking."
+      ];
   elements["pipeline-breakdown"].replaceChildren(...breakdown.map((step) => {
     const li = document.createElement("li"); li.textContent = step; return li;
   }));
