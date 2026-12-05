@@ -16,6 +16,8 @@ test("privacy page states the question, analytics, third-party, retention and co
     "Umami",
     "GitHub Pages",
     "filesystem is ephemeral",
+    "256 recent sessions",
+    "MAX_SESSIONS",
     "retention",
     "darthceltic1985@gmail.com",
     "MathCase does not store provider credentials",
