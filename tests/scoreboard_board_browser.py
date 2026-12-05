@@ -22,10 +22,6 @@ from playwright.sync_api import expect, sync_playwright
 
 
 PAGES_ROOT = Path(__file__).resolve().parents[1]
-SCOREBOARD_SCRIPT = Path(os.environ.get(
-    "MATHCASE_SCOREBOARD_SCRIPT",
-    "C:/Users/ryang/.codex/worktrees/mcp-question-coverage-live/public-repo/scripts/plain_question_scoreboard.py",
-))
 
 
 class SourceHandler(SimpleHTTPRequestHandler):
@@ -55,7 +51,7 @@ def site(source_root: Path):
             thread.join()
 
 
-def source_report() -> dict:
+def source_report(scoreboard_script: Path) -> dict:
     output = Path(os.environ.get("MATHCASE_SCOREBOARD_JSON", "")) if os.environ.get("MATHCASE_SCOREBOARD_JSON") else None
     if output is None:
         import subprocess
@@ -65,11 +61,72 @@ def source_report() -> dict:
             output = Path(temp) / "scoreboard.json"
             subprocess.run(
                 ["uv", "run", "--no-project", "--with-requirements", "requirements-mcp.txt",
-                 "python", "-I", "-B", str(SCOREBOARD_SCRIPT), "--stable", "--json", str(output)],
-                cwd=str(SCOREBOARD_SCRIPT.parents[1]), check=True,
+                 "python", "-I", "-B", str(scoreboard_script), "--stable", "--json", str(output)],
+                cwd=str(scoreboard_script.parents[1]), check=True,
             )
             return json.loads(output.read_text(encoding="utf-8"))
     return json.loads(output.read_text(encoding="utf-8"))
+
+
+def _fraction(value: object) -> str:
+    if not isinstance(value, dict) or "numerator" not in value or "denominator" not in value:
+        return str(value)
+    numerator, denominator = str(value["numerator"]), str(value["denominator"])
+    return numerator if denominator == "1" else f"{numerator}/{denominator}"
+
+
+def expected_visible_answer(row: dict) -> str | None:
+    """Mirror the intentionally small visible projection, not verdict codes."""
+    result = row.get("result")
+    question = row["question"]
+    lowered = question.casefold()
+    if result is None:
+        return None
+    if isinstance(result, dict) and "left" in result and "right" in result:
+        equal = result["left"] == result["right"]
+        return f"{'True' if equal else 'False'} — {result['left']} {'=' if equal else '≠'} {result['right']}"
+    if isinstance(result, list) and all(isinstance(item, str) for item in result):
+        return "Roots: " + " and ".join(result)
+    if isinstance(result, list) and all(isinstance(item, dict) and "prime" in item for item in result):
+        factors = " × ".join(
+            str(item["prime"]) if int(item.get("exponent", 1)) == 1
+            else f"{item['prime']}^{item['exponent']}" for item in result
+        )
+        number = question.split()[1] if len(question.split()) > 1 else "the number"
+        return f"{number} = {factors}"
+    if isinstance(result, dict) and "coefficient" in result:
+        return f"Area: {_fraction(result['coefficient'])}π"
+    if isinstance(result, dict) and "numerator" in result and "denominator" in result:
+        value = _fraction(result)
+        if any(word in lowered for word in ("probability", "chance", "coin")):
+            return f"Probability: {value}"
+        if "%" in question or "percent" in lowered:
+            tokens = question.replace("%", " % ").split()
+            percent = next((token for token in tokens if token.replace(".", "", 1).isdigit()), "")
+            amount = tokens[-1].rstrip("?.") if tokens else ""
+            return f"{percent}% of {amount} = {value}"
+        if "average" in lowered or "mean" in lowered:
+            return f"Mean: {value}"
+        if "convert" in lowered or "miles" in lowered or "kilometer" in lowered:
+            parts = question.rstrip("?.").split()
+            value_token = parts[1] if len(parts) > 1 else ""
+            from_unit = parts[2] if len(parts) > 2 else ""
+            to_unit = parts[-1] if parts else ""
+            decimal = f"{float(result['numerator']) / float(result['denominator']):.5f}"
+            return f"{value_token} {from_unit} = {decimal} {to_unit}"
+        return f"Result: {value}"
+    if "prime" in lowered and isinstance(result, bool):
+        number = next((token.strip("?.") for token in question.split() if token.strip("?.").isdigit()), "the number")
+        return f"{'True' if result else 'False'} — {number} is {'not ' if not result else ''}prime"
+    if "factorial" in lowered:
+        number = next((token.strip("?.") for token in question.split() if token.strip("?.").isdigit()), "n")
+        return f"{number}! = {result}"
+    if "choose" in lowered or "ways" in lowered:
+        return f"Choices: {result}"
+    if "gcd" in lowered or "greatest common divisor" in lowered:
+        numbers = [token.strip("?.") for token in question.split() if token.strip("?.").isdigit()]
+        return f"gcd({', '.join(numbers)}) = {result}"
+    return f"Result: {result}"
 
 
 def _host_json(endpoint: str, claim: str, request_id: int) -> dict:
@@ -152,6 +209,10 @@ def run(browser, origin: str, source_root: Path, report: dict, host_endpoint: st
             "engine_status": state.get("browserEngine", {}).get("status"),
             "engine_error": state.get("browserEngine", {}).get("error"),
         }
+        expected_answer = expected_visible_answer(expected)
+        row["visible_answer"] = page.locator("#pipeline-answer-headline").inner_text().strip()
+        row["expected_visible_answer"] = expected_answer
+        row["matches_visible_answer"] = expected_answer is None or row["visible_answer"] == expected_answer
         row["matches_source"] = (
             row["status"] == expected["status"]
             and row["receipt_sha256"] == expected.get("receipt_sha256")
@@ -185,12 +246,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-root", default=os.environ.get("MATHCASE_SOURCE_ROOT"))
     parser.add_argument("--host-endpoint", default=os.environ.get("MATHCASE_HOST_ENDPOINT"))
+    parser.add_argument("--scoreboard-script", default=os.environ.get("MATHCASE_SCOREBOARD_SCRIPT"))
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if not args.source_root:
         raise SystemExit("--source-root or MATHCASE_SOURCE_ROOT is required")
+    if not args.scoreboard_script and not os.environ.get("MATHCASE_SCOREBOARD_JSON"):
+        raise SystemExit("--scoreboard-script or MATHCASE_SCOREBOARD_SCRIPT is required when generating the source report")
     source_root = Path(args.source_root).resolve()
-    report = source_report()
+    report = source_report(Path(args.scoreboard_script).resolve()) if args.scoreboard_script else json.loads(Path(os.environ["MATHCASE_SCOREBOARD_JSON"]).read_text(encoding="utf-8"))
     with site(source_root) as origin, sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome")
         try:
@@ -202,13 +266,14 @@ def main() -> int:
     print(json.dumps({
         "questions": len(result["board"]),
         "board_matches_source": sum(row["matches_source"] for row in result["board"]),
+        "board_visible_answer_matches": sum(row["matches_visible_answer"] for row in result["board"]),
         "host_matches_source": sum(row.get("matches_host", False) for row in result["board"]) if args.host_endpoint else None,
         "engine_statuses": sorted({row["engine_status"] for row in result["board"]}),
         "browser_engine": result.get("browser_engine"),
         "cold_load": result.get("cold_load"),
         "out": str(args.out) if args.out else None,
     }, indent=2))
-    return 0 if all(row["matches_source"] for row in result["board"]) else 1
+    return 0 if all(row["matches_source"] and row["matches_visible_answer"] for row in result["board"]) else 1
 
 
 if __name__ == "__main__":

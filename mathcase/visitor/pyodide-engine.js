@@ -5,7 +5,7 @@
 // fallback. If the pinned Python bundle cannot load, no claim is checked.
 window.MathCasePyodide = (() => {
   const PYODIDE_VERSION = "0.26.2";
-  const LOAD_TIMEOUT_MS = 180_000;
+  const LOAD_TIMEOUT_MS = 45_000;
   const SOURCE_REVISION = "f71be4bcf1a2849d701e5b9f4ccbcb1e386c1f76";
   const SOURCE_ROOT = `https://raw.githubusercontent.com/DarthCeltic/MathCase/${SOURCE_REVISION}`;
   const PYODIDE_MODULE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/pyodide.mjs`;
@@ -62,9 +62,17 @@ window.MathCasePyodide = (() => {
   async function load() {
     if (runtimePromise) return runtimePromise;
     if (state.status === "FAILED") {
-      const error = new Error(state.error || "The browser engine is unavailable.");
-      error.code = state.errorCode || "BROWSER_ENGINE_UNAVAILABLE";
-      throw error;
+      // A failed fetch/import is recoverable (for example after a transient
+      // network or CDN failure).  Keep the failed diagnostics visible until
+      // the next attempt, but do not require a full page reload.
+      state.status = "NOT_LOADED";
+      state.error = "";
+      state.errorCode = "";
+      state.sourceBytes = 0;
+      state.downloadedBytes = 0;
+      state.loadMs = null;
+      state.firstCheckMs = null;
+      firstCheck = true;
     }
     const started = performance.now();
     runtimePromise = (async () => {

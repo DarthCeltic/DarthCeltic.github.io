@@ -331,7 +331,9 @@ function renderPipeline(state) {
     : "Not classified yet";
   if (elements["pipeline-case-meta"]) {
     const engine = state.browserEngine
-      ? ` Browser Python ${state.browserEngine.pyodide_version || "engine"} receipt · ${state.browserEngine.check_ms ?? "?"} ms after load.`
+      ? (Number.isFinite(state.browserEngine.check_ms)
+        ? ` Browser Python ${state.browserEngine.pyodide_version || "engine"} checked this claim in ${state.browserEngine.check_ms} ms after load.`
+        : ` Browser Python ${state.browserEngine.pyodide_version || "engine"} is ready; no receipt was produced.`)
       : "";
     elements["pipeline-case-meta"].textContent = state.formalTarget
       ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.${engine}`
@@ -364,9 +366,9 @@ function renderPipeline(state) {
   elements["pipeline-breakdown"].replaceChildren(...breakdown.map((step) => {
     const li = document.createElement("li"); li.textContent = step; return li;
   }));
-  const ai = state.aiGuidance;
+  const ai = state.aiGuidance && typeof state.aiGuidance === "object" ? state.aiGuidance : null;
   elements["pipeline-ai-guidance"].textContent = ai
-    ? `${ai.role}. Preserve: ${(ai.mustPreserve || []).join(", ")}. It may: ${(ai.mayDo || []).join(", ")}. It must not: ${(ai.mustNotDo || []).join(", ")}.`
+    ? `${ai.role || "Helper for the person, not a judge"}. Preserve: ${(ai.mustPreserve || ai.must_preserve || []).join(", ")}. It may: ${(ai.mayDo || ai.may_do || []).join(", ")}. It must not: ${(ai.mustNotDo || ai.must_not_do || []).join(", ")}.`
     : "Keep the original words and assumptions visible to any AI helping with the next step.";
   const events = Array.isArray(state.events) ? state.events : [];
   elements["pipeline-events"].textContent = events.length

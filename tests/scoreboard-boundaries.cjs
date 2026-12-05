@@ -5,6 +5,7 @@ const test = require('node:test');
 
 const page = readFileSync(join(__dirname, '..', 'mathcase', 'scoreboard.html'), 'utf8');
 const css = readFileSync(join(__dirname, '..', 'mathcase', 'scoreboard.css'), 'utf8');
+const browserRunner = readFileSync(join(__dirname, 'scoreboard_board_browser.py'), 'utf8');
 
 test('scoreboard explains every deliberate decline without changing the baseline', () => {
   assert.match(page, /id="decline-boundaries"/);
@@ -19,4 +20,11 @@ test('scoreboard explains every deliberate decline without changing the baseline
   assert.match(page, /<strong>20<\/strong><span>checked right<\/span>/);
   assert.match(page, /<strong>10<\/strong><span>useful declines<\/span>/);
   assert.match(css, /\.scoreboard-boundary-list/);
+});
+
+test('the browser runner requires an explicit source or scoreboard path', () => {
+  assert.doesNotMatch(browserRunner, /C:\\Users\\/);
+  assert.match(browserRunner, /--scoreboard-script/);
+  assert.match(browserRunner, /MATHCASE_SCOREBOARD_SCRIPT/);
+  assert.match(browserRunner, /is required when generating the source report/);
 });

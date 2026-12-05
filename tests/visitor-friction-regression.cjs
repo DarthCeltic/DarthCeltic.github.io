@@ -9,6 +9,7 @@ const classroomCSS = fs.readFileSync(path.join(root, "visitor/tools.css"), "utf8
 const triangleJS = fs.readFileSync(path.join(root, "triangle-game.js"), "utf8");
 const workbenchHTML = fs.readFileSync(path.join(root, "visitor/index.html"), "utf8");
 const workbenchJS = fs.readFileSync(path.join(root, "visitor/workbench.js"), "utf8");
+const pyodideJS = fs.readFileSync(path.join(root, "visitor/pyodide-engine.js"), "utf8");
 const roadmapHTML = fs.readFileSync(path.join(root, "roadmap.html"), "utf8");
 const showcaseCSS = fs.readFileSync(path.join(root, "showcase.css"), "utf8");
 
@@ -54,7 +55,7 @@ test("the non-coder path offers a safe local Lean scaffold", () => {
 
 test("the non-coder path conservatively interprets closed arithmetic only", () => {
   assert.match(workbenchHTML, /id="make-arithmetic"[^>]*>Interpret a simple arithmetic claim</);
-  assert.match(workbenchHTML, /recognizes only a concrete numeral equality/);
+  assert.match(workbenchHTML, /browser engine recognizes a bounded set of exact arithmetic and registered case shapes/);
   assert.match(workbenchJS, /function parseConcreteNatEquality\(statement\)/);
   assert.ok(workbenchJS.includes('.replace(/\\bplus\\b/gi, "+")'));
   assert.ok(workbenchJS.includes('formalTarget: "(" + left + " : Nat) = (" + right + " : Nat)"'));
@@ -80,6 +81,15 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchJS, /It must not:/);
   assert.match(roadmapHTML, /Read the public wiki/);
   assert.match(showcaseCSS, /font: 400 clamp\(1\.8rem, 3vw, 2\.75rem\)/);
+});
+
+test("the browser engine can retry a failed load without a page reload", () => {
+  assert.match(pyodideJS, /const LOAD_TIMEOUT_MS = 45_000/);
+  assert.match(pyodideJS, /state\.status === "FAILED"[\s\S]*state\.status = "NOT_LOADED"/);
+  assert.match(pyodideJS, /state\.errorCode = ""[\s\S]*firstCheck = true/);
+  assert.match(workbenchJS, /checked this claim in \$\{state\.browserEngine\.check_ms\} ms/);
+  assert.match(workbenchJS, /is ready; no receipt was produced/);
+  assert.doesNotMatch(workbenchJS, /receipt · \$\{state\.browserEngine\.check_ms \?\? "\?"\}/);
 });
 
 test("the narrow first screen keeps the guide and board actions in a readable order", () => {
