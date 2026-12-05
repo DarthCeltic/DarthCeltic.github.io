@@ -1,12 +1,8 @@
 (() => {
   "use strict";
 
-  if (location.origin !== "https://darthceltic.github.io" ||
-      ![
-        "/", "/index.html", "/mathcase/reader.html",
-        "/mathcase/", "/mathcase/index.html",
-        "/mathcase/visitor/", "/mathcase/visitor/index.html",
-      ].includes(location.pathname)) return;
+  // Pages opt in by loading this file. Local previews and copies on other hosts are never counted.
+  if (location.origin !== "https://darthceltic.github.io") return;
 
   const doNotTrack = [navigator.doNotTrack, window.doNotTrack, navigator.msDoNotTrack];
   if (navigator.globalPrivacyControl || doNotTrack.some(value => value === "1" || value === "yes")) return;

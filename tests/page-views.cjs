@@ -17,11 +17,12 @@ function loadedScripts(url, navigator = {}, window = {}) {
   return scripts;
 }
 
-test("loads one beacon on the portfolio, MathCase home, board and saved reader and disables SPA tracking", () => {
+test("loads one beacon on any page of the public site and disables SPA tracking", () => {
   for (const path of [
     "/", "/index.html", "/mathcase/reader.html?scope=public#case/example",
     "/mathcase/", "/mathcase/index.html",
     "/mathcase/visitor/", "/mathcase/visitor/index.html", "/mathcase/visitor/?starter=prime#board",
+    "/mathcase/scoreboard.html", "/projects/", "/determinex/",
   ]) {
     const scripts = loadedScripts(site + path);
     assert.equal(scripts.length, 1);
@@ -31,12 +32,43 @@ test("loads one beacon on the portfolio, MathCase home, board and saved reader a
   }
 });
 
-test("respects privacy signals and excludes local previews and other pages", () => {
-  for (const url of ["http://localhost:8000/", "http://127.0.0.1:8765/mathcase/visitor/", site + "/mathcase/tools.html", site + "/mathcase/scoreboard.html"]) {
+test("respects privacy signals and excludes local previews and other hosts", () => {
+  for (const url of ["http://localhost:8000/", "http://127.0.0.1:8765/mathcase/visitor/", "https://example.org/mathcase/"]) {
     assert.equal(loadedScripts(url).length, 0);
   }
   for (const prefs of [{ globalPrivacyControl: true }, { doNotTrack: "1" }, { msDoNotTrack: "1" }]) {
     assert.equal(loadedScripts(site, prefs).length, 0);
   }
   assert.equal(loadedScripts(site, {}, { doNotTrack: "yes" }).length, 0);
+});
+
+test("pages that promise no network connections do not load the counter", () => {
+  const root = path.join(__dirname, "..");
+  const pages = [];
+  const walk = dir => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === ".git" || entry.name === "node_modules") continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".html")) pages.push(full);
+    }
+  };
+  walk(root);
+  let counted = 0;
+  for (const page of pages) {
+    const html = fs.readFileSync(page, "utf8");
+    const loads = html.includes('src="/page-views.js"');
+    const policy = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1];
+    if (policy && policy.includes("connect-src 'none'")) {
+      assert.equal(loads, false, page);
+      continue;
+    }
+    assert.equal(loads, true, page);
+    counted += 1;
+    if (policy) {
+      assert.match(policy, /script-src[^;]*https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js/, page);
+      assert.match(policy, /connect-src[^;]*https:\/\/cloudflareinsights\.com\/cdn-cgi\/rum/, page);
+    }
+  }
+  assert.ok(counted > 0);
 });

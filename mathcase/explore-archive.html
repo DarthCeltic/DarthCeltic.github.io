@@ -6,7 +6,7 @@
   <meta name="description" content="Find a math question, see what has been checked, and choose something to try next.">
   <meta name="theme-color" content="#101e23">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src https://raw.githubusercontent.com https://cloudflareinsights.com/cdn-cgi/rum; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Explore a math question · MathCase</title>
   <link rel="canonical" href="https://darthceltic.github.io/mathcase/explore.html">
   <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="explore.css?v=20261202-question-first">
   <script defer src="question-catalog.js"></script>
   <script defer src="explore.js?v=20261202-question-first"></script>
+  <script defer src="/page-views.js"></script>
 </head>
 <body class="home">
   <a class="home-skip" href="#questions">Skip to the questions</a>
