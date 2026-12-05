@@ -116,6 +116,22 @@ test("the browser engine runs in one verified worker bundle", () => {
   assert.match(workbenchHTML, /Open support and diagnostics/);
 });
 
+test("the browser bundle pins the same complete pipeline source set", () => {
+  const sourceList = (text, name) => {
+    const match = text.match(new RegExp(`const ${name} = \\[(\\s|.)*?\\];`));
+    assert.ok(match, `${name} is declared`);
+    return match[0].replace(/\s+/g, "");
+  };
+  assert.equal(sourceList(pyodideJS, "SOURCE_FILES"), sourceList(pyodideWorkerJS, "SOURCE_FILES"));
+  assert.equal(sourceList(pyodideJS, "DATA_FILES"), sourceList(pyodideWorkerJS, "DATA_FILES"));
+  assert.match(pyodideJS, /mathcase\/connect\/guided_loop\.py/);
+  assert.match(pyodideJS, /config\/taste-style-reference-proposal\.json/);
+  const expected = pyodideJS.match(/const WORKER_EXPECTED_SHA256 = "([0-9a-f]{64})"/)[1];
+  const actual = require("node:crypto").createHash("sha256")
+    .update(pyodideWorkerJS, "utf8").digest("hex");
+  assert.equal(expected, actual);
+});
+
 test("all board script cache labels derive from the pinned source and site revisions", () => {
   const revision = pyodideJS.match(/const SOURCE_REVISION = "([0-9a-f]{40})"/)[1];
   for (const script of ["pyodide-engine.js", "pipeline.js", "workbench.js"]) {

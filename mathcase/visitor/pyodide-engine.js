@@ -7,10 +7,10 @@
 window.MathCasePyodide = (() => {
   const PYODIDE_VERSION = "0.26.2";
   const LOAD_TIMEOUT_MS = 45_000;
-  const SOURCE_REVISION = "77ea98ab45aac8d95166587eba278c0ad522ac38";
+  const SOURCE_REVISION = "10b49056c5882806c0d7b8a0cb3c0cf609bc6374";
   const SOURCE_ROOT = `https://raw.githubusercontent.com/DarthCeltic/MathCase/${SOURCE_REVISION}`;
   const WORKER_URL = new URL("pyodide-worker.js", document.baseURI).href;
-  const WORKER_EXPECTED_SHA256 = "6e5517852124b3e7008d903eed3144467e16b00197a1f1c2811ef72c7d94305c";
+  const WORKER_EXPECTED_SHA256 = "1e360fb67898d6f988171857053c1f43acb7d980fe874706645094893d386b59";
   const SOURCE_FILES = [
     "mathcase/__init__.py", "mathcase/case.py", "mathcase/connect/__init__.py",
     "mathcase/connect/catalog.py", "mathcase/connect/claim_labels.py", "mathcase/connect/calculus.py",
@@ -25,9 +25,12 @@ window.MathCasePyodide = (() => {
     "mathcase/connect/quadratic_roots.py", "mathcase/connect/receipt_adapter.py",
     "mathcase/connect/receipt_tools.py", "mathcase/connect/recorded_lean.py",
     "mathcase/connect/registered_replay.py", "mathcase/connect/registry.py",
-    "mathcase/connect/research_evidence.py"
+    "mathcase/connect/research_evidence.py", "mathcase/connect/guided_loop.py"
   ];
-  const DATA_FILES = ["reproduction/CASE_BRIDGE.json", "reproduction/CASE_REGISTRY.json"];
+  const DATA_FILES = [
+    "reproduction/CASE_BRIDGE.json", "reproduction/CASE_REGISTRY.json",
+    "config/taste-style-reference-proposal.json"
+  ];
   const ALL_FILES = [...SOURCE_FILES, ...DATA_FILES];
   const state = {
     status: "NOT_LOADED", pyodideVersion: PYODIDE_VERSION, sourceRevision: SOURCE_REVISION,

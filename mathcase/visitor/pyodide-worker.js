@@ -19,9 +19,12 @@ const SOURCE_FILES = [
   "mathcase/connect/quadratic_roots.py", "mathcase/connect/receipt_adapter.py",
   "mathcase/connect/receipt_tools.py", "mathcase/connect/recorded_lean.py",
   "mathcase/connect/registered_replay.py", "mathcase/connect/registry.py",
-  "mathcase/connect/research_evidence.py"
+    "mathcase/connect/research_evidence.py", "mathcase/connect/guided_loop.py"
 ];
-const DATA_FILES = ["reproduction/CASE_BRIDGE.json", "reproduction/CASE_REGISTRY.json"];
+const DATA_FILES = [
+  "reproduction/CASE_BRIDGE.json", "reproduction/CASE_REGISTRY.json",
+  "config/taste-style-reference-proposal.json"
+];
 const ALL_FILES = [...SOURCE_FILES, ...DATA_FILES];
 let pyodide = null;
 let runtime = null;
