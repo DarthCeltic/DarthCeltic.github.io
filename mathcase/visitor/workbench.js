@@ -57,13 +57,20 @@ function readCase(value) {
   item.notes = typeof item.notes === "string" ? item.notes : "";
   item.formalTarget = typeof item.formalTarget === "string" ? item.formalTarget : "";
   item.theoremName = typeof item.theoremName === "string" ? item.theoremName : "";
+  // New pipeline claims keep an automatic short name until the visitor edits
+  // it.  Older records without this marker retain their explicit title.
+  item.titleLocked = typeof item.titleLocked === "boolean"
+    ? item.titleLocked : (!item.pipeline && Boolean(item.title.trim()));
   item.receipt = normalizeStoredReceipt(item.receipt);
   return item;
 }
 
 function newCase(title = "", statement = "", source = "", filename = "", formalTarget = "", theoremName = "") {
   const id = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
-  return { id, title, statement, notes: "", formalTarget, theoremName, source, filename, receipt: null };
+  return {
+    id, title, titleLocked: Boolean(title.trim()), statement, notes: "", formalTarget,
+    theoremName, source, filename, receipt: null
+  };
 }
 
 function save(item) {
@@ -675,7 +682,8 @@ async function startLocalPipeline() {
     }
     const shortTitle = claim.replace(/\s+/gu, " ").split(/(?<=[.?!])\s/u)[0].slice(0, 60);
     const changes = {
-      title: destination.pipeline ? destination.title : shortTitle,
+      title: destination.titleLocked ? destination.title : shortTitle,
+      titleLocked: Boolean(destination.titleLocked),
       statement: claim,
       pipeline: state
     };
@@ -1148,7 +1156,7 @@ elements.cases.addEventListener("click", (event) => {
 });
 
 elements["case-title"].addEventListener("input", () => {
-  updateCase(activeId, { title: elements["case-title"].value, filename: "" });
+  updateCase(activeId, { title: elements["case-title"].value, titleLocked: true, filename: "" });
   renderCases();
   updateActions();
 });

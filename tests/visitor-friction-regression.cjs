@@ -146,6 +146,13 @@ test("the public about page explains how a non-developer adds MathCase to chat",
   assert.match(aboutHTML, /cost and consent screen/);
 });
 
+test("automatic board titles follow the latest question unless the visitor edits the title", () => {
+  assert.match(workbenchJS, /titleLocked = typeof item\.titleLocked === "boolean"/);
+  assert.match(workbenchJS, /title: destination\.titleLocked \? destination\.title : shortTitle/);
+  assert.match(workbenchJS, /titleLocked: Boolean\(destination\.titleLocked\)/);
+  assert.match(workbenchJS, /titleLocked: true, filename: ""/);
+});
+
 test("value questions show their expression and value", () => {
   const pipelineJS = fs.readFileSync(path.join(root, "visitor/pipeline.js"), "utf8");
   assert.match(pipelineJS, /headline: formalization\.plain_answer \|\| "Checked result available"/);
