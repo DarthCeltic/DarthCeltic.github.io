@@ -84,6 +84,9 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchHTML, /id="pipeline-answer-note"/);
   assert.match(workbenchHTML, /id="pipeline-answer-help"/);
   assert.match(workbenchJS, /does not decide what your question means/);
+  assert.match(workbenchJS, /const explanation = String\(state\.teaching/);
+  assert.match(workbenchJS, /questions\.slice\(0, 2\)/);
+  assert.match(workbenchJS, /I couldn’t read a unique exact calculation/);
   assert.match(roadmapHTML, /Read the public wiki/);
   assert.match(showcaseCSS, /font: 400 clamp\(1\.8rem, 3vw, 2\.75rem\)/);
 });

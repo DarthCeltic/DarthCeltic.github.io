@@ -314,10 +314,21 @@ function renderPipeline(state) {
   }
   if (elements["pipeline-answer-help"]) {
     const declined = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
+    const questions = Array.isArray(state.questions)
+      ? state.questions.filter((question) => !/^Run (the|the generated) /u.test(question))
+      : [];
     elements["pipeline-answer-help"].hidden = !declined;
-    elements["pipeline-answer-help"].textContent = declined
-      ? "I couldn’t read a unique exact calculation from that wording. Try: “What is 3/4 + 1/8?” or “Is 97 a prime number?”"
-      : "";
+    if (declined) {
+      const explanation = String(state.teaching || "").trim()
+        || "I couldn’t read a unique exact calculation from that wording.";
+      const rewordings = questions.slice(0, 2).map((question) => `“${question}”`);
+      elements["pipeline-answer-help"].textContent = [
+        explanation,
+        rewordings.length ? `Try: ${rewordings.join(" Or ")}` : "Try: “What is 3/4 + 1/8?” Or “Is 97 a prime number?”"
+      ].join(" ");
+    } else {
+      elements["pipeline-answer-help"].textContent = "";
+    }
   }
   const related = elements["pipeline-related"];
   related.hidden = state.related !== "prime" && state.related !== "fraction";
@@ -370,9 +381,6 @@ function renderPipeline(state) {
       ? "Uses the Lean helper on your computer."
       : "Opens the free online Lean editor below.";
   }
-  const questions = Array.isArray(state.questions)
-    ? state.questions.filter((question) => !/^Run (the|the generated) /u.test(question))
-    : [];
   elements["pipeline-questions"].replaceChildren(...questions.map((question) => {
     const li = document.createElement("li"); li.textContent = question; return li;
   }));
