@@ -96,6 +96,20 @@ def expected_visible_answer(row: dict) -> str | None:
         if _value_question(question):
             return f"{_question_expression(question)} = {result['right']}"
         equal = result["left"] == result["right"]
+        if re.search(r"\btimes\b|\bx\b|\*", question, flags=re.IGNORECASE):
+            expression = re.sub(r"^\s*is\s+", "", question, flags=re.IGNORECASE)
+            expression = re.sub(
+                r"\s+(?:equals?(?:\s+to)?|is\s+equal\s+to)\s+",
+                " = ",
+                expression,
+                flags=re.IGNORECASE,
+            ).rstrip(" ?.! ")
+            if "=" in expression:
+                lhs, rhs = expression.split("=", 1)
+                lhs = re.sub(r"\s+times\s+", " × ", lhs, flags=re.IGNORECASE)
+                lhs = re.sub(r"(?<=\d)\s+x\s+(?=[+-]?\d)", " × ", lhs, flags=re.IGNORECASE)
+                lhs = lhs.replace("*", "×")
+                return f"{'True' if equal else 'False'} — {lhs.strip()} {'=' if equal else '≠'} {rhs.strip()}"
         return f"{'True' if equal else 'False'} — {result['left']} {'=' if equal else '≠'} {result['right']}"
     if isinstance(result, list) and all(isinstance(item, str) for item in result):
         return "Roots: " + " and ".join(result)
@@ -122,6 +136,17 @@ def expected_visible_answer(row: dict) -> str | None:
             amount = tokens[-1].rstrip("?.") if tokens else ""
             return f"{percent}% of {amount} = {value}"
         if "average" in lowered or "mean" in lowered:
+            values_match = re.search(r"(?:average|mean)\s+of\s+(.+?)[?!.]?$", question, flags=re.IGNORECASE)
+            if values_match:
+                values = [part.strip() for part in re.split(r",|\band\b", values_match.group(1), flags=re.IGNORECASE) if part.strip()]
+                if values:
+                    if len(values) == 1:
+                        value_text = values[0]
+                    elif len(values) == 2:
+                        value_text = " and ".join(values)
+                    else:
+                        value_text = ", ".join(values[:-1]) + " and " + values[-1]
+                    return f"Mean of {value_text} = {value}"
             return f"Mean: {value}"
         if "convert" in lowered or "miles" in lowered or "kilometer" in lowered:
             parts = question.rstrip("?.").split()
