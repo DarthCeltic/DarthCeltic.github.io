@@ -71,7 +71,7 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchHTML, /id="pipeline-claim"/);
   assert.match(workbenchHTML, /id="pipeline-run"[^>]*>Check my question/);
   assert.match(workbenchHTML, /no provider and no paid credits/);
-  assert.match(workbenchHTML, /counts as verified only after Lean accepts it/);
+  assert.doesNotMatch(workbenchHTML, /class="pipeline-boundary"/);
   assert.match(workbenchJS, /function decodePipelineShare()/);
   assert.match(workbenchJS, /function startLocalPipeline()/);
   assert.match(workbenchJS, /shared_link_opened/);
@@ -85,7 +85,8 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchHTML, /id="pipeline-answer-help"/);
   assert.match(workbenchJS, /does not decide what your question means/);
   assert.match(workbenchJS, /const explanation = String\(state\.teaching/);
-  assert.match(workbenchJS, /questions\.slice\(0, 2\)/);
+  assert.match(workbenchJS, /const clarifications = questions/);
+  assert.match(workbenchJS, /const typeable = questions/);
   assert.match(workbenchJS, /I couldn’t read a unique exact calculation/);
   assert.match(roadmapHTML, /Read the public wiki/);
   assert.match(showcaseCSS, /font: 400 clamp\(1\.8rem, 3vw, 2\.75rem\)/);

@@ -321,11 +321,20 @@ function renderPipeline(state) {
     if (declined) {
       const explanation = String(state.teaching || "").trim()
         || "I couldn’t read a unique exact calculation from that wording.";
-      const rewordings = questions.slice(0, 2).map((question) => `“${question}”`);
-      elements["pipeline-answer-help"].textContent = [
-        explanation,
-        rewordings.length ? `Try: ${rewordings.join(" Or ")}` : "Try: “What is 3/4 + 1/8?” Or “Is 97 a prime number?”"
-      ].join(" ");
+      const clarifications = questions
+        .filter((question) => /\?\s*$/u.test(String(question).trim()))
+        .slice(0, 2)
+        .map((question) => `“${question}”`);
+      const typeable = questions
+        .filter((question) => !/\?\s*$/u.test(String(question).trim()))
+        .slice(0, 2)
+        .map((question) => `“${question}”`);
+      const parts = [explanation, ...clarifications];
+      if (typeable.length) parts.push(`Try: ${typeable.join(" Or ")}`);
+      if (!clarifications.length && !typeable.length) {
+        parts.push("Try: “What is 3/4 + 1/8?” Or “Is 97 a prime number?”");
+      }
+      elements["pipeline-answer-help"].textContent = parts.join(" ");
     } else {
       elements["pipeline-answer-help"].textContent = "";
     }
