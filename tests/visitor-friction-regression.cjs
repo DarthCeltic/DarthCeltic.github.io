@@ -121,9 +121,8 @@ test("the public about page explains how a non-developer adds MathCase to chat",
 
 test("value questions show their expression and value", () => {
   const pipelineJS = fs.readFileSync(path.join(root, "visitor/pipeline.js"), "utf8");
-  assert.match(pipelineJS, /function isValueQuestion\(formalization\)/);
-  assert.match(pipelineJS, /arithmeticQuestionText\(formalization, receipt\)/);
-  assert.match(pipelineJS, /return claim[\s\S]*replace\(\/\\s\*=\\s\*\/gu, " = "\)/);
+  assert.match(pipelineJS, /headline: formalization\.plain_answer \|\| "Checked result available"/);
+  assert.doesNotMatch(pipelineJS, /(?:plainAnswer|legacyReceiptProjection)\(/);
 });
 
 test("the narrow first screen keeps the guide and board actions in a readable order", () => {

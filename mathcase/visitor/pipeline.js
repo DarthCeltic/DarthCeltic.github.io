@@ -43,94 +43,6 @@ window.MathCasePipeline = (() => {
     }
     return {};
   }
-  function fractionText(value) {
-    if (!value || typeof value !== "object" || value.numerator === undefined || value.denominator === undefined) {
-      return String(value ?? "");
-    }
-    const numerator = String(value.numerator);
-    const denominator = String(value.denominator);
-    return denominator === "1" ? numerator : `${numerator}/${denominator}`;
-  }
-  function decimalText(value) {
-    if (!value || typeof value !== "object") return String(value ?? "");
-    const numerator = Number(value.numerator);
-    const denominator = Number(value.denominator);
-    if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) return fractionText(value);
-    const rendered = (numerator / denominator).toFixed(5).replace(/0+$/u, "").replace(/\.$/u, "");
-    return rendered || "0";
-  }
-  function resultText(value) {
-    if (value && typeof value === "object") {
-      if (value.numerator !== undefined && value.denominator !== undefined) return fractionText(value);
-      if (value.coefficient) return `${fractionText(value.coefficient)}π`;
-      if (value.left !== undefined && value.right !== undefined) return `${value.left} = ${value.right}`;
-    }
-    return String(value ?? "");
-  }
-  function isValueQuestion(formalization) {
-    const words = String(formalization?.original_words || formalization?.native_inputs?.claim || "").trim();
-    return /^(?:what|how much|compute|calculate|evaluate)\b/i.test(words);
-  }
-  function arithmeticQuestionText(formalization, receipt) {
-    const claim = String(receipt.normalized_claim || formalization?.native_inputs?.claim || "").trim();
-    if (!claim) return `${receipt.left} = ${receipt.right}`;
-    return claim
-      .replace(/\s+/gu, " ")
-      .replace(/\s*=\s*/gu, " = ")
-      .trim();
-  }
-  function plainAnswer(formalization, receipt, claim) {
-    const schema = String(receipt.schema || "");
-    const operation = receipt.operation;
-    if (receipt.verdict === "PARITY_VERIFIED") {
-      return "True \u2014 the sum of two odd numbers is even";
-    }
-    if (receipt.verdict === "PARITY_CLAIM_FALSE") {
-      return "False \u2014 the sum of two odd numbers is not always even";
-    }
-    if (receipt.left !== undefined && receipt.right !== undefined &&
-        (schema.includes("rational-equality") || String(receipt.verdict || "").startsWith("ARITHMETIC_"))) {
-      const equal = receipt.verdict === "ARITHMETIC_TRUE";
-      const valueContext = formalization?.original_words
-        ? formalization
-        : { ...formalization, original_words: claim };
-      if (isValueQuestion(valueContext)) return arithmeticQuestionText(valueContext, receipt);
-      return `${equal ? "True" : "False"} \u2014 ${receipt.left} ${equal ? "=" : "\u2260"} ${receipt.right}`;
-    }
-    if (Array.isArray(receipt.roots)) return `Roots: ${receipt.roots.join(" and ")}`;
-    if (Array.isArray(receipt.factors)) {
-      const input = receipt.input?.n || formalization.native_inputs?.n || "the number";
-      const factors = receipt.factors.map((factor) => {
-        const prime = String(factor.prime);
-        return Number(factor.exponent) === 1 ? prime : `${prime}^${factor.exponent}`;
-      }).join(" × ");
-      return `${input} = ${factors}`;
-    }
-    const probability = receipt.exact_probability || (schema.includes("binomial-probability") ? receipt.result : null);
-    if (probability) return `Probability: ${fractionText(probability)}`;
-    const input = receipt.arguments || receipt.input || formalization.native_inputs?.arguments || {};
-    if (operation === "is_prime") {
-      return `${receipt.result ? "True" : "False"} — ${input.n} is ${receipt.result ? "" : "not "}prime`;
-    }
-    if (operation === "is_composite") {
-      return `${receipt.result ? "True" : "False"} — ${input.n} is ${receipt.result ? "" : "not "}composite`;
-    }
-    if (operation === "is_divisible") {
-      return `${receipt.result ? "True" : "False"} — ${input.a} is ${receipt.result ? "" : "not "}divisible by ${input.b}`;
-    }
-    if (operation === "integer_sqrt") return `√${input.n} = ${receipt.result}`;
-    if (operation === "factorial") return `${input.n}! = ${receipt.result}`;
-    if (operation === "choose") return `Choices: ${receipt.result}`;
-    if (operation === "gcd" || operation === "lcm") return `${operation}(${input.a}, ${input.b}) = ${receipt.result}`;
-    if (operation === "percent") return `${input.percent}% of ${input.amount} = ${fractionText(receipt.result)}`;
-    if (operation === "mean") return `Mean: ${fractionText(receipt.result)}`;
-    if (operation === "circle_area") return `Area: ${resultText(receipt.result)}`;
-    if (operation === "unit_convert") {
-      return `${input.value} ${input.from_unit} = ${decimalText(receipt.result)} ${input.to_unit}`;
-    }
-    if (receipt.result !== undefined) return `Result: ${resultText(receipt.result)}`;
-    return "Checked result available";
-  }
   function guidanceFor(formalization, data) {
     const raw = formalization.ai_guidance || data.ai_guidance;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return AI_GUIDANCE;
@@ -168,12 +80,12 @@ window.MathCasePipeline = (() => {
     const receipt = formalization.native_receipt;
     const verdict = formalization.deterministic_verdict || "NOT_INTERPRETED";
     const answer = receipt
-      ? { headline: plainAnswer(formalization, receipt, pipeline.claim), rows: [
+      ? { headline: formalization.plain_answer || "Checked result available", rows: [
         ["Verdict code", verdict],
         ["Receipt SHA-256", receipt.receipt_sha256 || ""],
         ["Case", formalization.native_case_id || "typed connector"]
       ] }
-      : { headline: formalization.formal_target ? "Ready to check with Lean" : "Needs your interpretation", rows: formalization.formal_target ? [["Statement to check", formalization.formal_target]] : [] };
+      : { headline: formalization.plain_answer || (formalization.formal_target ? "Ready to check with Lean" : "Needs your interpretation"), rows: formalization.formal_target ? [["Statement to check", formalization.formal_target]] : [] };
     const guidance = data.question_guidance || {};
     return {
       ...pipeline, schema: pipeline.schema || "mathcase-plain-pipeline-browser-v2",
