@@ -34,7 +34,8 @@
             <tr><th scope="row">exact arithmetic</th><td>Answers</td><td>What is 2 + 2?<br>Is 7 times 8 equal to 54?</td><td>bounded-concrete-math and decimal-rational receipt replay</td><td>finite exact integers and decimals; unsupported notation declines</td></tr>
             <tr><th scope="row">number properties</th><td>Answers</td><td>Is 91 prime?<br>What is the gcd of 84 and 126?<br>What is 15% of 80?</td><td>typed bounded-concrete-math receipt</td><td>allowlisted finite inputs and exact integer arithmetic</td></tr>
             <tr><th scope="row">roots and factors</th><td>Answers</td><td>What is the square root of 144?<br>Factor 1001</td><td>integer and quadratic root/factor receipts</td><td>whole-number roots and bounded integer factorization only</td></tr>
-            <tr><th scope="row">geometry basics</th><td>Answers</td><td>What is the area of a circle with radius 3?<br>Check a right-triangle midpoint</td><td>exact coefficient-of-pi and midpoint checkers</td><td>typed dimensions or coordinates; no unit inference</td></tr>
+            <tr><th scope="row">circle area</th><td>Answers</td><td>What is the area of a circle with radius 3?<br>Find the area of a circle with radius 3.<br>Calculate the area of a circle of radius 3.<br>A circle has radius 3. What is its area?<br>Circle area for radius 3?</td><td>exact coefficient-of-pi receipt and replay</td><td>typed nonnegative radius; pi stays symbolic and units are not inferred</td></tr>
+            <tr><th scope="row">triangle midpoint</th><td>Recognised, not yet checkable</td><td>Check a right-triangle midpoint</td><td>typed coordinate midpoint checker is available through MCP</td><td>plain-language route needs the three integer-coordinate points before checking</td></tr>
             <tr><th scope="row">probability</th><td>Answers</td><td>What is the probability of exactly two heads in three coin flips?</td><td>finite binomial probability receipt</td><td>finite independent-trial models with stated assumptions</td></tr>
             <tr><th scope="row">symbolic polynomial calculus</th><td>Answers</td><td>What is the derivative of x^3?</td><td>bounded polynomial coefficient differentiation receipt</td><td>finite integer-coefficient polynomials; no arbitrary expressions</td></tr>
             <tr><th scope="row">linear inequalities</th><td>Recognised, not yet checkable</td><td>If x &lt; 5 and y &lt; 3, is x + y &lt; 8 for integers?</td><td>linear SMT checker is available for typed bounds</td><td>plain-language route asks for explicit domain/bounds before checking</td></tr>
@@ -49,7 +50,7 @@
       <h2>What happens when a row is not ready?</h2>
       <p>MathCase does not guess. It names the kind of question, tells you the missing input, and gives an example that works. Open problems go to Explore with the evidence limit stated beside the run.</p>
       <p class="file-location">Engine source: <!-- coverage-source:generated:start -->
-          <code>10b49056c5882806c0d7b8a0cb3c0cf609bc6374</code> · <code>mathcase/connect/coverage.py</code>
+          <code>b97957d1fb67d848950d27a44a250bbec061cb0c</code> · <code>mathcase/connect/coverage.py</code>
           <!-- coverage-source:generated:end --> · MCP tool: <code>mathcase_get_coverage</code></p>
     </section>
   </main>
