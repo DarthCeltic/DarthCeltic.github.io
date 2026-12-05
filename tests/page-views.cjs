@@ -63,6 +63,18 @@ test("respects privacy signals and excludes local previews and other hosts", () 
 
 test("pages that promise no network connections do not load the counter", () => {
   const root = path.join(__dirname, "..");
+  const notCounted = new Map([
+    ["mathcase/provider-consent.html", "consent form is intentionally offline before a provider is selected"],
+    ["mathcase/visitor/classroom.html", "offline assignment handout; no analytics or network by design"],
+    ["mathcase/visitor/kit-order.html", "offline teaching case; no analytics or network by design"],
+    ["mathcase/visitor/lab.html", "offline teaching case; no analytics or network by design"],
+    ["mathcase/visitor/lesson.html", "offline teaching case; no analytics or network by design"],
+    ["mathcase/visitor/midpoint.html", "offline teaching case; no analytics or network by design"],
+    ["mathcase/visitor/model-workflow.html", "offline teaching case; no analytics or network by design"],
+    ["mathcase/visitor/prime-envelope.html", "offline teaching case; no analytics or network by design"],
+    ["mathcase/visitor/study-lab.html", "offline teaching case; no analytics or network by design"],
+    ["mathcase/visitor/teacher-guide.html", "offline teaching case; no analytics or network by design"],
+  ]);
   const pages = [];
   const walk = dir => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -76,10 +88,12 @@ test("pages that promise no network connections do not load the counter", () => 
   let counted = 0;
   for (const page of pages) {
     const html = fs.readFileSync(page, "utf8");
+    const relative = path.relative(root, page).replaceAll(path.sep, "/");
     const loads = html.includes('src="/page-views.js"');
     const policy = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1];
-    if (policy && policy.includes("connect-src 'none'")) {
+    if (notCounted.has(relative)) {
       assert.equal(loads, false, page);
+      assert.match(policy || "", /connect-src\s+'none'/, `${relative}: ${notCounted.get(relative)}`);
       continue;
     }
     assert.equal(loads, true, page);
@@ -90,6 +104,9 @@ test("pages that promise no network connections do not load the counter", () => 
       assert.match(policy, /script-src[^;]*https:\/\/cloud\.umami\.is\/script\.js/, page);
       assert.match(policy, /connect-src[^;]*https:\/\/gateway\.umami\.is\/api\/send/, page);
     }
+  }
+  for (const [relative] of notCounted) {
+    assert.ok(pages.some(page => path.relative(root, page).replaceAll(path.sep, "/") === relative), `not-counted page missing: ${relative}`);
   }
   assert.ok(counted > 0);
 });
