@@ -304,6 +304,21 @@ function renderPipeline(state) {
     rows: state.formalTarget ? [["Statement to check", state.formalTarget]] : []
   };
   elements["pipeline-answer-headline"].textContent = answer.headline;
+  const hasReceipt = Boolean(state.nativeReceipt || state.receipt || state.deterministicVerdict === "NATIVE_CHECKED");
+  if (elements["pipeline-answer-note"]) {
+    elements["pipeline-answer-note"].textContent = hasReceipt
+      ? "Checked: exact arithmetic. Not checked: a Lean kernel proof for this statement yet."
+      : state.status === "ENGINE_UNAVAILABLE"
+        ? "Nothing was checked because the browser engine is unavailable."
+        : "Review the interpretation before treating this as an answer.";
+  }
+  if (elements["pipeline-answer-help"]) {
+    const declined = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
+    elements["pipeline-answer-help"].hidden = !declined;
+    elements["pipeline-answer-help"].textContent = declined
+      ? "I couldn’t read a unique exact calculation from that wording. Try: “What is 3/4 + 1/8?” or “Is 97 a prime number?”"
+      : "";
+  }
   const related = elements["pipeline-related"];
   related.hidden = state.related !== "prime" && state.related !== "fraction";
   if (!related.hidden) {
@@ -323,6 +338,10 @@ function renderPipeline(state) {
     return [dt, dd];
   }));
   elements["pipeline-answer-rows"].hidden = !(answer.rows || []).length;
+  if (elements["pipeline-answer-details"]) {
+    elements["pipeline-answer-details"].hidden = !(answer.rows || []).length;
+    elements["pipeline-answer-details"].open = false;
+  }
   // Older shares may carry a stale topic, and compact shares omit it. Derive
   // the displayed fallback from the original words without rerunning the case.
   const topic = state.problemCategory ? state : window.MathCasePipeline.topicFromClaim(state.claim || "");
@@ -337,7 +356,7 @@ function renderPipeline(state) {
       }
       if (status === "LOADING") return " Browser Python is loading; the first check takes a few seconds.";
       if (status === "FAILED" || status === "NOT_LOADED") return " Browser Python is unavailable; nothing was checked.";
-      return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} is ready; no receipt was produced.`;
+      return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} loaded; no receipt was produced.`;
     })() : "";
     elements["pipeline-case-meta"].textContent = state.formalTarget
       ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.${engine}`
@@ -371,9 +390,7 @@ function renderPipeline(state) {
     const li = document.createElement("li"); li.textContent = step; return li;
   }));
   const ai = state.aiGuidance && typeof state.aiGuidance === "object" ? state.aiGuidance : null;
-  elements["pipeline-ai-guidance"].textContent = ai
-    ? `${ai.role || "Helper for the person, not a judge"}. Preserve: ${(ai.mustPreserve || ai.must_preserve || []).join(", ")}. It may: ${(ai.mayDo || ai.may_do || []).join(", ")}. It must not: ${(ai.mustNotDo || ai.must_not_do || []).join(", ")}.`
-    : "Keep the original words and assumptions visible to any AI helping with the next step.";
+  elements["pipeline-ai-guidance"].textContent = "MathCase keeps your wording and assumptions visible. It may ask for missing information or suggest a check; it does not decide what your question means or call an answer verified without a receipt.";
   const events = Array.isArray(state.events) ? state.events : [];
   elements["pipeline-events"].textContent = events.length
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")

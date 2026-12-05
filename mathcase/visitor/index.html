@@ -18,9 +18,9 @@
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
   <script defer src="fraction-receipt.js?v=20261202-share"></script>
-  <script defer src="pyodide-engine.js?v=20261205-release-66f1e6cb-r4"></script>
-  <script defer src="pipeline.js?v=20261205-release-66f1e6cb-r4"></script>
-  <script defer src="workbench.js?v=20261205-release-66f1e6cb-r4"></script>
+  <script defer src="pyodide-engine.js?v=20261205-worker-5a4e3e78667a-r1"></script>
+  <script defer src="pipeline.js?v=20261205-worker-5a4e3e78667a-r1"></script>
+  <script defer src="workbench.js?v=20261205-worker-5a4e3e78667a-r1"></script>
   <script defer src="/page-views.js"></script>
 </head>
 <body>
@@ -77,8 +77,13 @@
           <section class="pipeline-answer" aria-labelledby="pipeline-answer-headline">
             <p class="pipeline-answer-label">Answer</p>
             <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
+            <p id="pipeline-answer-note" class="pipeline-answer-note" role="status"></p>
             <p id="pipeline-case-meta" class="pipeline-case-meta"></p>
-            <dl id="pipeline-answer-rows" class="pipeline-answer-rows"></dl>
+            <p id="pipeline-answer-help" class="pipeline-answer-help" hidden></p>
+            <details id="pipeline-answer-details" class="pipeline-answer-details">
+              <summary>Show checking details</summary>
+              <dl id="pipeline-answer-rows" class="pipeline-answer-rows"></dl>
+            </details>
             <a id="pipeline-related" href="lesson.html" hidden>Open the worked example</a>
             <p id="pipeline-lean-verdict" class="pipeline-lean-verdict" role="status" aria-live="polite" hidden></p>
             <div id="pipeline-lean-download" class="pipeline-answer-actions" hidden>
@@ -351,6 +356,11 @@
       </details>
     </aside>
   </main>
+<details class="visitor-support">
+  <summary>Support</summary>
+  <p>If the browser engine does not load, MathCase checks nothing. Read the public diagnostics and pinned replay notes before retrying.</p>
+  <a href="../diagnostics.html#browser-engine">Open support and diagnostics</a>
+</details>
 <footer><nav aria-label="Footer"><a href="../archive/">Archive</a></nav></footer>
 </body>
 </html>

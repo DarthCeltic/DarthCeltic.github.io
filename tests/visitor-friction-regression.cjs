@@ -8,8 +8,10 @@ const classroomJS = fs.readFileSync(path.join(root, "visitor/classroom.js"), "ut
 const classroomCSS = fs.readFileSync(path.join(root, "visitor/tools.css"), "utf8");
 const triangleJS = fs.readFileSync(path.join(root, "triangle-game.js"), "utf8");
 const workbenchHTML = fs.readFileSync(path.join(root, "visitor/index.html"), "utf8");
+const aboutHTML = fs.readFileSync(path.join(root, "about.html"), "utf8");
 const workbenchJS = fs.readFileSync(path.join(root, "visitor/workbench.js"), "utf8");
 const pyodideJS = fs.readFileSync(path.join(root, "visitor/pyodide-engine.js"), "utf8");
+const pyodideWorkerJS = fs.readFileSync(path.join(root, "visitor/pyodide-worker.js"), "utf8");
 const roadmapHTML = fs.readFileSync(path.join(root, "roadmap.html"), "utf8");
 const showcaseCSS = fs.readFileSync(path.join(root, "showcase.css"), "utf8");
 
@@ -78,20 +80,43 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(pipelineJS, /ENGINE_UNAVAILABLE/);
   assert.match(workbenchHTML, /Problem type/);
   assert.match(workbenchHTML, /How MathCase worked it out/);
-  assert.match(workbenchJS, /It must not:/);
+  assert.match(workbenchHTML, /id="pipeline-answer-details"/);
+  assert.match(workbenchHTML, /id="pipeline-answer-note"/);
+  assert.match(workbenchHTML, /id="pipeline-answer-help"/);
+  assert.match(workbenchJS, /does not decide what your question means/);
   assert.match(roadmapHTML, /Read the public wiki/);
   assert.match(showcaseCSS, /font: 400 clamp\(1\.8rem, 3vw, 2\.75rem\)/);
 });
 
 test("the browser engine can retry a failed load without a page reload", () => {
   assert.match(pyodideJS, /const LOAD_TIMEOUT_MS = 45_000/);
-  assert.match(pyodideJS, /state\.status === "FAILED"[\s\S]*state\.status = "NOT_LOADED"/);
+  assert.match(pyodideJS, /state\.status === "FAILED"[\s\S]*resetAfterFailure\(\)/);
+  assert.match(pyodideJS, /function resetAfterFailure\(\)[\s\S]*state\.status = "NOT_LOADED"/);
   assert.match(pyodideJS, /state\.errorCode = ""[\s\S]*firstCheck = true/);
   assert.match(workbenchJS, /checked this claim in \$\{state\.browserEngine\.check_ms\} ms/);
   assert.match(workbenchJS, /first check takes a few seconds/);
   assert.match(workbenchJS, /is unavailable; nothing was checked/);
-  assert.match(workbenchJS, /is ready; no receipt was produced/);
+  assert.match(workbenchJS, /loaded; no receipt was produced/);
   assert.doesNotMatch(workbenchJS, /receipt · \$\{state\.browserEngine\.check_ms \?\? "\?"\}/);
+});
+
+test("the browser engine runs in one verified worker bundle", () => {
+  assert.match(pyodideJS, /new Worker\(workerBlobUrl, \{ type: "module" \}\)/);
+  assert.match(pyodideJS, /WORKER_EXPECTED_SHA256/);
+  assert.match(pyodideJS, /crypto\.subtle\.digest\("SHA-256"/);
+  assert.match(pyodideJS, /pyodide-worker\.js/);
+  assert.match(pyodideWorkerJS, /self\.onmessage/);
+  assert.match(pyodideWorkerJS, /import\(PYODIDE_MODULE_URL\)/);
+  assert.match(pyodideWorkerJS, /from mathcase\.connect\.pipeline import start_pipeline/);
+  assert.match(workbenchHTML, /class="visitor-support"/);
+  assert.match(workbenchHTML, /Open support and diagnostics/);
+});
+
+test("the public about page explains how a non-developer adds MathCase to chat", () => {
+  assert.match(aboutHTML, /id="add-to-chat"/);
+  assert.match(aboutHTML, /https:\/\/mathcase-mcp\.onrender\.com\/mcp/);
+  assert.match(aboutHTML, /no provider call and no paid credits/);
+  assert.match(aboutHTML, /cost and consent screen/);
 });
 
 test("value questions show their expression and value", () => {

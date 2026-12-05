@@ -38,6 +38,17 @@
         <p><a href="visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODk4YmM2ZmQwZjU4ZTI0ZTU0NDlmYzI3NWU1NWEwNzlmNzAzOTU4NmFkNjg0OTViMDIifQ">Check the original sum</a> · <a href="visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MSJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfRkFMU0UiLCJyZWNlaXB0X3NoYTI1NiI6IjJmYjFlMmUxYmY1OGE5NDQ0ZGU3Yjk4YzdiZDg1ZDFlZWY1MDUzN2EwNDEzZGQyODg1ODE3NjlmMTBiYzUxNmUifQ">Check the one-digit change</a></p>
         <p>The hosted MathCase MCP server lets an AI client run the same calculation and return a board link with the inputs and verdict. <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">Connect a client to the hosted MCP server</a>.</p>
       </article>
+      <article class="record-section" id="add-to-chat">
+        <h2>Add MathCase to your chat</h2>
+        <p>You do not need to be a developer or create a MathCase account. Add this server to an MCP-capable chat client, then ask it to check a concrete question; it returns the same exact receipt and board link used here.</p>
+        <ol>
+          <li>Copy the server address <code>https://mathcase-mcp.onrender.com/mcp</code>.</li>
+          <li>In your client’s MCP or custom-connector settings, choose <strong>Add server</strong>, paste the address, and name it <code>mathcase_preview</code>.</li>
+          <li>Ask for an exact check such as “Is 91 prime?” or “What is 3/4 + 1/8?”. Read the assumptions and receipt before sharing the result.</li>
+        </ol>
+        <p>MathCase uses no provider call and no paid credits for this path. It sends the question you submit to the hosted checker. If you later choose an outside AI provider, review the <a href="provider-consent.html">cost and consent screen</a> first; MathCase never asks for your API key.</p>
+        <p><a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">See client-specific setup and the replay boundary</a>.</p>
+      </article>
       <article class="record-section">
         <h2>A model comparison that ended in a tie</h2>
         <p>Would a saved MathCase case help a model write a Collatz predictor and prove it sound? One attempt received the basic definitions. A second also received the saved library interface. Both passed all 4,873 checks and Lean accepted both proofs. One matched pair leaves the size of any benefit on other tasks unknown.</p>

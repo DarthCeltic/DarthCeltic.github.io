@@ -359,6 +359,13 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
 .pipeline-answer { padding: 14px 16px; border: 1px solid #0f5d5a33; border-radius: 10px; background: #fff; box-shadow: 0 1px 0 #0f5d5a14; }
 .pipeline-answer-label { margin: 0 0 2px; color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .pipeline-answer h3 { margin: 0 0 10px; font: 650 clamp(1.2rem, 2.2vw, 1.55rem)/1.25 var(--serif); color: var(--ink); outline: none; }
+.pipeline-answer-note, .pipeline-answer-help { margin: 0 0 8px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.pipeline-answer-help { color: var(--ink); }
+.visitor-support { width: min(calc(100% - 2rem), 72rem); margin: 0 auto 1rem; color: var(--muted); font-size: .82rem; }
+.visitor-support summary { width: fit-content; cursor: pointer; color: var(--muted); }
+.visitor-support p { max-width: 62ch; margin: .4rem 0; }
+.pipeline-answer-details { margin-top: 10px; border-top: 1px solid #dfe5dc; }
+.pipeline-answer-details summary { padding: 8px 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 750; }
 .pipeline-case-meta { margin: 0 0 11px; color: var(--muted); font-size: .84rem; line-height: 1.45; }
 .pipeline-answer-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0; margin: 0; border-top: 1px solid #dfe5dc; }
 .pipeline-answer-rows dt, .pipeline-answer-rows dd { margin: 0; padding: 7px 0; border-bottom: 1px solid #dfe5dc; font-size: .93rem; line-height: 1.4; }

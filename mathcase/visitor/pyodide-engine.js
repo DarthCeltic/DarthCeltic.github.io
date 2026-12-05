@@ -1,15 +1,16 @@
 "use strict";
 
-// One browser engine for the board. The source and host both execute
-// mathcase.connect.pipeline.start_pipeline; the browser has no JS checker
-// fallback. If the pinned Python bundle cannot load, no claim is checked.
+// The board runs the same Python pipeline as source and host inside a worker.
+// The worker itself is fetched, hashed, and then executed from a blob so the
+// browser never falls back to a JavaScript checker when the pinned engine is
+// unavailable.
 window.MathCasePyodide = (() => {
   const PYODIDE_VERSION = "0.26.2";
   const LOAD_TIMEOUT_MS = 45_000;
-  const SOURCE_REVISION = "66f1e6cbb6283a7a17676a34192e7879d9bb02cd";
+  const SOURCE_REVISION = "5a4e3e78667a1e25971f24f6b560d78ad335369f";
   const SOURCE_ROOT = `https://raw.githubusercontent.com/DarthCeltic/MathCase/${SOURCE_REVISION}`;
-  const PYODIDE_MODULE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/pyodide.mjs`;
-  // Transitive Python modules imported by the scoreboard catalog/pipeline.
+  const WORKER_URL = new URL("pyodide-worker.js", document.baseURI).href;
+  const WORKER_EXPECTED_SHA256 = "6e5517852124b3e7008d903eed3144467e16b00197a1f1c2811ef72c7d94305c";
   const SOURCE_FILES = [
     "mathcase/__init__.py", "mathcase/case.py", "mathcase/connect/__init__.py",
     "mathcase/connect/catalog.py", "mathcase/connect/claim_labels.py", "mathcase/connect/calculus.py",
@@ -31,10 +32,16 @@ window.MathCasePyodide = (() => {
   const state = {
     status: "NOT_LOADED", pyodideVersion: PYODIDE_VERSION, sourceRevision: SOURCE_REVISION,
     sourceFiles: ALL_FILES, sourceBytes: 0, downloadedBytes: 0, moduleBytes: null,
-    loadMs: null, firstCheckMs: null, error: "", errorCode: ""
+    workerBytes: null, workerSha256: WORKER_EXPECTED_SHA256, loadMs: null,
+    firstCheckMs: null, error: "", errorCode: "", execution: "web-worker"
   };
   let runtimePromise = null;
+  let worker = null;
+  let workerBlobUrl = "";
+  let workerBytes = 0;
+  let nextRequestId = 0;
   let firstCheck = true;
+  const pending = new Map();
 
   function configuredRoot() {
     return typeof window.MATHCASE_BROWSER_SOURCE_ROOT === "string"
@@ -44,11 +51,22 @@ window.MathCasePyodide = (() => {
     return typeof window.MATHCASE_BROWSER_SOURCE_REVISION === "string"
       ? window.MATHCASE_BROWSER_SOURCE_REVISION : SOURCE_REVISION;
   }
-  async function fetchText(url) {
-    const response = await fetch(url, { cache: "force-cache", credentials: "omit" });
-    if (!response.ok) throw new Error(`Browser engine source HTTP ${response.status}: ${url}`);
+  async function digestText(text) {
+    const bytes = new TextEncoder().encode(text);
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    return Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+  async function fetchWorker() {
+    const response = await fetch(WORKER_URL, { cache: "no-cache", credentials: "same-origin" });
+    if (!response.ok) throw new Error(`Browser engine worker HTTP ${response.status}`);
     const text = await response.text();
-    return { text, bytes: new TextEncoder().encode(text).byteLength };
+    const sha256 = await digestText(text);
+    if (sha256 !== WORKER_EXPECTED_SHA256) {
+      const error = new Error(`Browser engine worker digest ${sha256} did not match the shipped digest.`);
+      error.code = "BROWSER_ENGINE_BUNDLE_MISMATCH";
+      throw error;
+    }
+    return { text, bytes: new TextEncoder().encode(text).byteLength, sha256 };
   }
   function failure(error) {
     const message = error?.message || String(error);
@@ -56,85 +74,127 @@ window.MathCasePyodide = (() => {
     const wrapped = new Error(timeout
       ? `The browser Python engine cold start exceeded ${LOAD_TIMEOUT_MS} ms; MathCase checked nothing.`
       : `The pinned browser Python engine is unavailable; MathCase checked nothing. ${message}`);
-    wrapped.code = timeout ? "BROWSER_ENGINE_LOAD_TIMEOUT" : "BROWSER_ENGINE_UNAVAILABLE";
+    wrapped.code = timeout ? "BROWSER_ENGINE_LOAD_TIMEOUT" : (error?.code || "BROWSER_ENGINE_UNAVAILABLE");
     return wrapped;
+  }
+  function rejectPending(error) {
+    for (const entry of pending.values()) entry.reject(error);
+    pending.clear();
+  }
+  function discardWorker() {
+    if (worker) worker.terminate();
+    if (workerBlobUrl) URL.revokeObjectURL(workerBlobUrl);
+    worker = null;
+    workerBlobUrl = "";
+  }
+  async function ensureWorker() {
+    if (worker) return worker;
+    const bundle = await fetchWorker();
+    workerBytes = bundle.bytes;
+    const blob = new Blob([bundle.text], { type: "text/javascript" });
+    workerBlobUrl = URL.createObjectURL(blob);
+    const candidate = new Worker(workerBlobUrl, { type: "module" });
+    candidate.onmessage = (event) => {
+      const message = event.data || {};
+      const entry = pending.get(message.id);
+      if (!entry) return;
+      pending.delete(message.id);
+      if (message.ok) entry.resolve(message.result);
+      else {
+        const error = new Error(message.error?.message || "The browser engine worker failed.");
+        error.code = message.error?.code || "BROWSER_ENGINE_WORKER_ERROR";
+        entry.reject(error);
+      }
+    };
+    candidate.onerror = (event) => {
+      const error = new Error(event.message || "The browser engine worker failed to start.");
+      error.code = "BROWSER_ENGINE_WORKER_ERROR";
+      rejectPending(error);
+      discardWorker();
+    };
+    worker = candidate;
+    return candidate;
+  }
+  async function request(type, payload = {}) {
+    const candidate = await ensureWorker();
+    return new Promise((resolve, reject) => {
+      const id = ++nextRequestId;
+      const timeoutId = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`PYODIDE_LOAD_TIMEOUT after ${LOAD_TIMEOUT_MS} ms`));
+      }, LOAD_TIMEOUT_MS);
+      pending.set(id, {
+        resolve: (result) => { clearTimeout(timeoutId); resolve(result); },
+        reject: (error) => { clearTimeout(timeoutId); reject(error); }
+      });
+      candidate.postMessage({ id, type, ...payload });
+    });
+  }
+  function resetAfterFailure() {
+    rejectPending(new Error("Browser engine retry started."));
+    discardWorker();
+    state.status = "NOT_LOADED";
+    state.error = "";
+    state.errorCode = "";
+    state.sourceBytes = 0;
+    state.downloadedBytes = 0;
+    state.loadMs = null;
+    state.firstCheckMs = null;
+    firstCheck = true;
   }
   async function load() {
     if (runtimePromise) return runtimePromise;
-    if (state.status === "FAILED") {
-      // A failed fetch/import is recoverable (for example after a transient
-      // network or CDN failure).  Keep the failed diagnostics visible until
-      // the next attempt, but do not require a full page reload.
-      state.status = "NOT_LOADED";
-      state.error = "";
-      state.errorCode = "";
-      state.sourceBytes = 0;
-      state.downloadedBytes = 0;
-      state.loadMs = null;
-      state.firstCheckMs = null;
-      firstCheck = true;
-    }
+    if (state.status === "FAILED") resetAfterFailure();
     const started = performance.now();
     runtimePromise = (async () => {
       state.status = "LOADING";
-      let timeoutId;
       try {
-        const root = configuredRoot();
-        const work = (async () => {
-          const [pyodideModule, ...files] = await Promise.all([
-            import(PYODIDE_MODULE_URL), ...ALL_FILES.map((path) => fetchText(`${root}/${path}`))
-          ]);
-          const pyodide = await pyodideModule.loadPyodide({
-            indexURL: `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`
-          });
-          for (let index = 0; index < files.length; index += 1) {
-            const path = ALL_FILES[index];
-            pyodide.FS.mkdirTree(`/app/${path.slice(0, path.lastIndexOf("/"))}`);
-            pyodide.FS.writeFile(`/app/${path}`, files[index].text);
-          }
-          pyodide.runPython("import os, sys; os.chdir('/app'); sys.path.insert(0, '/app')");
-          pyodide.runPython("import json; from mathcase.connect.pipeline import start_pipeline");
-          state.sourceBytes = files.reduce((sum, file) => sum + file.bytes, 0);
-          state.downloadedBytes = state.sourceBytes;
-          return pyodide;
-        })();
-        const timeout = new Promise((_, reject) => {
-          timeoutId = setTimeout(() => reject(new Error(`PYODIDE_LOAD_TIMEOUT after ${LOAD_TIMEOUT_MS} ms`)), LOAD_TIMEOUT_MS);
-        });
-        const pyodide = await Promise.race([work, timeout]);
+        const result = await request("load", { root: configuredRoot(), revision: configuredRevision() });
         state.loadMs = Math.round(performance.now() - started);
+        state.sourceBytes = result.sourceBytes;
+        state.downloadedBytes = result.sourceBytes + workerBytes;
+        state.workerBytes = workerBytes;
         state.status = "READY";
-        return pyodide;
+        return worker;
       } catch (error) {
         const wrapped = failure(error);
-        state.status = "FAILED"; state.error = wrapped.message; state.errorCode = wrapped.code;
+        state.status = "FAILED";
+        state.error = wrapped.message;
+        state.errorCode = wrapped.code;
         runtimePromise = null;
+        discardWorker();
         throw wrapped;
-      } finally {
-        if (timeoutId) clearTimeout(timeoutId);
       }
     })();
     return runtimePromise;
   }
   async function startPipeline(claim) {
     const started = performance.now();
-    const pyodide = await load();
-    pyodide.globals.set("mathcase_claim", String(claim));
-    const serialized = pyodide.runPython(
-      "json.dumps(start_pipeline(mathcase_claim), ensure_ascii=True, sort_keys=True, separators=(',', ':'), default=str)"
-    );
-    const result = JSON.parse(serialized);
-    const elapsed = Math.round(performance.now() - started);
-    if (firstCheck) { state.firstCheckMs = elapsed; firstCheck = false; }
-    return { ...result, browser_engine: {
-      name: "pyodide", status: state.status, pyodide_version: PYODIDE_VERSION, source_revision: configuredRevision(),
-      source_files: state.sourceFiles, source_bytes: state.sourceBytes, downloaded_bytes: state.downloadedBytes,
-      load_ms: state.loadMs, check_ms: elapsed
-    }};
+    await load();
+    try {
+      const result = await request("pipeline", { claim: String(claim) });
+      const elapsed = Math.round(performance.now() - started);
+      if (firstCheck) { state.firstCheckMs = elapsed; firstCheck = false; }
+      return { ...result, browser_engine: {
+        name: "pyodide", execution: "web-worker", status: state.status,
+        pyodide_version: PYODIDE_VERSION, source_revision: configuredRevision(),
+        source_files: state.sourceFiles, source_bytes: state.sourceBytes,
+        downloaded_bytes: state.downloadedBytes, worker_sha256: WORKER_EXPECTED_SHA256,
+        load_ms: state.loadMs, check_ms: elapsed
+      }};
+    } catch (error) {
+      const wrapped = failure(error);
+      state.status = "FAILED";
+      state.error = wrapped.message;
+      state.errorCode = wrapped.code;
+      runtimePromise = null;
+      discardWorker();
+      throw wrapped;
+    }
   }
   function diagnostics() {
     return { ...state, sourceRevision: configuredRevision(), sourceRoot: configuredRoot(),
-      moduleUrl: PYODIDE_MODULE_URL, sourceFileCount: SOURCE_FILES.length, dataFileCount: DATA_FILES.length };
+      workerUrl: WORKER_URL, sourceFileCount: SOURCE_FILES.length, dataFileCount: DATA_FILES.length };
   }
   return { load, startPipeline, diagnostics };
 })();

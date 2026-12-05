@@ -106,6 +106,13 @@ window.MathCasePipeline = (() => {
     if (operation === "is_prime") {
       return `${receipt.result ? "True" : "False"} — ${input.n} is ${receipt.result ? "" : "not "}prime`;
     }
+    if (operation === "is_composite") {
+      return `${receipt.result ? "True" : "False"} — ${input.n} is ${receipt.result ? "" : "not "}composite`;
+    }
+    if (operation === "is_divisible") {
+      return `${receipt.result ? "True" : "False"} — ${input.a} is ${receipt.result ? "" : "not "}divisible by ${input.b}`;
+    }
+    if (operation === "integer_sqrt") return `√${input.n} = ${receipt.result}`;
     if (operation === "factorial") return `${input.n}! = ${receipt.result}`;
     if (operation === "choose") return `Choices: ${receipt.result}`;
     if (operation === "gcd" || operation === "lcm") return `${operation}(${input.a}, ${input.b}) = ${receipt.result}`;
@@ -122,7 +129,7 @@ window.MathCasePipeline = (() => {
     const raw = formalization.ai_guidance || data.ai_guidance;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return AI_GUIDANCE;
     return {
-      role: raw.role || "bounded proposer and teacher, never an authority",
+      role: raw.role || "MathCase helper",
       mustPreserve: raw.mustPreserve || raw.must_preserve || [],
       mayDo: raw.mayDo || raw.may_do || [],
       mustNotDo: raw.mustNotDo || raw.must_not_do || []
