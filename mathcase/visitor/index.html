@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#122b36">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
   <meta name="description" content="Check a fraction receipt, try a worked proof, or explore an arithmetic question on your MathCase board.">
   <meta property="og:title" content="Your MathCase board">
@@ -67,7 +67,7 @@
           <label for="pipeline-claim">Your question</label>
           <textarea id="pipeline-claim" rows="3" placeholder="Try “Is 91 prime?” or “What is 2 + 2?”"></textarea>
           <div class="pipeline-entry-actions">
-            <button id="pipeline-run" class="welcome-action" type="button">Check my question</button>
+            <button id="pipeline-run" class="welcome-action" type="button" data-umami-event="check-question">Check my question</button>
             <span class="pipeline-input-hint">You can also press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd>. Uses no provider and no paid credits.</span>
           </div>
           <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>

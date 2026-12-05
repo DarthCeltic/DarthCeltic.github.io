@@ -17,18 +17,37 @@ function loadedScripts(url, navigator = {}, window = {}) {
   return scripts;
 }
 
-test("loads one beacon on any page of the public site and disables SPA tracking", () => {
+test("loads both counters on any page of the public site with query, fragment and title withheld", () => {
   for (const path of [
     "/", "/index.html", "/mathcase/reader.html?scope=public#case/example",
     "/mathcase/", "/mathcase/index.html",
     "/mathcase/visitor/", "/mathcase/visitor/index.html", "/mathcase/visitor/?starter=prime#board",
     "/mathcase/scoreboard.html", "/projects/", "/determinex/",
   ]) {
-    const scripts = loadedScripts(site + path);
-    assert.equal(scripts.length, 1);
+    const window = {};
+    const scripts = loadedScripts(site + path, {}, window);
+    assert.equal(scripts.length, 2);
     assert.equal(scripts[0].src, "https://static.cloudflareinsights.com/beacon.min.js");
     assert.equal(JSON.parse(scripts[0].dataset.cfBeacon).spa, false);
     assert.equal(scripts[0].referrerPolicy, "no-referrer");
+    assert.equal(scripts[1].src, "https://cloud.umami.is/script.js");
+    assert.deepEqual({ ...scripts[1].dataset }, {
+      websiteId: "f2aec7ce-4eb8-401f-857f-65e0289bf72a",
+      domains: "darthceltic.github.io",
+      doNotTrack: "true",
+      excludeSearch: "true",
+      excludeHash: "true",
+      beforeSend: "mathcasePageViewFilter",
+    });
+    const sent = window.mathcasePageViewFilter("event", {
+      website: "w", title: "private question",
+      url: site + "/mathcase/visitor/?starter=prime#pipeline=c2VjcmV0",
+      referrer: "https://www.example.com/post?id=7#frag", name: "check-question",
+    });
+    assert.deepEqual({ ...sent }, {
+      website: "w", url: site + "/mathcase/visitor/",
+      referrer: "https://www.example.com/post", name: "check-question",
+    });
   }
 });
 
@@ -68,6 +87,8 @@ test("pages that promise no network connections do not load the counter", () => 
     if (policy) {
       assert.match(policy, /script-src[^;]*https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js/, page);
       assert.match(policy, /connect-src[^;]*https:\/\/cloudflareinsights\.com\/cdn-cgi\/rum/, page);
+      assert.match(policy, /script-src[^;]*https:\/\/cloud\.umami\.is\/script\.js/, page);
+      assert.match(policy, /connect-src[^;]*https:\/\/gateway\.umami\.is\/api\/send/, page);
     }
   }
   assert.ok(counted > 0);

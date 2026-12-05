@@ -11,10 +11,10 @@ const visitor = path.join(__dirname, "..", "mathcase", "visitor");
 const html = fs.readFileSync(path.join(visitor, "index.html"), "utf8");
 const script = fs.readFileSync(path.join(visitor, "workbench.js"), "utf8");
 
-test("the board may reach only the local Lean helper and the page-view endpoint", () => {
+test("the board may reach only the local Lean helper and the two page-view endpoints", () => {
   const policy = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
   const connect = policy.split(";").map((part) => part.trim()).find((part) => part.startsWith("connect-src"));
-  assert.equal(connect, "connect-src http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum");
+  assert.equal(connect, "connect-src http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send");
   assert.match(policy, /frame-src https:\/\/live\.lean-lang\.org/);
 });
 
