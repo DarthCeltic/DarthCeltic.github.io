@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#122b36">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js https://cdn.jsdelivr.net; connect-src http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
   <meta name="description" content="Check a fraction receipt, try a worked proof, or explore an arithmetic question on your MathCase board.">
   <meta property="og:title" content="Your MathCase board">
@@ -18,6 +18,7 @@
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=20261130-board"></script>
   <script defer src="fraction-receipt.js?v=20261202-share"></script>
+  <script defer src="pyodide-engine.js?v=20261205-phase0"></script>
   <script defer src="pipeline.js?v=be3476d0"></script>
   <script defer src="workbench.js?v=20261202-question-entry"></script>
   <script defer src="/page-views.js"></script>

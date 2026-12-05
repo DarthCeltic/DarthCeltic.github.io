@@ -326,9 +326,12 @@ function renderPipeline(state) {
     ? topic.problemCategory + (topic.problemSubcategory ? " · " + topic.problemSubcategory : "")
     : "Not classified yet";
   if (elements["pipeline-case-meta"]) {
+    const engine = state.browserEngine
+      ? ` Browser Python ${state.browserEngine.pyodide_version || "engine"} receipt · ${state.browserEngine.check_ms ?? "?"} ms after load.`
+      : "";
     elements["pipeline-case-meta"].textContent = state.formalTarget
-      ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.`
-      : `Saved to this board · ${category}.`;
+      ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.${engine}`
+      : `Saved to this board · ${category}.${engine}`;
   }
   elements["pipeline-answer-actions"].hidden = !state.formalTarget;
   const localLean = leanHelperRemembered();

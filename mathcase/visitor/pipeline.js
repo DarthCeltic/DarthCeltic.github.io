@@ -555,9 +555,61 @@ window.MathCasePipeline = (() => {
     return state;
   }
 
+  // Equality claims go through the pinned Python v2 checker when the lazy
+  // browser engine is available.  If a browser blocks the free Pyodide CDN,
+  // the existing local review/teaching route remains fail-closed; it never
+  // invents a result or silently upgrades the old receipt schema.
+  async function pythonArithmetic(text) {
+    if (!window.MathCasePyodide || !/[=]|\bequals?\b|\bis\s+equal\s+to\b/iu.test(text)) return null;
+    try {
+      const envelope = await window.MathCasePyodide.checkArithmetic(text);
+      const data = envelope?.data;
+      const receipt = data?.receipt;
+      if (!data || !receipt || typeof data.verdict !== "string") return null;
+      const equal = data.verdict === "ARITHMETIC_TRUE";
+      return {
+        schema: "mathcase-plain-pipeline-v2",
+        claim: text,
+        status: "EXACT_ARITHMETIC_RESULT",
+        problemCategory: "Arithmetic",
+        problemSubcategory: "exact rational equality",
+        deterministicVerdict: data.verdict,
+        answer: {
+          headline: equal ? "True" : "False",
+          rows: [
+            ["Left side", receipt.left],
+            ["Right side", receipt.right],
+            ["Receipt SHA-256", receipt.receipt_sha256]
+          ]
+        },
+        arithmeticReceipt: receipt,
+        browserEngine: envelope.browser_engine,
+        teaching: `The pinned Python checker evaluated both sides as exact rational numbers: left = ${receipt.left}, right = ${receipt.right}. This browser receipt is replayable; it is not a Lean kernel receipt.`,
+        breakdown: [
+          "Finite decimals are converted to exact fractions before evaluation.",
+          `Left side = ${receipt.left}; right side = ${receipt.right}.`,
+          `The Python receipt is ${equal ? "true" : "false"} for this exact wording.`
+        ],
+        questions: ["Does this exact arithmetic reading match what you meant?", "Would changing a digit change the receipt?"],
+        aiGuidance: AI_GUIDANCE,
+        events: [
+          { type: "intake", claim: text },
+          { type: "python_browser_check", source_revision: envelope.browser_engine?.source_revision || "" }
+        ]
+      };
+    } catch {
+      return null;
+    }
+  }
+
   async function start(claim) {
     const text = String(claim || "").trim();
     if (!text || text.length > 4000) throw new Error("Write between 1 and 4000 characters.");
+    const pythonState = await pythonArithmetic(text);
+    if (pythonState) {
+      pythonState.claimSha256 = await digest(text);
+      return pythonState;
+    }
     const numberState = await numberQuestion(text);
     if (numberState) {
       numberState.claimSha256 = await digest(text);
