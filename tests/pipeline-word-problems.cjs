@@ -81,5 +81,5 @@ test("topic labels remain presentation-only", async () => {
   });
   assert.equal(pipeline.topicFromClaim("Can this definite integral be evaluated?").problemCategory, "Calculus");
   assert.equal(pipeline.topicFromClaim("What is 2 + 2?").problemCategory, "Arithmetic");
-  assert.equal(pipeline.topicFromClaim("What happens here?").problemCategory, undefined);
+  assert.equal(pipeline.topicFromClaim("What happens here?").problemCategory, "Not classified yet");
 });

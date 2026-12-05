@@ -151,13 +151,13 @@ function updateClaimReview() {
   const checks = [];
   if (!statement) {
     elements["claim-review-status"].textContent = "Write one plain-language claim first. This is a draft until a saved Lean result says otherwise.";
-    checks.push("Write the objects, assumptions, and conclusion in your own words.");
+    checks.push("Write the objects, conditions, and result in your own words.");
   } else {
     const hasAssumptionCue = /\b(if|given|assume|suppose|for every|for all|whenever|provided)\b|[∀→]/i.test(statement);
     checks.push(hasAssumptionCue
       ? "Possible assumptions are present; check that none are missing."
       : "Add the conditions that must be true before the conclusion follows (for example, “if …” or “for every …”).");
-    checks.push("Check that the sentence says exactly what you want to prove, including the objects and the conclusion.");
+    checks.push("Check that the sentence says exactly what you want to prove, including the quantities and result.");
     if (targetBindingReady(item)) {
       checks.push(item.receipt?.status === "target_accepted"
         ? "A saved receipt says Lean accepted the named theorem for the exact formal target. Compare that target with the sentence above."
@@ -313,7 +313,7 @@ function renderPipeline(state) {
       ? "Checked: exact arithmetic. Not checked: a Lean kernel proof for this statement yet."
       : state.status === "ENGINE_UNAVAILABLE"
         ? "Nothing was checked because the browser engine is unavailable."
-        : "Review the interpretation before treating this as an answer.";
+        : "I need one clear interpretation before I can check this safely.";
   }
   if (elements["pipeline-answer-help"]) {
     const declined = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
@@ -397,7 +397,10 @@ function renderPipeline(state) {
   elements["pipeline-category"].textContent = category;
   elements["pipeline-stage"].textContent = state.status || "Review";
   elements["pipeline-verdict"].textContent = state.deterministicVerdict || "Not interpreted";
-  elements["pipeline-teaching"].textContent = state.teaching || "Review the interpretation before continuing.";
+  elements["pipeline-teaching"].textContent = String(state.teaching || "I need one clear interpretation before I can continue.")
+    .replace(/deterministic pre-check/gi, "exact typed check")
+    .replace(/open formalization/gi, "needs a clearer question")
+    .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result");
   elements["pipeline-claim-hash"].textContent = state.claimSha256 || "Not available";
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
   elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
@@ -749,7 +752,10 @@ function decodePipelineShare() {
       status: formalization.formalization_status === "READY_FOR_LEAN_CHECK" || formalTarget ? "READY_FOR_LEAN_CHECK" : "NEEDS_FORMALIZATION_REVIEW",
       deterministicVerdict: formalization.deterministic_verdict || formalization.deterministicVerdict || "NOT_INTERPRETED",
       formalTarget, leanSource,
-      teaching: formalization.teaching || "Review the interpretation before continuing.",
+      teaching: String(formalization.teaching || "I need one clear interpretation before I can continue.")
+        .replace(/deterministic pre-check/gi, "exact typed check")
+        .replace(/open formalization/gi, "needs a clearer question")
+        .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result"),
       questions: Array.isArray(formalization.questions) ? formalization.questions : [],
       events: [{ type: "shared_link_opened", iteration: 0 }], claimSha256: ""
     };
@@ -1034,7 +1040,16 @@ function restore() {
     selection = localStorage.getItem(selectionKey);
   } catch { /* Save reports when the browser restricts storage. */ }
   if (openLinkedPipeline()) return;
-  const starterID = new URLSearchParams(location.search).get("starter");
+  const params = new URLSearchParams(location.search);
+  const question = params.get("question");
+  if (question && elements["pipeline-claim"]) {
+    elements["pipeline-claim"].value = question;
+    elements["pipeline-entry"]?.setAttribute("open", "");
+    elements["pipeline-claim"].scrollIntoView({ block: "center" });
+    elements["pipeline-claim"].focus({ preventScroll: true });
+    return;
+  }
+  const starterID = params.get("starter");
   if (!location.hash.startsWith("#fraction-receipt=") && Object.hasOwn(starters, starterID)) {
     const starter = starters[starterID];
     const existing = [...cases.values()].find((candidate) =>

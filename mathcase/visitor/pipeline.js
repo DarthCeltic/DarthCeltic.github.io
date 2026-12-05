@@ -41,7 +41,7 @@ window.MathCasePipeline = (() => {
     if (/\b(?:=|equals|plus|times|calculate|compute|evaluate|what\s+is)\b/u.test(text)) {
       return { problemCategory: "Arithmetic", problemSubcategory: "closed exact arithmetic" };
     }
-    return {};
+    return { problemCategory: "Not classified yet", problemSubcategory: "needs a clearer question" };
   }
   function guidanceFor(formalization, data) {
     const raw = formalization.ai_guidance || data.ai_guidance;
@@ -92,7 +92,10 @@ window.MathCasePipeline = (() => {
       pipelineId: pipeline.pipeline_id, problemCategory: formalization.problem_category,
       problemSubcategory: formalization.problem_subcategory, status: pipeline.status,
       deterministicVerdict: verdict, formalTarget: formalization.formal_target || "",
-      leanSource: formalization.lean_source || "", teaching: formalization.teaching || "Review the interpretation before continuing.",
+      leanSource: formalization.lean_source || "", teaching: String(formalization.teaching || "I need one clear interpretation before I can continue.")
+        .replace(/deterministic pre-check/gi, "exact typed check")
+        .replace(/open formalization/gi, "needs a clearer question")
+        .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result"),
       breakdown: formalization.breakdown || [], questions: formalization.questions || guidance.matches?.map((item) => `Review ${item.title || item.case_id}.`) || [],
       answer, aiGuidance: guidanceFor(formalization, data), receipt: data.receipt || null,
       nativeReceipt: receipt || null, receiptSha256: receipt?.receipt_sha256 || data.receipt?.receipt_sha256 || "",

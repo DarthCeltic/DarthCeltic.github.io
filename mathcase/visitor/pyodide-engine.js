@@ -7,7 +7,7 @@
 window.MathCasePyodide = (() => {
   const PYODIDE_VERSION = "0.26.2";
   const LOAD_TIMEOUT_MS = 45_000;
-  const SOURCE_REVISION = "d87d8884b8d474ea69c13f26f43677dce2553570";
+  const SOURCE_REVISION = "77ea98ab45aac8d95166587eba278c0ad522ac38";
   const SOURCE_ROOT = `https://raw.githubusercontent.com/DarthCeltic/MathCase/${SOURCE_REVISION}`;
   const WORKER_URL = new URL("pyodide-worker.js", document.baseURI).href;
   const WORKER_EXPECTED_SHA256 = "6e5517852124b3e7008d903eed3144467e16b00197a1f1c2811ef72c7d94305c";

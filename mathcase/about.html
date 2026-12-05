@@ -16,7 +16,7 @@
   <a class="home-skip" href="#work">Skip to the work samples</a>
   <header class="home-header home-width">
     <a class="brand" href="/mathcase/"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
-    <nav aria-label="Main navigation"><a href="/mathcase/">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/tools.html">Activities</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html" aria-current="page">About</a></nav>
+    <nav aria-label="Main navigation"><a href="/mathcase/">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/tools.html">Activities</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html" aria-current="page">About</a></nav>
   </header>
   <main class="home-width" id="work">
     <section class="archive-intro" aria-labelledby="title">
@@ -41,10 +41,13 @@
       <article class="record-section" id="add-to-chat">
         <h2>Add MathCase to your chat</h2>
         <p>You do not need to be a developer or create a MathCase account. Add this server to an MCP-capable chat client, then ask it to check a concrete question; it returns the same exact receipt and board link used here.</p>
+        <p>Use the same server address in the client you already have:</p>
         <ol>
-          <li>Copy the server address <code>https://mathcase-mcp.onrender.com/mcp</code>.</li>
-          <li>In your client’s MCP or custom-connector settings, choose <strong>Add server</strong>, paste the address, and name it <code>mathcase_preview</code>.</li>
-          <li>Ask for an exact check such as “Is 91 prime?” or “What is 3/4 + 1/8?”. Read the assumptions and receipt before sharing the result.</li>
+          <li><strong>Claude:</strong> Settings → Connectors → Add custom connector → paste <code>https://mathcase-mcp.onrender.com/mcp</code>.</li>
+          <li><strong>ChatGPT:</strong> Settings → Apps/Connectors → Add an MCP server → paste that address and name it <code>mathcase</code>.</li>
+          <li><strong>Gemini CLI:</strong> add this to your MCP config: <code>{"mcpServers":{"mathcase":{"url":"https://mathcase-mcp.onrender.com/mcp"}}}</code>.</li>
+          <li><strong>Cursor:</strong> Settings → MCP → Add new server, then use <code>{"url":"https://mathcase-mcp.onrender.com/mcp"}</code>.</li>
+          <li>Ask an exact question such as “Is 91 prime?” or “What is 3/4 + 1/8?”. Read the assumptions, answer sentence, and receipt before sharing it.</li>
         </ol>
         <p>MathCase uses no provider call and no paid credits for this path. It sends the question you submit to the hosted checker. If you later choose an outside AI provider, review the <a href="provider-consent.html">cost and consent screen</a> first; MathCase never asks for your API key.</p>
         <p><a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">See client-specific setup and the replay boundary</a>.</p>

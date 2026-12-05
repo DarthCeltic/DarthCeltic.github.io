@@ -116,10 +116,10 @@ test("the browser engine runs in one verified worker bundle", () => {
   assert.match(workbenchHTML, /Open support and diagnostics/);
 });
 
-test("all board script cache labels derive from the pinned source revision", () => {
+test("all board script cache labels derive from the pinned source and site revisions", () => {
   const revision = pyodideJS.match(/const SOURCE_REVISION = "([0-9a-f]{40})"/)[1];
   for (const script of ["pyodide-engine.js", "pipeline.js", "workbench.js"]) {
-    assert.match(workbenchHTML, new RegExp(`${script}\\?v=${revision}`));
+    assert.match(workbenchHTML, new RegExp(`${script}\\?v=${revision}-[0-9a-f]{7,64}`));
   }
 });
 
@@ -147,7 +147,7 @@ test("the narrow first screen keeps the guide and board actions in a readable or
   assert.match(homeHTML, /class="byline-links"/);
   const nav = /<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/.exec(homeHTML);
   assert.ok(nav);
-  assert.equal((nav[1].match(/<a\b/g) || []).length, 5);
+  assert.equal((nav[1].match(/<a\b/g) || []).length, 6);
   assert.doesNotMatch(judgingCSS, /min-width:\s*320px/);
   assert.doesNotMatch(judgingCSS, /overflow-x:\s*hidden/);
   assert.match(homeCSS, /\.home-header nav\s*\{[\s\S]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)/);

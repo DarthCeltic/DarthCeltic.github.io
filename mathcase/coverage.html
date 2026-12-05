@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The MathCase coverage map: what the engine can answer, what it recognises, and what needs Explore evidence.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Coverage map · MathCase</title>
+  <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="judging.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <a class="home-skip" href="#coverage">Skip to the coverage map</a>
+  <header class="home-header home-width">
+    <a class="brand" href="/mathcase/"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
+    <nav aria-label="Main navigation"><a href="/mathcase/">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html" aria-current="page">Coverage</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a></nav>
+  </header>
+  <main class="home-width" id="coverage">
+    <section class="archive-intro" aria-labelledby="coverage-title">
+      <p class="eyebrow">Engine contract · mathcase-coverage-map-v1</p>
+      <h1 id="coverage-title">What MathCase can check</h1>
+      <p>This map is generated from the same engine contract used by the MCP. A row is covered only when its boundary and tests ship with it. “Recognised” is not a checked answer; it tells you what information is still needed.</p>
+      <p><a class="button button-primary" href="visitor/#board">Ask your own question</a> <a class="button button-secondary" href="about.html#add-to-chat">Add MathCase to your chat</a></p>
+    </section>
+    <section class="record-section" aria-labelledby="coverage-table-title">
+      <h2 id="coverage-table-title">Current map</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kind</th><th>State</th><th>Example</th><th>How it is checked</th><th>Boundary</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Exact arithmetic</th><td>Answers</td><td>What is 2 + 2?</td><td>Typed exact-arithmetic receipt and replay</td><td>Finite exact integers and decimals; unsupported notation declines</td></tr>
+            <tr><th scope="row">Number properties</th><td>Answers</td><td>Is 91 prime?</td><td>Allowlisted bounded connector receipt</td><td>Finite inputs and exact integer arithmetic</td></tr>
+            <tr><th scope="row">Roots and factors</th><td>Answers</td><td>What is the square root of 144?</td><td>Whole-number root and factor receipts</td><td>Perfect-square roots and bounded integer factorisation</td></tr>
+            <tr><th scope="row">Geometry basics</th><td>Answers</td><td>Area of a circle with radius 3</td><td>Exact coefficient-of-π and midpoint checkers</td><td>Typed dimensions or coordinates; no unit inference</td></tr>
+            <tr><th scope="row">Probability</th><td>Answers</td><td>Exactly two heads in three flips</td><td>Finite binomial probability receipt</td><td>Finite independent-trial model with assumptions</td></tr>
+            <tr><th scope="row">Symbolic polynomial calculus</th><td>Answers</td><td>Derivative of x^3</td><td>Bounded coefficient-differentiation receipt</td><td>Finite integer-coefficient polynomials only</td></tr>
+            <tr><th scope="row">Linear inequalities</th><td>Recognised, not yet checkable</td><td>If x &lt; 5 and y &lt; 3, is x + y &lt; 8?</td><td>Needs explicit domain and bounds for the typed checker</td><td>Plain wording asks for the missing assumptions</td></tr>
+            <tr><th scope="row">Research and open problems</th><td>Not yet</td><td>Is every even number greater than 2 a sum of two primes?</td><td>Explore links and bounded evidence up to N, never an unrestricted proof</td><td>Open claims remain open</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="record-section">
+      <h2>What happens when a row is not ready?</h2>
+      <p>MathCase does not guess. It names the kind of question, tells you the missing input, and gives an example that works. Open problems go to Explore with the evidence limit stated beside the run.</p>
+      <p class="file-location">Engine source: <code>mathcase/connect/coverage.py</code> · MCP tool: <code>mathcase_get_coverage</code> · source pin: <code>77ea98ab</code></p>
+    </section>
+  </main>
+  <footer><nav aria-label="Footer"><a href="about.html#add-to-chat">Add MathCase to your chat</a> · <a href="visitor/#board">Your board</a></nav></footer>
+</body>
+</html>

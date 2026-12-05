@@ -156,6 +156,10 @@ def expected_visible_answer(row: dict) -> str | None:
             decimal = f"{float(result['numerator']) / float(result['denominator']):.5f}"
             return f"{value_token} {from_unit} = {decimal} {to_unit}"
         return f"Result: {value}"
+    if "derivative" in lowered and isinstance(result, str):
+        expression = _question_expression(question)
+        expression = re.sub(r"^the\s+derivative\s+of\s+", "", expression, flags=re.IGNORECASE)
+        return f"Derivative of {expression} = {result}"
     if "prime" in lowered and isinstance(result, bool):
         number = next((token.strip("?.") for token in question.split() if token.strip("?.").isdigit()), "the number")
         return f"{'True' if result else 'False'} — {number} is {'not ' if not result else ''}prime"
