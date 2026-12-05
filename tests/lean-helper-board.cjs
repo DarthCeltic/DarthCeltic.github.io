@@ -14,7 +14,7 @@ const script = fs.readFileSync(path.join(visitor, "workbench.js"), "utf8");
 test("the board reaches the local helper, analytics, and pinned browser checker sources", () => {
   const policy = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
   const connect = policy.split(";").map((part) => part.trim()).find((part) => part.startsWith("connect-src"));
-  assert.equal(connect, "connect-src http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send https://cdn.jsdelivr.net https://raw.githubusercontent.com");
+  assert.equal(connect, "connect-src 'self' http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send https://cdn.jsdelivr.net https://raw.githubusercontent.com");
   assert.match(policy, /frame-src https:\/\/live\.lean-lang\.org/);
 });
 

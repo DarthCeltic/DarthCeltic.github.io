@@ -73,8 +73,8 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchJS, /function startLocalPipeline()/);
   assert.match(workbenchJS, /shared_link_opened/);
   assert.match(pipelineJS, /window\.MathCasePipeline/);
-  assert.match(pipelineJS, /DETERMINISTIC_CHECKED_TRUE/);
-  assert.match(pipelineJS, /NEEDS_FORMALIZATION_REVIEW/);
+  assert.match(pipelineJS, /startPipeline/);
+  assert.match(pipelineJS, /ENGINE_UNAVAILABLE/);
   assert.match(workbenchHTML, /Problem type/);
   assert.match(workbenchHTML, /How MathCase worked it out/);
   assert.match(workbenchJS, /It must not:/);

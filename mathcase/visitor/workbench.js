@@ -287,6 +287,10 @@ function openCase(id, preserveShareLink = false) {
 
 function renderPipeline(state) {
   if (!elements["pipeline-result"]) return;
+  // A read-only browser-test hook. It exposes the already-rendered Python
+  // projection, never credentials or provider data, so the typed board test
+  // can compare status and receipt fingerprints with the source scoreboard.
+  window.__MATHCASE_LAST_PIPELINE = state;
   closePipelineEditor();
   elements["pipeline-result"].hidden = !state;
   if (!state) {
