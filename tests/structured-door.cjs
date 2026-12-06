@@ -42,4 +42,3 @@ test("first screen has one plain description and two primary actions", () => {
   assert.doesNotMatch(actions, /href="results-index\.html/);
   assert.doesNotMatch(actions, /href="scoreboard\.html/);
 });
-
