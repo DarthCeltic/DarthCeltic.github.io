@@ -14,6 +14,13 @@ PAGE_PATH = ROOT / "mathcase" / "connect" / "index.html"
 START = "<!-- STRUCTURED-DOOR:START -->"
 END = "<!-- STRUCTURED-DOOR:END -->"
 
+STATE_LABELS = {
+    "answers": "Ask in plain words",
+    "checked_structured_not_plain": "Ask in a set form",
+    "recognised_not_yet_checkable": "Needs more input",
+    "not_yet": "Not yet",
+}
+
 
 def render(payload: dict) -> str:
     data = payload["data"]
@@ -24,15 +31,15 @@ def render(payload: dict) -> str:
         rows.append(
             "<details class=\"structured-door-row\">"
             f"<summary><span>{html.escape(str(entry['kind']))}</span>"
-            f"<span class=\"structured-door-state\">{html.escape(str(entry['state']))}</span></summary>"
+            f"<span class=\"structured-door-state\">{html.escape(STATE_LABELS.get(str(entry['state']), str(entry['state'])))}</span></summary>"
             f"<p>{html.escape(str(entry['checked_by']))}</p>"
-            f"<p><strong>Boundary:</strong> {html.escape(str(entry['boundary']))}</p>"
+            f"<p><strong>Limits:</strong> {html.escape(str(entry['boundary']))}</p>"
             f"<ul>{examples}</ul></details>"
         )
     return (
         f"{START}\n"
-        f"<p class=\"structured-door-pin\"><strong>Pinned coverage map:</strong> "
-        f"<code>{html.escape(str(payload['source_revision']))}</code></p>\n"
+        f"<p class=\"structured-door-pin\"><strong>From MathCase source:</strong> "
+        f"<a href=\"https://github.com/DarthCeltic/MathCase/commit/{html.escape(str(payload['source_revision']))}\"><code>{html.escape(str(payload['source_revision'])[:8])}</code></a></p>\n"
         "<div class=\"structured-door-table\">"
         + "".join(rows)
         + "</div>\n"

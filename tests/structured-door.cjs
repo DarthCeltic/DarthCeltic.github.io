@@ -23,7 +23,10 @@ test("structured connect door is generated from the pinned coverage map", () => 
   const output = execFileSync("python", ["scripts/build_structured_door.py", "--check"], { cwd: ROOT, encoding: "utf8" });
   assert.match(output, /PASS_STRUCTURED_DOOR/);
   assert.match(page, /id="structured-door-title"/);
-  assert.match(page, new RegExp(map.source_revision));
+  assert.match(page, new RegExp(map.source_revision.slice(0, 8)));
+  for (const state of ["answers", "checked_structured_not_plain", "recognised_not_yet_checkable", "not_yet"]) {
+    assert.doesNotMatch(page, new RegExp(`>${state}<`), `internal state ${state} is visible`);
+  }
   for (const entry of map.data.entries) {
     assert.ok(page.includes(`>${entry.kind}<`), `missing kind ${entry.kind}`);
     assert.ok(page.includes(escapeHtml(entry.checked_by)), `missing checker boundary for ${entry.kind}`);
@@ -32,6 +35,9 @@ test("structured connect door is generated from the pinned coverage map", () => 
       assert.ok(page.includes(escaped), `missing example ${example}`);
     }
   }
+  const complex = map.data.entries.find((entry) => entry.kind === "exact complex arithmetic");
+  assert.ok(complex, "complex arithmetic coverage row is present");
+  assert.ok(page.includes(escapeHtml(complex.examples[2])), "complex division example matches pinned map");
 });
 test("first screen has one plain description and two primary actions", () => {
   const hero = home.split('<section class="sc-hero"', 2)[1].split("</section>", 1)[0];

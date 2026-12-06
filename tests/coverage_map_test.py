@@ -11,7 +11,7 @@ MAP = ROOT / "mathcase" / "coverage-map.json"
 PAGE = ROOT / "mathcase" / "coverage.html"
 ENGINE = ROOT / "mathcase" / "visitor" / "pyodide-engine.js"
 BOARD = ROOT / "mathcase" / "visitor" / "index.html"
-EXPECTED_SOURCE_REVISION = "49e6b460d189772d3d647f719f5b83a0619e8609"
+EXPECTED_SOURCE_REVISION = "77466c40d274e4310d08d5c9f8786ecbaa4a0055"
 
 
 class CoverageMapTests(unittest.TestCase):
@@ -51,6 +51,21 @@ class CoverageMapTests(unittest.TestCase):
         cache_versions = re.findall(r'\?v=([0-9a-f]{40})-[0-9a-f]+', board)
         self.assertEqual(len(cache_versions), 7)
         self.assertEqual(set(cache_versions), {revision})
+
+    def test_map_keeps_current_source_examples(self):
+        payload = json.loads(MAP.read_text(encoding="utf-8"))
+        rows = {row["kind"]: row for row in payload["data"]["entries"]}
+        complex_example = next(
+            example for example in rows["exact complex arithmetic"]["examples"]
+            if "complex_divide" in example
+        )
+        self.assertIn('"real":"1/10"', complex_example)
+        self.assertIn('"imag":"7/10"', complex_example)
+        unit_example = next(
+            example for example in rows["exact unit conversion"]["examples"]
+            if '"value":5' in example and '"from":"feet"' in example
+        )
+        self.assertIn("381/250", unit_example)
 
 
 if __name__ == "__main__":
