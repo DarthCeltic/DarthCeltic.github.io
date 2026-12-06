@@ -18,6 +18,7 @@ SOURCE_END = "<!-- coverage-source:generated:end -->"
 
 STATE_LABELS = {
     "answers": "Answers",
+    "checked_structured_not_plain": "Typed check available; plain wording not yet",
     "recognised_not_yet_checkable": "Recognised, not yet checkable",
     "not_yet": "Not yet",
 }
