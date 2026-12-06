@@ -1,6 +1,6 @@
 {
   "contract": "mathcase-connect-v1",
-  "source_revision": "a3ce906563add387fe215ae4c71502528dba6a17",
+  "source_revision": "49e6b460d189772d3d647f719f5b83a0619e8609",
   "engine_source": "mathcase/connect/coverage.py",
   "data": {
     "schema": "mathcase-coverage-map-v1",
@@ -14,6 +14,390 @@
         ],
         "checked_by": "bounded-concrete-math and decimal-rational receipt replay",
         "boundary": "finite exact integers and decimals; unsupported notation declines"
+      },
+      {
+        "kind": "formal rational expressions",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=evaluate, problem='1/2 + 1/3', answer='5/6'",
+          "kind=identity, problem='(x + 1)^2', answer='x^2 + 2*x + 1'",
+          "kind=simplify, problem='(x^2 - 1)/(x - 1)', answer='x + 1'"
+        ],
+        "checked_by": "mathcase_check_math exact rational parser, canonical polynomial comparison and bounded rational witnesses",
+        "boundary": "formal notation only; evaluate is closed, identity/simplify support up to six variables, degree 12 and bounded witness values"
+      },
+      {
+        "kind": "polynomial roots",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=roots, problem='x^2 - 5*x + 6', answer='2, 3'"
+        ],
+        "checked_by": "mathcase_check_math exact substitution and quadratic discriminant",
+        "boundary": "formal degree-one/two polynomials with rational roots; irrational roots decline"
+      },
+      {
+        "kind": "factorization",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=factorization, problem='x^2 - 5*x + 6', answer='(x - 2)*(x - 3)'"
+        ],
+        "checked_by": "mathcase_check_math exact expansion and canonical comparison",
+        "boundary": "the factors are expanded and checked; irreducibility is not inferred"
+      },
+      {
+        "kind": "linear systems",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=linear_system, problem='x+y=5; x-y=1', answer='x=3; y=2'"
+        ],
+        "checked_by": "mathcase_check_math exact determinant and substitution",
+        "boundary": "one- or two-variable systems with a non-zero determinant; singular systems decline"
+      },
+      {
+        "kind": "linear inequalities",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=inequality, problem='2*x+3 < 11', answer='x < 4'"
+        ],
+        "checked_by": "mathcase_check_math exact coefficient sign and boundary comparison",
+        "boundary": "one-variable linear inequalities over rationals; constant or nonlinear forms decline"
+      },
+      {
+        "kind": "gcd and lcm certificates",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=gcd, problem='84,30', answer='6'",
+          "kind=lcm, problem='4,6', answer='12'"
+        ],
+        "checked_by": "mathcase_check_math exact Euclidean algorithm and Bezout certificate",
+        "boundary": "formal integer pairs with absolute values at most 10^12; English is not inferred"
+      },
+      {
+        "kind": "modular arithmetic",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=modular, problem='14 mod 5', answer='4'",
+          "kind=modular_inverse, problem='3 mod 7', answer='5'"
+        ],
+        "checked_by": "mathcase_check_math exact remainder, extended Euclidean inverse and CRT",
+        "boundary": "positive moduli at most 10^12; incompatible congruences decline"
+      },
+      {
+        "kind": "simultaneous congruences",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=congruences, problem='x \u2261 2 (mod 3); x \u2261 3 (mod 5)', answer='8'"
+        ],
+        "checked_by": "mathcase_check_math exact two-row Chinese remainder calculation",
+        "boundary": "exactly two positive-modulus congruences; no floating point or search bound"
+      },
+      {
+        "kind": "divisibility",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=divisibility, problem='6|42', answer='true'"
+        ],
+        "checked_by": "mathcase_check_math exact quotient and remainder certificate",
+        "boundary": "one non-zero integer divisor and one integer value"
+      },
+      {
+        "kind": "bounded primality",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=primality, problem='97', answer='prime'"
+        ],
+        "checked_by": "mathcase_check_math exact trial division and factorization",
+        "boundary": "whole numbers up to 10^12; no unrestricted prime theorem claim"
+      },
+      {
+        "kind": "integer factorization",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=integer_factorization, problem='360', answer='2^3 * 3^2 * 5'"
+        ],
+        "checked_by": "mathcase_check_math exact prime factors multiplied back",
+        "boundary": "positive integers up to 10^12; irreducibility is established only for listed prime factors"
+      },
+      {
+        "kind": "base conversion",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=base_conversion, problem='value=255; from=10; to=16', answer='FF'"
+        ],
+        "checked_by": "mathcase_check_math exact repeated division in bases 2 through 36",
+        "boundary": "one signed integer and explicit source/target bases; no locale prefixes"
+      },
+      {
+        "kind": "factorials",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=factorial, problem='5', answer='120'"
+        ],
+        "checked_by": "mathcase_check_math exact bounded factorial recurrence",
+        "boundary": "0 <= n <= 100; the result is an integer, not a floating approximation"
+      },
+      {
+        "kind": "combinations and permutations",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=choose, problem='n=8; k=3', answer='56'",
+          "kind=permutations, problem='n=5; k=2', answer='20'"
+        ],
+        "checked_by": "mathcase_check_math exact product recurrence",
+        "boundary": "0 <= k <= n <= 100; formal n/k fields only"
+      },
+      {
+        "kind": "arithmetic and geometric sequences",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=sequence_sum, problem='type=arithmetic; first=1; difference=2; terms=5', answer='25'"
+        ],
+        "checked_by": "mathcase_check_math exact direct bounded summation",
+        "boundary": "at most 10000 terms; exact rational first term and difference/ratio"
+      },
+      {
+        "kind": "sequence terms",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=sequence_term, problem='type=geometric; first=3; ratio=2; index=4', answer='48'"
+        ],
+        "checked_by": "mathcase_check_math exact nth-term recurrence",
+        "boundary": "zero-based index at most 10000; exact rational inputs only"
+      },
+      {
+        "kind": "finite affine recurrence terms",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=recurrence_term, problem='first=2; multiplier=3; increment=1; index=4', answer='202'"
+        ],
+        "checked_by": "mathcase-sequences-series-v1 exact Fraction recurrence replay",
+        "boundary": "a supplied a_0 and affine recurrence through index 1000; finite instance only, with no infinite convergence claim"
+      },
+      {
+        "kind": "finite recurrence series",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=recurrence_sum, problem='first=1; multiplier=2; increment=0; terms=5', answer='31'"
+        ],
+        "checked_by": "mathcase-sequences-series-v1 exact finite-term generation and Fraction summation",
+        "boundary": "the first 1000 generated terms are summed exactly; no infinite series, limit or convergence claim"
+      },
+      {
+        "kind": "calculus derivatives",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=derivative, problem='x^3 + 2*x', answer='3*x^2 + 2'",
+          "kind=derivative, problem='sin(x^2)', answer='2*x*cos(x^2)'"
+        ],
+        "checked_by": "mathcase_check_math exact symbolic sum, product, quotient and chain rules",
+        "boundary": "formal expressions only; exp, ln, sin, cos, tan and sqrt are symbolic, with no numerical approximation"
+      },
+      {
+        "kind": "polynomial antiderivatives",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=antiderivative, problem='3*x^2 + 2', answer='x^3 + 2*x'"
+        ],
+        "checked_by": "mathcase_check_math differentiates the claimed antiderivative back to the integrand",
+        "boundary": "exact rational polynomials only; additive constants are ignored and non-polynomial integrals decline"
+      },
+      {
+        "kind": "exact integrals and limits",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=definite_integral, problem='x^2; a=0; b=3', answer='9'",
+          "kind=limit, problem='(x^2-1)/(x-1); at=2', answer='3'"
+        ],
+        "checked_by": "mathcase_check_math exact rational polynomial antiderivatives and rational-function limits",
+        "boundary": "finite exact endpoints or finite rational limits; singular, unbounded and transcendental integral cases decline"
+      },
+      {
+        "kind": "tangent lines",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=tangent_line, problem='x^2; at=2', answer='4*x - 4'"
+        ],
+        "checked_by": "mathcase_check_math evaluates f(a) and f'(a) exactly and substitutes both into the line",
+        "boundary": "rational polynomial functions at rational points; no floating-point slope or diagram inference"
+      },
+      {
+        "kind": "rational matrix sums and products",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=matrix_sum, problem='{\"A\": [[1,2]], \"B\": [[3,4]]}', answer='[[4,6]]'",
+          "kind=matrix_product, problem='{\"A\": [[1,2]], \"B\": [[3],[4]]}', answer='[[11]]'"
+        ],
+        "checked_by": "mathcase_check_math exact row/column arithmetic over Fraction",
+        "boundary": "rectangular matrices with at most 8 rows and columns; exact integer or n/d entries only"
+      },
+      {
+        "kind": "determinants, inverses and rank",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=determinant, problem='[[1,2],[3,4]]', answer='-2'",
+          "kind=matrix_inverse, problem='[[1,2],[3,4]]', answer='[[-2,1],[3/2,-1/2]]'"
+        ],
+        "checked_by": "mathcase_check_math independent determinant methods, exact Gauss-Jordan inverse and RREF rank",
+        "boundary": "square matrices of size 1 through 8; singular inverses decline"
+      },
+      {
+        "kind": "linear systems and rational eigenpairs",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=linear_solve, problem='{\"A\": [[2,0],[0,3]], \"b\": [4,9]}', answer='[2,3]'",
+          "kind=eigenpair, problem='[[2,0],[0,3]]', answer='{\"value\": 2, \"vector\": [1,0]}'"
+        ],
+        "checked_by": "mathcase_check_math exact RREF substitution and Av = lambda v",
+        "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search"
+      },
+      {
+        "kind": "exact 2x2 and 3x3 linear systems",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=linear_systems, problem='{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}', answer='{\"x\":\"2\",\"y\":\"1\"}'",
+          "kind=linear_systems, problem='{\"matrix\":[[1,1,1],[2,-1,1],[1,2,-1]],\"rhs\":[6,3,2]}', answer='{\"x1\":\"1\",\"x2\":\"2\",\"x3\":\"3\"}'"
+        ],
+        "checked_by": "mathcase_check_math exact Gaussian elimination followed by substitution into every row",
+        "boundary": "square 2x2 or 3x3 rational systems with one unique solution; inconsistent and non-unique systems decline"
+      },
+      {
+        "kind": "descriptive statistics",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=mean, problem='[1,2,4]', answer='7/3'",
+          "kind=median, problem='[1,2,4,8]', answer='3'",
+          "kind=mode, problem='[1,2,2,3]', answer='[2]'",
+          "kind=range, problem='[-2,1,5]', answer='7'",
+          "kind=variance, problem='[1,2,3]', answer='2/3'"
+        ],
+        "checked_by": "mathcase_check_math exact Fraction sum, order statistics, frequencies and population variance",
+        "boundary": "finite lists of at most 200 exact integer, decimal or fraction values; no sample/population inference beyond the stated list"
+      },
+      {
+        "kind": "binomial probability",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=binomial_probability, problem='{\"n\":3,\"k\":2,\"p\":\"1/2\"}', answer='3/8'",
+          "kind=binomial_probability, problem='{\"n\":5,\"k\":1,\"p\":\"1/3\"}', answer='80/243'"
+        ],
+        "checked_by": "mathcase_check_math exact binomial coefficient and rational probability multiplication",
+        "boundary": "independent Bernoulli trials with 0 <= n <= 100, 0 <= k <= n and exact 0 <= p <= 1; no empirical frequency claim"
+      },
+      {
+        "kind": "formal ratios, proportions and rates",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=ratio_simplify, problem='{\"left\":12,\"right\":18}', answer='2:3'",
+          "kind=ratio_equal, problem='{\"left\":\"2:3\",\"right\":\"4:6\"}', answer='true'",
+          "kind=proportion, problem='{\"a\":2,\"b\":3,\"c\":4}', answer='6'",
+          "kind=unit_rate, problem='{\"total\":18,\"count\":4,\"total_unit\":\"dollars\",\"count_unit\":\"boxes\"}', answer='9/2'",
+          "kind=percent_change, problem='{\"old\":100,\"new\":125}', answer='25%'"
+        ],
+        "checked_by": "mathcase_check_math exact ratio reduction, cross-multiplication, rate division and Fraction percentage change",
+        "boundary": "finite exact rational inputs; unit words are labels, zero divisors and zero starting values decline, no physical conversion or population claim"
+      },
+      {
+        "kind": "geometry areas, perimeters and volume",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=circle_area, problem='{\"radius\":\"3\"}', answer='9*pi'",
+          "kind=rectangle_perimeter, problem='{\"width\":6,\"height\":9}', answer='30'",
+          "kind=triangle_area, problem='{\"base\":6,\"height\":4}', answer='12'",
+          "kind=cube_volume, problem='{\"side\":3}', answer='27'"
+        ],
+        "checked_by": "mathcase_check_math exact Fraction geometry formulas with symbolic pi",
+        "boundary": "supplied non-negative exact dimensions only; no diagram or measured-world inference"
+      },
+      {
+        "kind": "coordinate geometry",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=pythagoras, problem='{\"a\":3,\"b\":4}', answer='5'",
+          "kind=distance, problem='{\"x1\":0,\"y1\":0,\"x2\":3,\"y2\":4}', answer='5'",
+          "kind=midpoint, problem='{\"x1\":0,\"y1\":0,\"x2\":4,\"y2\":6}', answer='[2,3]'"
+        ],
+        "checked_by": "mathcase_check_math exact rational differences and symbolic square roots",
+        "boundary": "two supplied coordinate points; vertical slopes and unsupported irrational approximations decline"
+      },
+      {
+        "kind": "lines through two points",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=slope, problem='{\"x1\":0,\"y1\":1,\"x2\":2,\"y2\":5}', answer='2'",
+          "kind=line_through_points, problem='{\"x1\":0,\"y1\":1,\"x2\":2,\"y2\":5}', answer='{\"slope\":2,\"intercept\":1}'"
+        ],
+        "checked_by": "mathcase_check_math exact slope and substitution-derived intercept",
+        "boundary": "distinct x-coordinates are required for y=mx+b; vertical lines decline"
+      },
+      {
+        "kind": "exact unit conversion",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=unit_conversion, problem='{\"value\":12,\"from\":\"miles\",\"to\":\"kilometers\"}', answer='301752/15625'",
+          "kind=unit_conversion, problem='{\"value\":5,\"from\":\"feet\",\"to\":\"meters\"}', answer='381/25'"
+        ],
+        "checked_by": "mathcase_check_math pinned exact unit table and Fraction conversion",
+        "boundary": "length, time and mass aliases in one dimension only; unsupported units and cross-dimension conversions decline"
+      },
+      {
+        "kind": "exact powers",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=power, problem='{\"base\":\"2\",\"exponent\":10}', answer='1024'"
+        ],
+        "checked_by": "mathcase-exponents-roots-v1 exact Fraction exponentiation and receipt replay",
+        "boundary": "integer exponents and bounded exact rational bases; zero to a negative power and oversized values decline"
+      },
+      {
+        "kind": "exact roots",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=root, problem='{\"radicand\":\"144\",\"index\":2}', answer='12'",
+          "kind=root, problem='{\"radicand\":\"2\",\"index\":2}', answer='sqrt(2)'"
+        ],
+        "checked_by": "mathcase-exponents-roots-v1 exact perfect-rational-root and symbolic square-root replay",
+        "boundary": "perfect rational roots for indices 2 through 12, plus exact symbolic square roots; irrational higher roots decline"
+      },
+      {
+        "kind": "integral logarithms",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=log, problem='{\"base\":\"2\",\"argument\":\"8\"}', answer='3'"
+        ],
+        "checked_by": "mathcase-exponents-roots-v1 exact bounded search for an integer exponent",
+        "boundary": "base greater than 1, positive rational argument and an exact rational logarithm with denominator at most 12 within the exponent bound; unsupported irrational forms decline"
+      },
+      {
+        "kind": "power identities",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=power_identity, problem='{\"base\":\"2\",\"left_exponent\":3,\"right_exponent\":5,\"operator\":\"+\"}', answer='true'"
+        ],
+        "checked_by": "mathcase-exponents-roots-v1 exact comparison of both identity sides and receipt replay",
+        "boundary": "bounded integer exponents with exact rational bases; undefined zero-base operations decline"
+      },
+      {
+        "kind": "exact trigonometric values",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=sin, problem='{\"angle\":\"30\",\"unit\":\"degrees\"}', answer='1/2'",
+          "kind=cos, problem='{\"angle\":\"pi/4\",\"unit\":\"radians\"}', answer='sqrt(2)/2'",
+          "kind=tan, problem='{\"angle\":\"60\",\"unit\":\"degrees\"}', answer='sqrt(3)'"
+        ],
+        "checked_by": "mathcase-trigonometry-v1 exact standard-angle table and receipt replay",
+        "boundary": "listed standard angles from 0 through 330 degrees (integer degree inputs reduce modulo 360) or the matching exact pi multiples; undefined tangent and non-standard/decimal angles decline"
+      },
+      {
+        "kind": "exact complex arithmetic",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=complex_add, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"4\",\"imag\":\"1\"}'",
+          "kind=complex_multiply, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"5\",\"imag\":\"5\"}'",
+          "kind=complex_divide, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"1/2\",\"imag\":\"5/2\"}'",
+          "kind=complex_modulus_squared, problem='{\"value\":{\"real\":\"3\",\"imag\":\"4\"}}', answer='25'"
+        ],
+        "checked_by": "mathcase-complex-arithmetic-v1 exact Fraction component arithmetic and receipt replay",
+        "boundary": "rectangular exact rational components only; nonzero divisors are required, while floats, polar/transcendental forms, oversized values and zero division decline"
       },
       {
         "kind": "number properties",
@@ -135,6 +519,7 @@
     ],
     "states": {
       "answers": "The engine can produce an exact result and replayable receipt.",
+      "checked_structured_not_plain": "The structured checker can verify a typed claim; plain-English input is not answered yet.",
       "recognised_not_yet_checkable": "The wording is recognised, but a typed assumption or checker input is still needed.",
       "not_yet": "No safe current route; use the named next step or Explore evidence."
     },

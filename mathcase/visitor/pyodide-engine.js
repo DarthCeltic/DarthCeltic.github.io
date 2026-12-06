@@ -7,25 +7,39 @@
 window.MathCasePyodide = (() => {
   const PYODIDE_VERSION = "0.26.2";
   const LOAD_TIMEOUT_MS = 45_000;
-  const SOURCE_REVISION = "a3ce906563add387fe215ae4c71502528dba6a17";
+  const SOURCE_REVISION = "49e6b460d189772d3d647f719f5b83a0619e8609";
   const SOURCE_ROOT = `https://raw.githubusercontent.com/DarthCeltic/MathCase/${SOURCE_REVISION}`;
   const WORKER_URL = new URL("pyodide-worker.js", document.baseURI).href;
-  const WORKER_EXPECTED_SHA256 = "1e360fb67898d6f988171857053c1f43acb7d980fe874706645094893d386b59";
+  const WORKER_EXPECTED_SHA256 = "c7ada015112a6abb5aef194fe625052f2efe936e5d9d88ea83873387fd573ffe";
   const SOURCE_FILES = [
     "mathcase/__init__.py", "mathcase/case.py", "mathcase/connect/__init__.py",
-    "mathcase/connect/catalog.py", "mathcase/connect/claim_labels.py", "mathcase/connect/calculus.py",
-    "mathcase/connect/concrete_math.py", "mathcase/connect/decimal_arithmetic.py",
-    "mathcase/connect/decimal_arithmetic_v2.py", "mathcase/connect/fractions.py",
+    "mathcase/connect/algebra.py", "mathcase/connect/calculus_structured.py",
+    "mathcase/connect/calculus.py", "mathcase/connect/catalog.py",
+    "mathcase/connect/claim_labels.py", "mathcase/connect/complex_numbers.py",
+    "mathcase/connect/concrete_math.py", "mathcase/connect/coverage.py",
+    "mathcase/connect/decimal_arithmetic_v2.py", "mathcase/connect/decimal_arithmetic.py",
+    "mathcase/connect/exponents_roots.py", "mathcase/connect/formal_verifier.py",
+    "mathcase/connect/fraction_app.py", "mathcase/connect/fraction_cli.py",
+    "mathcase/connect/fraction_receipt.py", "mathcase/connect/fraction_server.py",
+    "mathcase/connect/fractions.py", "mathcase/connect/geometry_units.py",
+    "mathcase/connect/guided_loop.py", "mathcase/connect/http_diagnostics.py",
     "mathcase/connect/integer_factors.py", "mathcase/connect/integer_parity.py",
     "mathcase/connect/ising_recount.py", "mathcase/connect/kit_order.py",
+    "mathcase/connect/lean_revision.py", "mathcase/connect/linear_smt.py",
+    "mathcase/connect/linear_systems.py", "mathcase/connect/matrices.py",
+    "mathcase/connect/mcp_http.py", "mathcase/connect/mcp_server.py",
     "mathcase/connect/midpoint.py", "mathcase/connect/modular_descent.py",
-    "mathcase/connect/orbital.py", "mathcase/connect/pipeline.py",
-    "mathcase/connect/pipeline_store.py", "mathcase/connect/prime_sqrt2.py",
+    "mathcase/connect/number_theory.py", "mathcase/connect/orbital.py",
+    "mathcase/connect/pipeline_cli.py", "mathcase/connect/pipeline_store.py",
+    "mathcase/connect/pipeline.py", "mathcase/connect/prime_sqrt2.py",
     "mathcase/connect/probability.py", "mathcase/connect/projection.py",
-    "mathcase/connect/quadratic_roots.py", "mathcase/connect/receipt_adapter.py",
-    "mathcase/connect/receipt_tools.py", "mathcase/connect/recorded_lean.py",
-    "mathcase/connect/registered_replay.py", "mathcase/connect/registry.py",
-    "mathcase/connect/research_evidence.py", "mathcase/connect/guided_loop.py"
+    "mathcase/connect/quadratic_roots.py", "mathcase/connect/ratios_rates.py",
+    "mathcase/connect/receipt_adapter.py", "mathcase/connect/receipt_tools.py",
+    "mathcase/connect/recorded_lean.py", "mathcase/connect/registered_replay.py",
+    "mathcase/connect/registry.py", "mathcase/connect/research_evidence.py",
+    "mathcase/connect/sequences_series.py", "mathcase/connect/statistics_probability.py",
+    "mathcase/connect/structured_math.py", "mathcase/connect/tool_results.py",
+    "mathcase/connect/trigonometry.py"
   ];
   const DATA_FILES = [
     "reproduction/CASE_BRIDGE.json", "reproduction/CASE_REGISTRY.json",

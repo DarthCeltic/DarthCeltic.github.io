@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -8,6 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / "mathcase" / "coverage-map.json"
 PAGE = ROOT / "mathcase" / "coverage.html"
+ENGINE = ROOT / "mathcase" / "visitor" / "pyodide-engine.js"
+BOARD = ROOT / "mathcase" / "visitor" / "index.html"
+EXPECTED_SOURCE_REVISION = "49e6b460d189772d3d647f719f5b83a0619e8609"
 
 
 class CoverageMapTests(unittest.TestCase):
@@ -24,14 +28,29 @@ class CoverageMapTests(unittest.TestCase):
     def test_map_has_the_engine_rows_and_pin(self):
         payload = json.loads(MAP.read_text(encoding="utf-8"))
         self.assertEqual(payload["data"]["schema"], "mathcase-coverage-map-v1")
-        self.assertEqual(payload["source_revision"], "a3ce906563add387fe215ae4c71502528dba6a17")
-        self.assertEqual(len(payload["data"]["entries"]), 12)
+        self.assertEqual(payload["source_revision"], EXPECTED_SOURCE_REVISION)
+        self.assertEqual(len(payload["data"]["entries"]), 51)
         self.assertIn("guided proof and revision", {row["kind"] for row in payload["data"]["entries"]})
+        self.assertEqual(
+            next(row for row in payload["data"]["entries"] if row["kind"] == "exact complex arithmetic")["state"],
+            "checked_structured_not_plain",
+        )
         geometry = {row["kind"]: row for row in payload["data"]["entries"] if row["kind"] in {"circle area", "triangle midpoint"}}
         self.assertEqual(geometry["circle area"]["state"], "answers")
         self.assertEqual(len(geometry["circle area"]["examples"]), 5)
         self.assertEqual(geometry["triangle midpoint"]["state"], "recognised_not_yet_checkable")
         self.assertEqual({row["kind"] for row in payload["data"]["entries"]} & {"geometry basics", "ratios and rates"}, {"geometry basics", "ratios and rates"})
+
+    def test_board_engine_and_cache_pins_match_the_coverage_map(self):
+        payload = json.loads(MAP.read_text(encoding="utf-8"))
+        revision = payload["source_revision"]
+        engine = ENGINE.read_text(encoding="utf-8")
+        board = BOARD.read_text(encoding="utf-8")
+        self.assertEqual(re.search(r'const SOURCE_REVISION = "([0-9a-f]{40})"', engine).group(1), revision)
+        self.assertEqual(revision, EXPECTED_SOURCE_REVISION)
+        cache_versions = re.findall(r'\?v=([0-9a-f]{40})-[0-9a-f]+', board)
+        self.assertEqual(len(cache_versions), 7)
+        self.assertEqual(set(cache_versions), {revision})
 
 
 if __name__ == "__main__":
