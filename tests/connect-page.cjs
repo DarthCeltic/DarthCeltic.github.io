@@ -25,7 +25,6 @@ test('connect page exposes the evidence-backed setup guide', () => {
     '4/157',
     'What is 2 + 2?',
     '894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02',
-    'f562c2a236f86e342ec83105a62f4769b9f444dd70c920a30a827a237b5a9032',
   ]) {
     assert.ok(page.includes(required), `missing ${required}`);
   }
@@ -35,6 +34,8 @@ test('connect page exposes the evidence-backed setup guide', () => {
   assert.match(page, /type <code>@<\/code> and choose MathCase/);
   assert.match(page, /Settings → Plugins → MCPs → Add MCP server/);
   assert.doesNotMatch(page, /Do not describe|Labels reflect only|The handoff (records|cites|points to)|Recheck after a host update/);
+  assert.doesNotMatch(page, /f562c2a236f86e342ec83105a62f4769b9f444dd70c920a30a827a237b5a9032/);
+  assert.ok(page.includes('returns 4 from an exact arithmetic pre-check.'));
 });
 
 test('copy control is local-only and makes no server request', () => {
