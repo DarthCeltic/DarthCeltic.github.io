@@ -1,0 +1,55 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const ROOT = path.resolve(__dirname, '..');
+const page = fs.readFileSync(path.join(ROOT, 'mathcase', 'connect', 'index.html'), 'utf8');
+const script = fs.readFileSync(path.join(ROOT, 'mathcase', 'connect', 'connect.js'), 'utf8');
+const home = fs.readFileSync(path.join(ROOT, 'mathcase', 'index.html'), 'utf8');
+const portfolio = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+test('connect page exposes the evidence-backed setup guide', () => {
+  for (const required of [
+    'https://mathcase-mcp.onrender.com/mcp',
+    'https://mathcase-mcp.onrender.com/healthz',
+    'Copy address',
+    'Use MathCase to check whether 91 is prime',
+    '1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e',
+    'Claude',
+    'Gemini app',
+    'ChatGPT desktop',
+    'Codex',
+    'Added, not yet working in chat',
+    'Not working yet',
+    '4/157',
+    'What is 2 + 2?',
+    '894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02',
+  ]) {
+    assert.ok(page.includes(required), `missing ${required}`);
+  }
+  assert.match(page, /<button[^>]*id="copy-mcp-address"[^>]*type="button"|<button[^>]*type="button"[^>]*id="copy-mcp-address"/);
+  assert.match(page, /id="copy-status"[^>]*role="status"/);
+  assert.doesNotMatch(page, /Gemini CLI|Claude Code|Gemini web, Grok, Kiro, Antigravity/);
+  assert.match(page, /type <code>@<\/code> and choose MathCase/);
+  assert.match(page, /Settings → Plugins → MCPs → Add MCP server/);
+  assert.doesNotMatch(page, /Do not describe|Labels reflect only|The handoff (records|cites|points to)|Recheck after a host update/);
+  assert.doesNotMatch(page, /f562c2a236f86e342ec83105a62f4769b9f444dd70c920a30a827a237b5a9032/);
+  assert.ok(page.includes('returns 4 from an exact arithmetic pre-check.'));
+});
+
+test('copy control is local-only and makes no server request', () => {
+  assert.match(script, /navigator\.clipboard/);
+  assert.match(script, /function legacyCopy/);
+  assert.match(script, /if \(!legacyCopy\(value\)\) throw error/);
+  assert.doesNotMatch(script, /\bfetch\s*\(/);
+  assert.doesNotMatch(script, /XMLHttpRequest|EventSource/);
+  assert.match(page, /This page does not call the server for you/);
+});
+
+test('home header and hero link to the static guide', () => {
+  assert.ok(home.includes('href="/mathcase/connect/">Add to chat</a>'));
+  assert.ok(home.includes('href="connect/">Add MathCase to your chat</a>'));
+  assert.ok(portfolio.includes('href="/mathcase/connect/">Add MathCase to your chat</a>'));
+});
+

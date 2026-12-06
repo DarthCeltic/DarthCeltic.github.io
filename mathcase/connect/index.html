@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Add the MathCase checker to Claude, Gemini, ChatGPT desktop, Codex, or another MCP-capable chat.">
+  <meta name="theme-color" content="#0b1823">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>MathCase | Add it to your chat</title>
+  <link rel="canonical" href="https://darthceltic.github.io/mathcase/connect/">
+  <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="../judging.css">
+  <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="connect.css">
+  <script defer src="connect.js"></script>
+  <script defer src="/page-views.js"></script>
+</head>
+<body class="home connect-page">
+  <a class="home-skip" href="#connect-main">Skip to connection steps</a>
+  <header class="home-header home-width">
+    <a class="brand" href="/mathcase/" aria-label="MathCase home"><img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
+    <nav aria-label="Main navigation"><a href="/mathcase/">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/tools.html">Activities</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a><a href="/mathcase/connect/" aria-current="page">Add to chat</a></nav>
+  </header>
+
+  <main class="home-width connect-main" id="connect-main">
+    <section class="connect-hero" aria-labelledby="connect-title">
+      <p class="home-kicker">One address · any MCP-capable chat</p>
+      <h1 id="connect-title">Add MathCase to your chat</h1>
+      <p class="connect-lede">Give your AI client a checker it can call. MathCase returns a verdict, the exact inputs, and a receipt that someone else can replay. No MathCase account or API key is needed.</p>
+      <div class="connect-endpoint" aria-labelledby="endpoint-title">
+        <div><p class="connect-label" id="endpoint-title">MCP server address</p><code id="mcp-address">https://mathcase-mcp.onrender.com/mcp</code></div>
+        <button type="button" id="copy-mcp-address">Copy address</button>
+        <p id="copy-status" class="connect-status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="connect-snapshot"><strong>Evidence snapshot:</strong> tested 5 December 2026: the same verdict, factors and receipt came back from the checked clients. The free host may sleep between demos.</p>
+    </section>
+
+    <section class="connect-section" aria-labelledby="wake-title">
+      <p class="home-kicker">Before a demo</p>
+      <h2 id="wake-title">Wake the free host</h2>
+      <p>The free service sleeps when idle. Open <a href="https://mathcase-mcp.onrender.com/healthz">https://mathcase-mcp.onrender.com/healthz</a> and wait for <code>{"status":"ok"}</code>, then retry the connector. This page does not call the server for you.</p>
+    </section>
+
+    <section class="connect-section" aria-labelledby="demo-title">
+      <p class="home-kicker">The same question, different AIs</p>
+      <h2 id="demo-title">Try one reproducible check</h2>
+      <p>After adding the server, ask:</p>
+      <blockquote>Use MathCase to check whether 91 is prime. Show the verdict, the factors, and the receipt hash.</blockquote>
+      <div class="connect-result">
+        <p><strong>Expected:</strong> verdict <code>COMPOSITE</code>, factors 7 × 13.</p>
+        <p><strong>Receipt hash:</strong> <code>1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e</code></p>
+      </div>
+    </section>
+
+    <section class="connect-section" aria-labelledby="apps-title">
+      <div class="connect-section-heading"><div><p class="home-kicker">Setup by app</p><h2 id="apps-title">Choose your chat client</h2></div><p class="connect-muted">Status means the connection was tested or is still waiting for a working client path.</p></div>
+      <div class="app-grid">
+        <article class="app-card"><div class="app-card-heading"><h3>Claude</h3><span class="app-status tested">Tested</span></div><p>Customize → Connectors → + Add → Add custom connector → paste the server address.</p><p class="app-check">The 91-prime check returned COMPOSITE, factors 7 × 13, and the expected receipt hash.</p></article>
+        <article class="app-card"><div class="app-card-heading"><h3>Gemini app</h3><span class="app-status tested">Tested</span></div><p>In a chat, type <code>@</code> and choose MathCase.</p><p class="app-check">The 91-prime prompt was tested with the existing MathCase app.</p></article>
+        <article class="app-card"><div class="app-card-heading"><h3>ChatGPT desktop</h3><span class="app-status not-tested">Added, not yet working in chat</span></div><p>Settings → Plugins → MCPs → Add MCP server, then paste the address.</p><p class="app-check">The server is listed, but the chat did not reach MathCase.</p></article>
+        <article class="app-card"><div class="app-card-heading"><h3>Codex</h3><span class="app-status not-tested">Not working yet</span></div><p>Run <code>codex mcp add mathcase --url https://mathcase-mcp.onrender.com/mcp</code>.</p><p class="app-check">The entry is present, but the client reports it as unsupported.</p></article>
+      </div>
+    </section>
+
+    <section class="connect-section" aria-labelledby="more-prompts-title">
+      <p class="home-kicker">Two more reproducible prompts</p>
+      <h2 id="more-prompts-title">Change one input and check again</h2>
+      <div class="connect-result">
+        <p><strong>Fraction identity:</strong> the original 4/157 identity is verified; changing 6575160 to 6575161 is false. The verified receipt is <code>894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02</code>.</p>
+        <p><strong>Plain arithmetic:</strong> “What is 2 + 2?” returns 4 from an exact arithmetic pre-check.</p>
+      </div>
+    </section>
+
+    <section class="connect-section" aria-labelledby="other-title">
+      <p class="home-kicker">No AI app?</p>
+      <h2 id="other-title">Use the board directly</h2>
+      <p>The browser board runs the same kinds of bounded checks without an MCP client.</p>
+      <p><a class="connect-button" href="../visitor/#board">Open the MathCase board →</a></p>
+    </section>
+
+    <section class="connect-section connect-limits" aria-labelledby="limits-title">
+      <p class="home-kicker">Known limits</p>
+      <h2 id="limits-title">What this preview does not promise</h2>
+      <ul>
+        <li>Requests carrying a browser <code>Origin</code> header are refused; desktop or server-side MCP clients are the supported path.</li>
+        <li>Questions sent through the connector go to the hosted checker. This is a free preview, not a private service.</li>
+        <li>Simple arithmetic works in plain words; for other kinds, ask the AI to check a concrete statement and read the assumptions and receipt.</li>
+      </ul>
+      <p>See the <a href="../privacy.html">privacy and data page</a> before sharing a question.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer shell"><span>MathCase · public checker</span><nav aria-label="Footer"><a href="../privacy.html">Privacy and data</a><a href="../about.html">About</a><a href="https://github.com/DarthCeltic/MathCase">GitHub</a><a href="../archive/">Archive</a></nav></footer>
+</body>
+</html>
