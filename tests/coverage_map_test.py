@@ -24,7 +24,7 @@ class CoverageMapTests(unittest.TestCase):
     def test_map_has_the_engine_rows_and_pin(self):
         payload = json.loads(MAP.read_text(encoding="utf-8"))
         self.assertEqual(payload["data"]["schema"], "mathcase-coverage-map-v1")
-        self.assertEqual(payload["source_revision"], "dd1bd56ff0363ee9dc3cddb4d837e628e22ea102")
+        self.assertEqual(payload["source_revision"], "a3ce906563add387fe215ae4c71502528dba6a17")
         self.assertEqual(len(payload["data"]["entries"]), 12)
         self.assertIn("guided proof and revision", {row["kind"] for row in payload["data"]["entries"]})
         geometry = {row["kind"]: row for row in payload["data"]["entries"] if row["kind"] in {"circle area", "triangle midpoint"}}

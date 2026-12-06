@@ -1,6 +1,6 @@
 {
   "contract": "mathcase-connect-v1",
-  "source_revision": "dd1bd56ff0363ee9dc3cddb4d837e628e22ea102",
+  "source_revision": "a3ce906563add387fe215ae4c71502528dba6a17",
   "engine_source": "mathcase/connect/coverage.py",
   "data": {
     "schema": "mathcase-coverage-map-v1",
