@@ -114,5 +114,5 @@ test("an unclassified plain question uses visitor wording, not an internal kind 
   });
   assert.equal(elements["pipeline-answer-headline"].textContent, "I can't check this one yet");
   assert.doesNotMatch(elements["pipeline-answer-help"].textContent, /kind=|interpretation/);
-  assert.match(elements["pipeline-answer-help"].textContent, /What is 12 × 12\?|Is 91 prime\?/);
+  assert.equal(elements["pipeline-answer-help"].textContent, 'Try: "What is 12 × 12?" or "Is 91 prime?"');
 });

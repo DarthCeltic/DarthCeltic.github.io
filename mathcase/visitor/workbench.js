@@ -329,19 +329,14 @@ function renderPipeline(state) {
     const declined = declinedWithoutTarget;
     elements["pipeline-answer-help"].hidden = !declined;
     if (declined) {
-      const explanation = "I couldn't tell what kind of math question this is, so nothing was checked.";
       const clarifications = questions
         .filter((question) => /\?\s*$/u.test(String(question).trim()))
         .slice(0, 2)
-        .map((question) => `“${question}”`);
-      const typeable = questions
-        .filter((question) => !/\?\s*$/u.test(String(question).trim()))
-        .slice(0, 2)
-        .map((question) => `“${question}”`);
-      const parts = [explanation, ...clarifications];
-      if (typeable.length) parts.push(`Try: ${typeable.join(" Or ")}`);
-      if (!clarifications.length && !typeable.length) parts.push("Try: “What is 12 × 12?” Or “Is 91 prime?”");
-      elements["pipeline-answer-help"].textContent = parts.join(" ");
+        .map((question) => String(question).trim());
+      const suggestions = clarifications.length
+        ? clarifications
+        : ["What is 12 × 12?", "Is 91 prime?"];
+      elements["pipeline-answer-help"].textContent = `Try: ${suggestions.map((question) => `"${question}"`).join(" or ")}`;
     } else {
       elements["pipeline-answer-help"].textContent = "";
     }

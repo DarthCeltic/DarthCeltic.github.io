@@ -84,11 +84,11 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchHTML, /id="pipeline-answer-note"/);
   assert.match(workbenchHTML, /id="pipeline-answer-help"/);
   assert.match(workbenchJS, /An answer is only called checked when it has a receipt/);
-  assert.match(workbenchJS, /const explanation = "I couldn't tell what kind of math question this is, so nothing was checked\."/);
+  assert.match(workbenchJS, /const suggestions = clarifications\.length/);
   assert.doesNotMatch(workbenchJS, /const explanation = String\(state\.teaching/);
   assert.match(workbenchJS, /const clarifications = questions/);
-  assert.match(workbenchJS, /const typeable = questions/);
-  assert.match(workbenchJS, /I couldn't tell what kind of math question this is, so nothing was checked/);
+  assert.doesNotMatch(workbenchJS, /const typeable = questions/);
+  assert.match(workbenchJS, /Try: \$\{suggestions\.map/);
   assert.match(roadmapHTML, /Read the public wiki/);
   assert.match(showcaseCSS, /font: 400 clamp\(1\.8rem, 3vw, 2\.75rem\)/);
 });
