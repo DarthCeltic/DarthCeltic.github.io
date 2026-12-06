@@ -313,8 +313,11 @@ function renderPipeline(state) {
     headline: state.formalTarget ? "Ready to check with Lean" : "I can't check this one yet",
     rows: state.formalTarget ? [["Statement to check", state.formalTarget]] : []
   };
-  elements["pipeline-answer-headline"].textContent = answer.headline;
   const hasReceipt = Boolean(state.nativeReceipt || state.receipt || state.deterministicVerdict === "NATIVE_CHECKED");
+  const declinedWithoutTarget = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
+  elements["pipeline-answer-headline"].textContent = declinedWithoutTarget
+    ? "I can't check this one yet"
+    : answer.headline;
   if (elements["pipeline-answer-note"]) {
     elements["pipeline-answer-note"].textContent = hasReceipt
       ? "Checked: exact arithmetic. Not checked: a Lean kernel proof for this statement yet."
@@ -323,11 +326,10 @@ function renderPipeline(state) {
         : "I couldn't tell what kind of math question this is, so nothing was checked.";
   }
   if (elements["pipeline-answer-help"]) {
-    const declined = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
+    const declined = declinedWithoutTarget;
     elements["pipeline-answer-help"].hidden = !declined;
     if (declined) {
-      const explanation = String(state.teaching || "").trim()
-        || "I couldn't tell what kind of math question this is, so nothing was checked.";
+      const explanation = "I couldn't tell what kind of math question this is, so nothing was checked.";
       const clarifications = questions
         .filter((question) => /\?\s*$/u.test(String(question).trim()))
         .slice(0, 2)

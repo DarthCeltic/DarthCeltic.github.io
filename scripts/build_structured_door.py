@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 from pathlib import Path
 
 
@@ -22,9 +23,26 @@ STATE_LABELS = {
 }
 
 
+_IDENTIFIER = re.compile(r"[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+")
+
+
 def _visitor_text(value: object) -> str:
     """Use visitor language for generated prose without changing map data."""
-    text = str(value)
+    protected: dict[str, str] = {}
+
+    def protect(match: re.Match[str]) -> str:
+        key = f"\x00{len(protected)}\x00"
+        protected[key] = match.group(0)
+        return key
+
+    text = str(value).replace(
+        "ordered provider-free session records linked to checked checker receipts",
+        "ordered session records linked to checked receipts",
+    ).replace(
+        "ordered provider-free session records linked to replayed checker receipts",
+        "ordered session records linked to checked receipts",
+    )
+    text = _IDENTIFIER.sub(protect, text)
     replacements = (
         ("provider-free", "without an AI service"),
         ("provider", "AI service"),
@@ -42,7 +60,10 @@ def _visitor_text(value: object) -> str:
         text = text.replace(old, new).replace(old.title(), new.title())
     text = text.replace("ordered without an AI service session records linked to checked checker receipts", "ordered session records linked to checked receipts")
     text = text.replace("check agained", "checked")
-    return " ".join(text.split())
+    text = " ".join(text.split())
+    for key, value in protected.items():
+        text = text.replace(key, value)
+    return text
 
 
 def render(payload: dict) -> str:
@@ -53,7 +74,7 @@ def render(payload: dict) -> str:
         examples = "".join(f"<li><code>{html.escape(str(example))}</code></li>" for example in entry["examples"])
         rows.append(
             "<details class=\"structured-door-row\">"
-            f"<summary><span>{html.escape(_visitor_text(entry['kind']))}</span>"
+            f"<summary><span>{html.escape(str(entry['kind']))}</span>"
             f"<span class=\"structured-door-state\">{html.escape(STATE_LABELS.get(str(entry['state']), str(entry['state'])))}</span></summary>"
             f"<p>{html.escape(_visitor_text(entry['checked_by']))}</p>"
             f"<p><strong>Limits:</strong> {html.escape(_visitor_text(entry['boundary']))}</p>"

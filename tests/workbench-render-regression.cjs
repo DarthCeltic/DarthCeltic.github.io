@@ -92,7 +92,27 @@ test("workbench renderPipeline handles checked and declined states without throw
     events: [],
     browserEngine: { status: "READY", check_ms: 2 },
   }));
-  assert.equal(elements["pipeline-answer-headline"].textContent, "Needs your interpretation");
+  assert.equal(elements["pipeline-answer-headline"].textContent, "I can't check this one yet");
   assert.match(elements["pipeline-answer-help"].textContent, /Which point should I use/);
+  assert.doesNotMatch(elements["pipeline-answer-help"].textContent, /kind=/);
   assert.notEqual(elements["pipeline-breakdown"].textContent, "");
+});
+
+test("an unclassified plain question uses visitor wording, not an internal kind label", () => {
+  const { context, elements } = renderHarness();
+  context.renderPipeline({
+    claim: "What is 12 squared?",
+    status: "NEEDS_FORMALIZATION_REVIEW",
+    deterministicVerdict: "NOT_INTERPRETED",
+    answer: { headline: "Needs your interpretation", rows: [] },
+    questions: [],
+    teaching: "Use formal kind='evaluate' with problem and answer.",
+    breakdown: [],
+    claimSha256: "d".repeat(64),
+    events: [],
+    browserEngine: { status: "READY" },
+  });
+  assert.equal(elements["pipeline-answer-headline"].textContent, "I can't check this one yet");
+  assert.doesNotMatch(elements["pipeline-answer-help"].textContent, /kind=|interpretation/);
+  assert.match(elements["pipeline-answer-help"].textContent, /What is 12 × 12\?|Is 91 prime\?/);
 });

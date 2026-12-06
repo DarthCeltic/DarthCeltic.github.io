@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 from pathlib import Path
 
 
@@ -24,9 +25,26 @@ STATE_LABELS = {
 }
 
 
+_IDENTIFIER = re.compile(r"[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+")
+
+
 def _visitor_text(value: object) -> str:
     """Use visitor language for generated prose without changing map data."""
-    text = str(value)
+    protected: dict[str, str] = {}
+
+    def protect(match: re.Match[str]) -> str:
+        key = f"\x00{len(protected)}\x00"
+        protected[key] = match.group(0)
+        return key
+
+    text = str(value).replace(
+        "ordered provider-free session records linked to checked checker receipts",
+        "ordered session records linked to checked receipts",
+    ).replace(
+        "ordered provider-free session records linked to replayed checker receipts",
+        "ordered session records linked to checked receipts",
+    )
+    text = _IDENTIFIER.sub(protect, text)
     replacements = (
         ("provider-free", "without an AI service"),
         ("provider", "AI service"),
@@ -44,7 +62,10 @@ def _visitor_text(value: object) -> str:
         text = text.replace(old, new).replace(old.title(), new.title())
     text = text.replace("ordered without an AI service session records linked to checked checker receipts", "ordered session records linked to checked receipts")
     text = text.replace("check agained", "checked")
-    return " ".join(text.split())
+    text = " ".join(text.split())
+    for key, value in protected.items():
+        text = text.replace(key, value)
+    return text
 
 
 def _load() -> dict:
@@ -57,7 +78,7 @@ def _render_rows(data: dict) -> str:
         examples = "<br>".join(html.escape(item) for item in entry["examples"])
         rows.append(
             "            <tr>"
-            f"<th scope=\"row\">{html.escape(_visitor_text(entry['kind']))}</th>"
+            f"<th scope=\"row\">{html.escape(str(entry['kind']))}</th>"
             f"<td>{html.escape(STATE_LABELS[entry['state']])}</td>"
             f"<td>{examples}</td>"
             f"<td><details class=\"coverage-check\"><summary>How it is checked</summary><p>{html.escape(_visitor_text(entry['checked_by']))}</p></details></td>"
