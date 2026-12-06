@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Add the MathCase checker to Claude, ChatGPT, Gemini CLI, Codex, or another MCP-capable chat.">
+  <meta name="description" content="Add the MathCase checker to Claude, Gemini, ChatGPT desktop, Codex, or another MCP-capable chat.">
   <meta name="theme-color" content="#0b1823">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>MathCase | Add it to your chat</title>
@@ -32,7 +32,7 @@
         <button type="button" id="copy-mcp-address">Copy address</button>
         <p id="copy-status" class="connect-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="connect-snapshot"><strong>Evidence snapshot:</strong> the setup below was checked on 2026-12-05 against the live server reported as version 1.9.2 with 8 tools. Recheck after a host update.</p>
+      <p class="connect-snapshot"><strong>Evidence snapshot:</strong> tested 5 December 2026: the same verdict, factors and receipt came back from the checked clients. The free host may sleep between demos.</p>
     </section>
 
     <section class="connect-section" aria-labelledby="wake-title">
@@ -50,18 +50,24 @@
         <p><strong>Expected:</strong> verdict <code>COMPOSITE</code>, factors 7 × 13.</p>
         <p><strong>Receipt hash:</strong> <code>1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e</code></p>
       </div>
-      <p>Do not describe the receipt as reproduced by every AI until at least two app rows below are filled.</p>
     </section>
 
     <section class="connect-section" aria-labelledby="apps-title">
-      <div class="connect-section-heading"><div><p class="home-kicker">Setup by app</p><h2 id="apps-title">Choose your chat client</h2></div><p class="connect-muted">Labels reflect only the dated handoff evidence.</p></div>
+      <div class="connect-section-heading"><div><p class="home-kicker">Setup by app</p><h2 id="apps-title">Choose your chat client</h2></div><p class="connect-muted">Status means the connection was tested or is still waiting for a working client path.</p></div>
       <div class="app-grid">
-        <article class="app-card"><div class="app-card-heading"><h3>Claude</h3><span class="app-status tested">Tested live</span></div><p>Customize → Connectors → + Add → Add custom connector → paste the server address.</p><p class="app-check">The handoff records a live Claude connector run with the same verdict, factors, hash, and replay.</p></article>
-        <article class="app-card"><div class="app-card-heading"><h3>Codex</h3><span class="app-status not-tested">Not yet tested</span></div><p>Run <code>codex mcp add mathcase --url https://mathcase-mcp.onrender.com/mcp</code>.</p><p class="app-check">Command syntax was confirmed against codex-cli help; a live run is not recorded.</p></article>
-        <article class="app-card"><div class="app-card-heading"><h3>Gemini CLI</h3><span class="app-status not-tested">Not yet tested</span></div><p>Run <code>gemini mcp add --scope user --transport http mathcase https://mathcase-mcp.onrender.com/mcp</code>.</p><p class="app-check">Command syntax was confirmed against Gemini CLI help; a live run is not recorded.</p></article>
-        <article class="app-card"><div class="app-card-heading"><h3>Claude Code</h3><span class="app-status not-tested">Not yet tested</span></div><p>Run <code>claude mcp add --transport http --scope user mathcase https://mathcase-mcp.onrender.com/mcp</code>.</p><p class="app-check">The handoff cites the project guide; a live run is not recorded.</p></article>
-        <article class="app-card"><div class="app-card-heading"><h3>ChatGPT</h3><span class="app-status not-tested">Not yet tested</span></div><p>Open Settings → Apps or Connectors → Add a custom MCP server, then paste the address.</p><p class="app-check">The handoff cites the setup path; supported plans and a live run are not confirmed.</p></article>
-        <article class="app-card"><div class="app-card-heading"><h3>Gemini web, Grok, Kiro, Antigravity</h3><span class="app-status not-tested">Not yet tested</span></div><p>Use the client’s remote or streamable HTTP MCP-server setting and paste the address.</p><p class="app-check">The handoff points to the hosted-MCP guide; these clients were not rechecked.</p></article>
+        <article class="app-card"><div class="app-card-heading"><h3>Claude</h3><span class="app-status tested">Tested</span></div><p>Customize → Connectors → + Add → Add custom connector → paste the server address.</p><p class="app-check">The 91-prime check returned COMPOSITE, factors 7 × 13, and the expected receipt hash.</p></article>
+        <article class="app-card"><div class="app-card-heading"><h3>Gemini app</h3><span class="app-status tested">Tested</span></div><p>In a chat, type <code>@</code> and choose MathCase.</p><p class="app-check">The 91-prime prompt was tested with the existing MathCase app.</p></article>
+        <article class="app-card"><div class="app-card-heading"><h3>ChatGPT desktop</h3><span class="app-status not-tested">Added, not yet working in chat</span></div><p>Settings → Plugins → MCPs → Add MCP server, then paste the address.</p><p class="app-check">The server is listed, but the chat did not reach MathCase.</p></article>
+        <article class="app-card"><div class="app-card-heading"><h3>Codex</h3><span class="app-status not-tested">Not working yet</span></div><p>Run <code>codex mcp add mathcase --url https://mathcase-mcp.onrender.com/mcp</code>.</p><p class="app-check">The entry is present, but the client reports it as unsupported.</p></article>
+      </div>
+    </section>
+
+    <section class="connect-section" aria-labelledby="more-prompts-title">
+      <p class="home-kicker">Two more reproducible prompts</p>
+      <h2 id="more-prompts-title">Change one input and check again</h2>
+      <div class="connect-result">
+        <p><strong>Fraction identity:</strong> the original 4/157 identity is verified; changing 6575160 to 6575161 is false. The verified receipt is <code>894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02</code>.</p>
+        <p><strong>Plain arithmetic:</strong> “What is 2 + 2?” returns checked true and the value 4. Its saved pipeline receipt is <code>f562c2a236f86e342ec83105a62f4769b9f444dd70c920a30a827a237b5a9032</code>.</p>
       </div>
     </section>
 
