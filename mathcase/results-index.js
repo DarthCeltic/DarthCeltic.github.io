@@ -43,12 +43,12 @@
 
   function cardHtml(record) {
     const notes = (record.notes || []).map((note) => `<p class="result-note">${escapeHtml(note)}</p>`).join("");
-    return `<article class="result-card" id="${escapeHtml(record.id)}" data-topic="${escapeHtml(record.topic)}" data-status="${escapeHtml(record.status)}" data-search="${escapeHtml([record.title, record.scope, record.topicLabel, record.status].join(" ").toLowerCase())}">
+    return `<article class="result-card" id="${escapeHtml(record.id)}" data-topic="${escapeHtml(record.topic)}" data-status="${escapeHtml(record.status)}" data-search="${escapeHtml([record.title, record.scope, record.topicLabel, record.status, record.linkText].join(" ").toLowerCase())}">
       <div class="result-card-top"><span class="result-topic">${escapeHtml(record.topicLabel)}</span><span class="result-status ${statusClass(record.status)}">${escapeHtml(record.status)}</span></div>
       <h3>${escapeHtml(record.title)}</h3>
       <p class="result-scope">${escapeHtml(record.scope)}</p>
       ${notes}
-      <div class="result-card-footer"><time>${escapeHtml(record.date)}</time>${linkHtml(record)}</div>
+      <div class="result-card-footer">${linkHtml(record)}</div>
     </article>`;
   }
 
@@ -114,15 +114,23 @@
     for (const [topicId, label] of topicOrder) {
       const group = matches.filter((record) => record.topic === topicId);
       if (!group.length) continue;
-      fragments.push(`<details class="result-group" open><summary><span>${escapeHtml(label)}</span><span class="result-count">${group.length} records</span></summary><div class="result-grid">${cardsHtml(group)}</div></details>`);
+      fragments.push(`<details class="result-group"><summary><span>${escapeHtml(label)}</span><span class="result-count">${group.length} records</span></summary><div class="result-grid">${cardsHtml(group)}</div></details>`);
     }
     host.innerHTML = fragments.length ? fragments.join("") : `<p class="results-empty">No records match that search. Try a topic or status filter.</p>`;
   }
 
-  function renderFeatured() {
+  function renderFeatured(query, topic, status) {
     const host = byId("featured-results");
     if (!host) return;
-    host.innerHTML = featured.map((record) => `<article class="featured-card" id="featured-${escapeHtml(record.id)}"><p class="result-topic">Featured · ${escapeHtml(record.topicLabel)}</p><h3>${escapeHtml(record.title)}</h3><p>${escapeHtml(record.scope)}</p><strong>${escapeHtml(record.key || "Linked evidence")}</strong><p>${linkHtml(record)}</p></article>`).join("");
+    const matches = matchingRecords(query || "", topic || "all", status || "all").filter((record) => featuredIds.has(record.id));
+    host.innerHTML = matches.length ? matches.map((record) => `<article class="featured-card" id="featured-${escapeHtml(record.id)}"><p class="result-topic">Featured · ${escapeHtml(record.topicLabel)}</p><h3>${escapeHtml(record.title)}</h3><p>${escapeHtml(record.scope)}</p><strong>${escapeHtml(record.key || "Linked evidence")}</strong><p>${linkHtml(record)}</p></article>`).join("") : `<p class="results-empty">No featured records match these filters.</p>`;
+  }
+
+  function renderStatusGuide() {
+    const host = byId("status-guide");
+    if (!host) return;
+    const definitions = payload.statusDefinitions || {};
+    host.innerHTML = `<details><summary>What the labels mean</summary><div class="status-guide-body"><p>These labels are copied from the linked record metadata; they are not a new review of the mathematics.</p>${Object.entries(definitions).map(([label, meaning]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(meaning)}</p>`).join("")}</div></details>`;
   }
 
   function addFilters() {
@@ -132,7 +140,9 @@
     let activeTopic = "all";
     let activeStatus = "all";
     const render = () => {
-      renderGroups(search ? search.value : "", activeTopic, activeStatus);
+      const query = search ? search.value : "";
+      renderFeatured(query, activeTopic, activeStatus);
+      renderGroups(query, activeTopic, activeStatus);
       document.querySelectorAll("[data-filter-topic], [data-filter-status]").forEach((button) => {
         const active = button.dataset.filterTopic === activeTopic || button.dataset.filterStatus === activeStatus;
         button.classList.toggle("is-active", active);
@@ -152,6 +162,6 @@
   }
 
   updateStats();
-  renderFeatured();
+  renderStatusGuide();
   addFilters();
 })();

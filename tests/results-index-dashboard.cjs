@@ -55,7 +55,7 @@ test('results dashboard is data-driven and has all six scan topics', () => {
   ]));
   for (const record of data.records) {
     assert.ok(record.title && record.scope && record.href && record.linkText, `incomplete record ${record.id}`);
-    assert.ok(record.status && record.date, `missing linked-record metadata ${record.id}`);
+    assert.ok(record.status, `missing linked-record status ${record.id}`);
   }
 });
 
@@ -63,6 +63,16 @@ test('dashboard controls are keyboard-addressable real controls', () => {
   assert.match(page, /<input id="results-search" type="search"/);
   assert.match(page, /id="topic-filters"/);
   assert.match(page, /id="status-filters"/);
+  assert.match(page, /id="status-guide"/);
+  assert.match(dataSource, /"statusDefinitions"/);
   assert.match(fs.readFileSync(path.join(root, 'mathcase', 'results-index.js'), 'utf8'), /<button type="button" class="filter-chip/);
   assert.match(fs.readFileSync(path.join(root, 'mathcase', 'results-index.js'), 'utf8'), /aria-pressed/);
+});
+
+test('featured records stay in search/filter data while topic groups start closed', () => {
+  const script = fs.readFileSync(path.join(root, 'mathcase', 'results-index.js'), 'utf8');
+  assert.match(script, /matchingRecords\(query \|\| "", topic \|\| "all", status \|\| "all"\)/);
+  assert.match(script, /renderFeatured\(query, activeTopic, activeStatus\)/);
+  assert.doesNotMatch(script, /class="result-group" open/);
+  assert.equal(data.records.filter((record) => record.featured).length, 3);
 });

@@ -1,6 +1,13 @@
 /* Canonical public results records. Scope sentences and links are copied from the previous results index. */
 window.MATHCASE_RESULTS_DATA = {
   "schema": "mathcase-results-index-v1",
+  "statusDefinitions": {
+    "Lean proof": "The linked record identifies a Lean statement and proof check.",
+    "Exhaustive finite check": "The linked record says a finite space was enumerated or checked completely.",
+    "Bounded search": "The linked record reports a capped search or a finite sample, not an unrestricted theorem.",
+    "Independent replay": "The linked record reports a replay or an independently recomputed result.",
+    "Failure preserved": "The linked record preserves a failed check or negative control for later review."
+  },
   "records": [
     {
       "id": "evidence-atlas",
