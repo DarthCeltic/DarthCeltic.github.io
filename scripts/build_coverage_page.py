@@ -1,4 +1,4 @@
-"""Render and verify the coverage table from the pinned engine output."""
+"""Render and verify the coverage table from the recorded engine output."""
 
 from __future__ import annotations
 
@@ -54,9 +54,16 @@ def _visitor_text(value: object) -> str:
         ("replay", "check again"),
         ("bounded", "finite"),
         ("typed", "set-form"),
-        ("pinned", "fixed"),
-        ("deterministic", ""),
+        ("pinned", "recorded"),
+        ("deterministic", "exact"),
+        ("artifact", "record"),
+        ("canonical", "standard form"),
+        ("surface", "page"),
+        ("slice", "part"),
         ("boundary", "limit"),
+        ("kind=", "check "),
+        ("problem=", "expression "),
+        ("answer=", "expected "),
     )
     for old, new in replacements:
         text = text.replace(old, new).replace(old.title(), new.title())
@@ -75,7 +82,7 @@ def _load() -> dict:
 def _render_rows(data: dict) -> str:
     rows = []
     for entry in data["entries"]:
-        examples = "<br>".join(html.escape(item) for item in entry["examples"])
+        examples = "<br>".join(html.escape(_visitor_text(item)) for item in entry["examples"])
         rows.append(
             "            <tr>"
             f"<th scope=\"row\">{html.escape(str(entry['kind']))}</th>"

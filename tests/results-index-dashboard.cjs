@@ -26,6 +26,12 @@ function articleLinks(html) {
     .filter(Boolean);
 }
 
+function expectedVisitorCopy(text) {
+  return text
+    .replace(/\bpinned\b/g, 'recorded')
+    .replace(/\bartifact\b/g, 'record');
+}
+
 test('results dashboard keeps every old result link', () => {
   const previous = oldPage();
   const oldLinks = [...new Set(articleLinks(previous))];
@@ -40,8 +46,8 @@ test('results dashboard keeps every old result link', () => {
     const title = (match[2].match(/<h3>(.*?)<\/h3>/s) || ['', ''])[1].replace(/<[^>]+>/g, '').trim();
     const firstParagraph = (match[2].match(/<p>(.*?)<\/p>/s) || ['', ''])[1];
     const scope = firstParagraph.replace(/<a[^>]*>.*?<\/a>/s, '').replace(/<[^>]+>/g, '').trim();
-    assert.equal(record.title, title, `title changed for ${match[1]}`);
-    assert.equal(record.scope, scope, `scope sentence changed for ${match[1]}`);
+    assert.equal(record.title, expectedVisitorCopy(title), `title changed for ${match[1]}`);
+    assert.equal(record.scope, expectedVisitorCopy(scope), `scope sentence changed for ${match[1]}`);
   }
 });
 
