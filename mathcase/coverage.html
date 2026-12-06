@@ -35,12 +35,14 @@
             <tr><th scope="row">number properties</th><td>Answers</td><td>Is 91 prime?<br>What is the gcd of 84 and 126?<br>What is 15% of 80?</td><td>typed bounded-concrete-math receipt</td><td>allowlisted finite inputs and exact integer arithmetic</td></tr>
             <tr><th scope="row">roots and factors</th><td>Answers</td><td>What is the square root of 144?<br>Factor 1001</td><td>integer and quadratic root/factor receipts</td><td>whole-number roots and bounded integer factorization only</td></tr>
             <tr><th scope="row">circle area</th><td>Answers</td><td>What is the area of a circle with radius 3?<br>Find the area of a circle with radius 3.<br>Calculate the area of a circle of radius 3.<br>A circle has radius 3. What is its area?<br>Circle area for radius 3?</td><td>exact coefficient-of-pi receipt and replay</td><td>typed nonnegative radius; pi stays symbolic and units are not inferred</td></tr>
+            <tr><th scope="row">geometry basics</th><td>Answers</td><td>What is the area of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its area?<br>What is the perimeter of a rectangle with width 5 and height 3?<br>A rectangle is 5 by 3. What is its perimeter?<br>What is the area of a triangle with base 6 and height 4?</td><td>exact rectangle and triangle geometry receipts with replay</td><td>nonnegative exact dimensions in compatible units; no diagram inference or measurement uncertainty</td></tr>
+            <tr><th scope="row">ratios and rates</th><td>Answers</td><td>What is the ratio of 12 to 18?<br>Simplify the ratio 12:18<br>What is the ratio of 4 to 6?<br>What is the unit rate for 120 miles in 3 hours?<br>A car travels 60 kilometers in 2 hours.</td><td>exact ratio reduction and unit-rate receipts with replay</td><td>positive integer ratios and positive exact rates; units are labels, not inferred conversions</td></tr>
             <tr><th scope="row">triangle midpoint</th><td>Recognised, not yet checkable</td><td>Check a right-triangle midpoint</td><td>typed coordinate midpoint checker is available through MCP</td><td>plain-language route needs the three integer-coordinate points before checking</td></tr>
             <tr><th scope="row">probability</th><td>Answers</td><td>What is the probability of exactly two heads in three coin flips?</td><td>finite binomial probability receipt</td><td>finite independent-trial models with stated assumptions</td></tr>
             <tr><th scope="row">symbolic polynomial calculus</th><td>Answers</td><td>What is the derivative of x^3?</td><td>bounded polynomial coefficient differentiation receipt</td><td>finite integer-coefficient polynomials; no arbitrary expressions</td></tr>
             <tr><th scope="row">linear inequalities</th><td>Recognised, not yet checkable</td><td>If x &lt; 5 and y &lt; 3, is x + y &lt; 8 for integers?</td><td>linear SMT checker is available for typed bounds</td><td>plain-language route asks for explicit domain/bounds before checking</td></tr>
             <tr><th scope="row">research and open problems</th><td>Not yet</td><td>Is every even number greater than 2 the sum of two primes?<br>Is there a largest prime number?</td><td>Explore links and bounded saved evidence, never an unrestricted proof</td><td>open claims decline or point to scoped evidence up to N</td></tr>
-            <tr><th scope="row">guided proof and revision</th><td>Recognised, not yet checkable</td><td>Odd numbers build squares (TS01)<br>n^2+n+41 counterexample (TS12)<br>gcd certificate (TS14)</td><td>ordered provider-free session records, bounded attack, and replayable receipt</td><td>the caller supplies wording and methods; the first slice is limited to TS01, TS12 and TS14</td></tr>
+            <tr><th scope="row">guided proof and revision</th><td>Recognised, not yet checkable</td><td>Odd numbers build squares (TS01)<br>n^2+n+41 counterexample (TS12)<br>gcd certificate (TS14)</td><td>ordered provider-free session records linked to replayed checker receipts</td><td>the caller supplies wording and methods; the first slice is limited to TS01, TS12 and TS14</td></tr>
           <!-- coverage:generated:end -->
           </tbody>
         </table>
@@ -50,7 +52,7 @@
       <h2>What happens when a row is not ready?</h2>
       <p>MathCase does not guess. It names the kind of question, tells you the missing input, and gives an example that works. Open problems go to Explore with the evidence limit stated beside the run.</p>
       <p class="file-location">Engine source: <!-- coverage-source:generated:start -->
-          <code>b97957d1fb67d848950d27a44a250bbec061cb0c</code> · <code>mathcase/connect/coverage.py</code>
+          <code>dd1bd56ff0363ee9dc3cddb4d837e628e22ea102</code> · <code>mathcase/connect/coverage.py</code>
           <!-- coverage-source:generated:end --> · MCP tool: <code>mathcase_get_coverage</code></p>
     </section>
   </main>
