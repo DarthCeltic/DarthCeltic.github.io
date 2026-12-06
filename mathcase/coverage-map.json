@@ -1,7 +1,5 @@
 {
   "contract": "mathcase-connect-v1",
-  "source_revision": "9062f9cf",
-  "engine_source": "mathcase/connect/coverage.py",
   "data": {
     "schema": "mathcase-coverage-map-v1",
     "entries": [
@@ -86,7 +84,7 @@
         "kind": "simultaneous congruences",
         "state": "checked_structured_not_plain",
         "examples": [
-          "kind=congruences, problem='x \u2261 2 (mod 3); x \u2261 3 (mod 5)', answer='8'"
+          "kind=congruences, problem='x ≡ 2 (mod 3); x ≡ 3 (mod 5)', answer='8'"
         ],
         "checked_by": "mathcase_check_math exact two-row Chinese remainder calculation",
         "boundary": "exactly two positive-modulus congruences; no floating point or search bound"
@@ -235,7 +233,7 @@
         "state": "checked_structured_not_plain",
         "examples": [
           "kind=determinant, problem='[[1,2],[3,4]]', answer='-2'",
-          "kind=matrix_inverse, problem='[[1,2],[3,4]]', answer='[[-2,1],[3/2,-1/2]]'"
+          "kind=matrix_inverse, problem='[[1,2],[3,4]]', answer='[[-2,1],[\"3/2\",\"-1/2\"]]'"
         ],
         "checked_by": "mathcase_check_math independent determinant methods, exact Gauss-Jordan inverse and RREF rank",
         "boundary": "square matrices of size 1 through 8; singular inverses decline"
@@ -334,7 +332,7 @@
         "state": "checked_structured_not_plain",
         "examples": [
           "kind=unit_conversion, problem='{\"value\":12,\"from\":\"miles\",\"to\":\"kilometers\"}', answer='301752/15625'",
-          "kind=unit_conversion, problem='{\"value\":5,\"from\":\"feet\",\"to\":\"meters\"}', answer='381/25'"
+          "kind=unit_conversion, problem='{\"value\":5,\"from\":\"feet\",\"to\":\"meters\"}', answer='381/250'"
         ],
         "checked_by": "mathcase_check_math pinned exact unit table and Fraction conversion",
         "boundary": "length, time and mass aliases in one dimension only; unsupported units and cross-dimension conversions decline"
@@ -393,7 +391,7 @@
         "examples": [
           "kind=complex_add, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"4\",\"imag\":\"1\"}'",
           "kind=complex_multiply, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"5\",\"imag\":\"5\"}'",
-          "kind=complex_divide, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"1/2\",\"imag\":\"5/2\"}'",
+          "kind=complex_divide, problem='{\"left\":{\"real\":\"1\",\"imag\":\"2\"},\"right\":{\"real\":\"3\",\"imag\":\"-1\"}}', answer='{\"real\":\"1/10\",\"imag\":\"7/10\"}'",
           "kind=complex_modulus_squared, problem='{\"value\":{\"real\":\"3\",\"imag\":\"4\"}}', answer='25'"
         ],
         "checked_by": "mathcase-complex-arithmetic-v1 exact Fraction component arithmetic and receipt replay",
@@ -524,5 +522,10 @@
       "not_yet": "No safe current route; use the named next step or Explore evidence."
     },
     "policy": "A kind is covered only when this row, its checker boundary, and tests ship together."
-  }
+  },
+  "sources": [
+    "mathcase/connect/coverage.py"
+  ],
+  "source_revision": "77466c40d274e4310d08d5c9f8786ecbaa4a0055",
+  "engine_source": "mathcase/connect/coverage.py"
 }
