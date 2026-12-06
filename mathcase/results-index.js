@@ -20,6 +20,7 @@
     "Exhaustive finite check",
     "Bounded search",
     "Independent replay",
+    "Paper, explainer or source check",
     "Failure preserved",
   ];
   const seriesLabels = {
@@ -109,14 +110,18 @@
   function renderGroups(query, topic, status) {
     const host = byId("results-groups");
     if (!host) return;
-    const matches = matchingRecords(query, topic, status).filter((record) => !featuredIds.has(record.id));
+    const allMatches = matchingRecords(query, topic, status);
+    const matches = allMatches.filter((record) => !featuredIds.has(record.id));
+    const filtersActive = Boolean(query.trim()) || topic !== "all" || status !== "all";
     const fragments = [];
     for (const [topicId, label] of topicOrder) {
       const group = matches.filter((record) => record.topic === topicId);
       if (!group.length) continue;
-      fragments.push(`<details class="result-group"><summary><span>${escapeHtml(label)}</span><span class="result-count">${group.length} records</span></summary><div class="result-grid">${cardsHtml(group)}</div></details>`);
+      fragments.push(`<details class="result-group"${filtersActive ? " open" : ""}><summary><span>${escapeHtml(label)}</span><span class="result-count">${group.length} records</span></summary><div class="result-grid">${cardsHtml(group)}</div></details>`);
     }
-    host.innerHTML = fragments.length ? fragments.join("") : `<p class="results-empty">No records match that search. Try a topic or status filter.</p>`;
+    if (fragments.length) host.innerHTML = fragments.join("");
+    else if (allMatches.length && allMatches.every((record) => featuredIds.has(record.id))) host.innerHTML = `<p class="results-empty">The matching featured result is shown above.</p>`;
+    else host.innerHTML = `<p class="results-empty">No records match that search. Try a topic or status filter.</p>`;
   }
 
   function renderFeatured(query, topic, status) {
@@ -130,7 +135,7 @@
     const host = byId("status-guide");
     if (!host) return;
     const definitions = payload.statusDefinitions || {};
-    host.innerHTML = `<details><summary>What the labels mean</summary><div class="status-guide-body"><p>These labels are copied from the linked record metadata; they are not a new review of the mathematics.</p>${Object.entries(definitions).map(([label, meaning]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(meaning)}</p>`).join("")}</div></details>`;
+    host.innerHTML = `<details><summary>What the labels mean</summary><div class="status-guide-body"><p>These labels were assigned for this index from each record's own description. They are not a new review of the mathematics.</p>${Object.entries(definitions).map(([label, meaning]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(meaning)}</p>`).join("")}</div></details>`;
   }
 
   function addFilters() {

@@ -6,6 +6,7 @@ window.MATHCASE_RESULTS_DATA = {
     "Exhaustive finite check": "The linked record says a finite space was enumerated or checked completely.",
     "Bounded search": "The linked record reports a capped search or a finite sample, not an unrestricted theorem.",
     "Independent replay": "The linked record reports a replay or an independently recomputed result.",
+    "Paper, explainer or source check": "The linked record explains a result or checks a cited source; it is not a new proof of the claim.",
     "Failure preserved": "The linked record preserves a failed check or negative control for later review."
   },
   "records": [
@@ -18,8 +19,7 @@ window.MATHCASE_RESULTS_DATA = {
       "notes": [],
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
-      "status": "Independent replay",
-      "date": "Date in linked record",
+      "status": "Paper, explainer or source check",
       "series": null
     },
     {
@@ -32,7 +32,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "ising",
       "topicLabel": "Ising",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null,
       "featured": true,
       "key": "Three neighboring even cut sizes"
@@ -47,7 +46,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "c7",
       "topicLabel": "C7",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": null,
       "featured": true,
       "key": "Nine valid 367-word seeds"
@@ -62,7 +60,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null,
       "featured": true,
       "key": "J ≤ 64 finite controls"
@@ -77,7 +74,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "ising",
       "topicLabel": "Ising",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": "ising-width-series"
     },
     {
@@ -90,7 +86,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "ising",
       "topicLabel": "Ising",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": "ising-width-series"
     },
     {
@@ -103,7 +98,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "ising",
       "topicLabel": "Ising",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": "ising-width-series"
     },
     {
@@ -116,7 +110,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "ising",
       "topicLabel": "Ising",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": "ising-width-series"
     },
     {
@@ -129,7 +122,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": "prime-count-replays"
     },
     {
@@ -142,7 +134,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": "prime-count-replays"
     },
     {
@@ -155,7 +146,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -168,7 +158,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Failure preserved",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -181,7 +170,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": "prime-count-replays"
     },
     {
@@ -194,7 +182,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": "prime-count-replays"
     },
     {
@@ -207,7 +194,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": "prime-count-replays"
     },
     {
@@ -220,7 +206,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": "prime-count-replays"
     },
     {
@@ -233,7 +218,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "c7",
       "topicLabel": "C7",
       "status": "Failure preserved",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -246,7 +230,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "c7",
       "topicLabel": "C7",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -259,7 +242,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -272,7 +254,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -285,7 +266,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "ising",
       "topicLabel": "Ising",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -298,7 +278,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -311,7 +290,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Lean proof",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -324,7 +302,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -337,7 +314,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -349,8 +325,7 @@ window.MATHCASE_RESULTS_DATA = {
       "notes": [],
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
-      "status": "Independent replay",
-      "date": "Date in linked record",
+      "status": "Bounded search",
       "series": null
     },
     {
@@ -363,7 +338,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -376,7 +350,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Failure preserved",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -389,7 +362,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -402,7 +374,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -414,8 +385,7 @@ window.MATHCASE_RESULTS_DATA = {
       "notes": [],
       "topic": "collatz",
       "topicLabel": "Collatz",
-      "status": "Independent replay",
-      "date": "Date in linked record",
+      "status": "Bounded search",
       "series": null
     },
     {
@@ -428,7 +398,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -441,7 +410,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -454,7 +422,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -467,7 +434,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -480,7 +446,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -493,7 +458,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -506,7 +470,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -518,8 +481,7 @@ window.MATHCASE_RESULTS_DATA = {
       "notes": [],
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
-      "status": "Independent replay",
-      "date": "Date in linked record",
+      "status": "Paper, explainer or source check",
       "series": null
     },
     {
@@ -531,8 +493,7 @@ window.MATHCASE_RESULTS_DATA = {
       "notes": [],
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
-      "status": "Independent replay",
-      "date": "Date in linked record",
+      "status": "Paper, explainer or source check",
       "series": null
     },
     {
@@ -545,7 +506,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Lean proof",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -557,8 +517,7 @@ window.MATHCASE_RESULTS_DATA = {
       "notes": [],
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
-      "status": "Independent replay",
-      "date": "Date in linked record",
+      "status": "Paper, explainer or source check",
       "series": null
     },
     {
@@ -571,7 +530,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -584,7 +542,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -597,7 +554,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -610,7 +566,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -623,7 +578,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -636,7 +590,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -649,7 +602,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -662,7 +614,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "ising",
       "topicLabel": "Ising",
       "status": "Exhaustive finite check",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -675,7 +626,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "ising",
       "topicLabel": "Ising",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -688,7 +638,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Failure preserved",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -703,7 +652,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Lean proof",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -716,7 +664,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -729,7 +676,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Lean proof",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -742,7 +688,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -755,7 +700,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -768,7 +712,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -781,7 +724,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -794,7 +736,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "collatz",
       "topicLabel": "Collatz",
       "status": "Bounded search",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -807,7 +748,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -820,7 +760,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -833,7 +772,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -846,7 +784,6 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
       "status": "Independent replay",
-      "date": "Date in linked record",
       "series": null
     },
     {
@@ -859,9 +796,7 @@ window.MATHCASE_RESULTS_DATA = {
       "topic": "egyptian",
       "topicLabel": "Erdős–Straus & Egyptian fractions",
       "status": "Lean proof",
-      "date": "Date in linked record",
       "series": null
     }
   ]
 };
-
