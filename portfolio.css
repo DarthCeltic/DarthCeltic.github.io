@@ -29,6 +29,9 @@ p { line-height: 1.55; }
 h1, h2, h3 { margin: 0; }
 h1, h2 { font-family: var(--serif); font-weight: 400; }
 h1 { font-size: clamp(3rem, 6vw, 5.8rem); line-height: .92; letter-spacing: -.06em; }
+.hero-name-row { display: flex; align-items: center; gap: clamp(.65rem, 1.5vw, 1rem); }
+.hero-name-row h1 { flex: 1 1 auto; min-width: 0; }
+.profile-photo { width: clamp(4rem, 8vw, 7rem); height: auto; aspect-ratio: 1; flex: 0 0 auto; border: 2px solid var(--accent); border-radius: 50%; object-fit: cover; }
 .intro { border-left: 2px solid var(--accent); padding: .1rem 0 .25rem 1.6rem; }
 .intro p:first-child { font-size: clamp(1.02rem, 1.55vw, 1.3rem); line-height: 1.42; margin: 0; }
 .availability { color: var(--muted); font-size: 1rem; margin: 1rem 0; max-width: 37ch; }
@@ -70,4 +73,5 @@ h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); letter-spacing: -.025em; margin-bott
   .masthead { flex-wrap: wrap; padding: .85rem 0; gap: .45rem 1rem; }
   .masthead nav { width: 100%; gap: .5rem 1rem; }
   .hero h1 { font-size: clamp(3rem, 12.5vw, 3.75rem); }
+  .hero-name-row { gap: .65rem; }
 }
