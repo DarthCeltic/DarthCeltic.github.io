@@ -1,4 +1,4 @@
-"""Render the static connect-page structured door from the pinned coverage map."""
+"""Render the static connect-page structured door from the recorded coverage map."""
 
 from __future__ import annotations
 
@@ -52,9 +52,16 @@ def _visitor_text(value: object) -> str:
         ("replay", "check again"),
         ("bounded", "finite"),
         ("typed", "set-form"),
-        ("pinned", "fixed"),
-        ("deterministic", ""),
+        ("pinned", "recorded"),
+        ("deterministic", "exact"),
+        ("artifact", "record"),
+        ("canonical", "standard form"),
+        ("surface", "page"),
+        ("slice", "part"),
         ("boundary", "limit"),
+        ("kind=", "check "),
+        ("problem=", "expression "),
+        ("answer=", "expected "),
     )
     for old, new in replacements:
         text = text.replace(old, new).replace(old.title(), new.title())
@@ -71,7 +78,7 @@ def render(payload: dict) -> str:
     entries = data["entries"]
     rows = []
     for entry in entries:
-        examples = "".join(f"<li><code>{html.escape(str(example))}</code></li>" for example in entry["examples"])
+        examples = "".join(f"<li><code>{html.escape(_visitor_text(str(example)))}</code></li>" for example in entry["examples"])
         rows.append(
             "<details class=\"structured-door-row\">"
             f"<summary><span>{html.escape(str(entry['kind']))}</span>"

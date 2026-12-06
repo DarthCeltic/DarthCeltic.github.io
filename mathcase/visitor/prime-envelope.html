@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Try a bounded prime-denominator question from the MathCase proof library, in plain language and with a replayable receipt.">
+  <meta name="description" content="Try a finite prime-denominator question from the MathCase proof library, in plain language and with a receipt you can check again.">
   <meta name="theme-color" content="#122b36">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
@@ -54,9 +54,9 @@
       <details class="prime-explain">
         <summary>What MathCase is checking</summary>
         <div class="prime-explain-grid">
-          <p><strong>The question.</strong> The denominators must be positive and strictly ordered: <code>0 &lt; x &lt; y &lt; z</code>. We test a cap chosen from the pinned theorem, not every possible denominator.</p>
+          <p><strong>The question.</strong> The denominators must be positive and strictly ordered: <code>0 &lt; x &lt; y &lt; z</code>. We test a cap chosen from the recorded theorem, not every possible denominator.</p>
           <p><strong>The result.</strong> A green answer means the theorem's arithmetic criterion found the one allowed triple under this cap. A blue answer means the theorem proves there is no triple under this cap. A neutral answer means the hypotheses do not justify a conclusion.</p>
-          <p><strong>What is formal.</strong> The general floor, offset classification, and uniqueness statements were checked once in the pinned Lean source. This page does local exact integer arithmetic for your input; it does not start a new Lean proof for each input.</p>
+          <p><strong>What is formal.</strong> The general floor, offset classification, and uniqueness statements were checked once in the recorded Lean source. This page does local exact integer arithmetic for your input; it does not start a new Lean proof for each input.</p>
         </div>
       </details>
     </section>
@@ -99,17 +99,17 @@
           <dt class="status-key status-witness">Checked witness under the cap</dt>
           <dd>We found the exact three denominators and checked the fraction identity with integers.</dd>
           <dt class="status-key status-exclusion">Proved exclusion under the cap</dt>
-          <dd>The pinned theorem says no allowed offset reaches this cap. A larger denominator may still work.</dd>
+          <dd>The recorded theorem says no allowed offset reaches this cap. A larger denominator may still work.</dd>
           <dt class="status-key status-inconclusive">Inconclusive or out of scope</dt>
           <dd>The input is composite, outside the theorem's range, or fails a size condition. MathCase does not guess.</dd>
         </dl>
         <details>
           <summary>Open the exact source and replay</summary>
-          <p>This class uses <code>MathCase.PrimeBand.classification</code> and <code>MathCase.PrimeBand.unique_under_cap</code> from <a href="https://github.com/DarthCeltic/MathCase/blob/be1d3eec2bf82e677d7692f14828206a88e5cc06/research/number-theory/egyptian-fractions/prime-envelope-v1/lean/PrimeBand.lean">prime-envelope-v1</a>. The pinned source SHA-256 is <code>2143c9c2e25d2657489284036a7c7b677088131bdeddb66478ed1b3752cfedbb</code>; the toolchain is Lean 4.33.1.</p>
+          <p>This class uses <code>MathCase.PrimeBand.classification</code> and <code>MathCase.PrimeBand.unique_under_cap</code> from <a href="https://github.com/DarthCeltic/MathCase/blob/be1d3eec2bf82e677d7692f14828206a88e5cc06/research/number-theory/egyptian-fractions/prime-envelope-v1/lean/PrimeBand.lean">prime-envelope-v1</a>. The recorded source SHA-256 is <code>2143c9c2e25d2657489284036a7c7b677088131bdeddb66478ed1b3752cfedbb</code>; the toolchain is Lean 4.33.1.</p>
           <p>To replay a result saved by this page outside the browser, use the public <a href="https://github.com/DarthCeltic/MathCase/blob/b5bea4a433f5c4d99bb7c32717fc68826563ee6d/research/number-theory/egyptian-fractions/prime-envelope-v1/check_input.py">check_input.py</a> and point it at the downloaded JSON:</p>
           <pre><code>python -B check_input.py --prime 881 --offset 3 --out result.json
 python -B check_input.py --verify mathcase-prime-envelope-883-s3.json</code></pre>
-          <p>The first command creates the same replayable receipt format used by new browser downloads; the second checks a downloaded browser receipt directly. This is exact integer evaluation of the pinned rule; it does not run Lean again for each input. Older browser receipts remain loadable and are accepted as a clearly labeled compatibility format.</p>
+          <p>The first command creates the same receipt format used by new browser downloads; the second checks a downloaded browser receipt directly. This is exact integer evaluation of the recorded rule; it does not run Lean again for each input. Older browser receipts remain loadable and are accepted as a clearly labeled compatibility format.</p>
           <p>From a repository checkout, the same two-step check is available through the <a href="https://github.com/DarthCeltic/MathCase/blob/c3ed44781495554c4992a294e65a154a59d841da/scripts/run_public_case.py">standard case launcher</a> with <code>python -B scripts/run_public_case.py prime-envelope --prime 881 --offset 3</code>.</p>
         </details>
       </aside>

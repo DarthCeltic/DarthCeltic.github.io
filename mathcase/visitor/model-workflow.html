@@ -59,7 +59,7 @@
     </section>
     <details class="lesson-followup">
       <summary>How to create a run on your own machine</summary>
-      <p>Start with a target you have permission to use. Review the exact statement and spending limits first. Keep credentials in your local environment and run candidate code only in the pinned Lean sandbox.</p>
+      <p>Start with a target you have permission to use. Review the exact statement and spending limits first. Keep credentials in your local environment and run candidate code only in the recorded Lean sandbox.</p>
       <p>The MathCase command requires an owner grant, input clearance, a specific provider and model, approved prices, and a hard spending cap. This version accepts HTTPS provider endpoints only. Local HTTP Ollama endpoints are unsupported.</p>
       <p>Replace the placeholders before running this template in Bash. In PowerShell, put the arguments on one line and omit the backslashes.</p>
       <pre><code>mathcase solve-provider --dispatch \
@@ -78,7 +78,7 @@
   --lean-sandbox-image sha256:&lt;approved-image-digest&gt; --lean-receipt-root &lt;local-receipts&gt;</code></pre>
       <p class="warning">Do not paste API keys, owner grants, clearance files, local paths, or raw request/response files into a public page. A visitor controls provider dispatch and spend.</p>
     </details>
-    <p class="tool-footer">A run summary reports what happened. To confirm that Lean accepted a proof, check the pinned Lean receipt against the exact source and statement.</p>
+    <p class="tool-footer">A run summary reports what happened. To confirm that Lean accepted a proof, check the recorded Lean receipt against the exact source and statement.</p>
   </main>
 </body>
 </html>

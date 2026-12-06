@@ -37,9 +37,16 @@ function visitorText(value) {
     .replaceAll("replay", "check again")
     .replace(/\bbounded\b(?!-)/g, "finite")
     .replaceAll("typed", "set-form")
-    .replaceAll("pinned", "fixed")
-    .replaceAll("deterministic", "")
+    .replaceAll("pinned", "recorded")
+    .replaceAll("deterministic", "exact")
+    .replaceAll("artifact", "record")
+    .replaceAll("canonical", "standard form")
+    .replaceAll("surface", "page")
+    .replaceAll("slice", "part")
     .replaceAll("boundary", "limit")
+    .replaceAll("kind=", "check ")
+    .replaceAll("problem=", "expression ")
+    .replaceAll("answer=", "expected ")
     .replace("ordered without an AI service session records linked to checked checker receipts", "ordered session records linked to checked receipts")
     .replace("check agained", "checked")
     .replace(/\s+/g, " ");
@@ -59,13 +66,13 @@ test("structured connect door is generated from the pinned coverage map", () => 
     assert.ok(page.includes(`>${entry.kind}<`), `missing kind ${entry.kind}`);
     assert.ok(page.includes(escapeHtml(visitorText(entry.checked_by))), `missing checker text for ${entry.kind}`);
     for (const example of entry.examples) {
-      const escaped = escapeHtml(example);
+      const escaped = escapeHtml(visitorText(example));
       assert.ok(page.includes(escaped), `missing example ${example}`);
     }
   }
   const complex = map.data.entries.find((entry) => entry.kind === "exact complex arithmetic");
   assert.ok(complex, "complex arithmetic coverage row is present");
-  assert.ok(page.includes(escapeHtml(complex.examples[2])), "complex division example matches pinned map");
+  assert.ok(page.includes(escapeHtml(visitorText(complex.examples[2]))), "complex division example matches pinned map");
 });
 
 test("structured door separates kinds from visitor labels and restores the privacy boundary", () => {
