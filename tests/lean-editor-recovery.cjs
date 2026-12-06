@@ -11,7 +11,7 @@ const draft = require(path.join(root, "visitor/lean-draft.js"));
 
 test("plain-language intake makes the human review boundary explicit", () => {
   assert.match(html, /Three steps to a checked claim/);
-  assert.match(html, /Run the exact target and save a receipt; a draft is not a proof/);
+  assert.match(html, /Run the check and save the receipt/);
   assert.match(html, /What the board has recorded/);
   assert.match(html, /id="claim-review-text"/);
   assert.match(html, /id="add-claim-outline"[^>]*>Add a claim outline/);
@@ -41,7 +41,7 @@ test("the proof editor stays embedded and offers a same-draft recovery tab", () 
   assert.match(js, /frame\.src = editorUrl\(\)/);
   assert.match(js, /elements\["run-lean"\]\.addEventListener\("click",[\s\S]*?if \(elements\["live-panel"\]\.hidden\) loadEditor\(\);/);
   assert.match(js, /elements\["retry-lean"\][\s\S]*?loadEditor\("Reloading the online editor from the code currently in this workbench…"\)/);
-  assert.match(js, /This is your claim as written\. MathCase has not silently translated or proved it/);
+  assert.match(js, /This is your claim as written\. MathCase has not translated or proved it/);
   assert.match(js, /elements\["open-lean-tab"\]\.addEventListener\("click", \(\) => \{\s*window\.open\(editorUrl\(\), "_blank", "noopener,noreferrer"\);\s*\}\)/);
   assert.match(css, /\.live-head \.run-actions\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*\}/);
 });
@@ -50,6 +50,6 @@ test("the error advice offers recovery without claiming to read the hosted edito
   assert.match(html, /“No connection to Lean”/);
   assert.match(html, /“Updating…” does not finish/);
   assert.match(html, /Lean has not checked your proof/);
-  assert.match(html, /try the pinned local check below/);
+  assert.match(html, /try the fixed local check below/);
   assert.doesNotMatch(js, /contentWindow\.document/);
 });

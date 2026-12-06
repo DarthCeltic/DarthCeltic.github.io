@@ -19,6 +19,24 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+function visitorText(value) {
+  return String(value)
+    .replaceAll("provider-free", "without an AI service")
+    .replaceAll("provider", "AI service")
+    .replaceAll("replayable receipt", "receipt you can check again")
+    .replaceAll("receipt replay", "receipt check")
+    .replaceAll("replayed", "checked")
+    .replaceAll("replay", "check again")
+    .replaceAll("bounded", "finite")
+    .replaceAll("typed", "set-form")
+    .replaceAll("pinned", "fixed")
+    .replaceAll("deterministic", "")
+    .replaceAll("boundary", "limit")
+    .replace("ordered without an AI service session records linked to checked checker receipts", "ordered session records linked to checked receipts")
+    .replace("check agained", "checked")
+    .replace(/\s+/g, " ");
+}
+
 test("structured connect door is generated from the pinned coverage map", () => {
   const output = execFileSync("python", ["scripts/build_structured_door.py", "--check"], { cwd: ROOT, encoding: "utf8" });
   assert.match(output, /PASS_STRUCTURED_DOOR/);
@@ -28,8 +46,8 @@ test("structured connect door is generated from the pinned coverage map", () => 
     assert.doesNotMatch(page, new RegExp(`>${state}<`), `internal state ${state} is visible`);
   }
   for (const entry of map.data.entries) {
-    assert.ok(page.includes(`>${entry.kind}<`), `missing kind ${entry.kind}`);
-    assert.ok(page.includes(escapeHtml(entry.checked_by)), `missing checker boundary for ${entry.kind}`);
+    assert.ok(page.includes(`>${visitorText(entry.kind)}<`), `missing kind ${entry.kind}`);
+    assert.ok(page.includes(escapeHtml(visitorText(entry.checked_by))), `missing checker text for ${entry.kind}`);
     for (const example of entry.examples) {
       const escaped = escapeHtml(example);
       assert.ok(page.includes(escaped), `missing example ${example}`);

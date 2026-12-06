@@ -29,8 +29,8 @@
       <article class="record-section">
         <h2>Watch Lean catch a bad proof step</h2>
         <p>If a prime divides a square, it divides the number you squared. The first model request included a proof hint showing how to use both assumptions. The model still left out the fact that the divisor was prime. Lean rejected that step. After receiving the error, the model supplied the missing argument and Lean accepted the proof. A later proof uses the result to show that √2 is irrational.</p>
-        <p><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Compare the rejected proof and the repair</a> · <a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Try the separate example with 4 and 2</a> · <a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/reproduction/prime-sqrt2-source-replay-v1">Replay both Lean targets</a></p>
-        <p id="lab-lemma">In a separate test I used a polynomial lemma published by Anthropic. At 1, the line reaches its endpoint. At 0, it is back at the origin. Lean accepted the proof for the first claim and rejected the same proof for the second. <a href="https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/anthropic-nc-eval-one-line-v1">Compare the statements, diagnostic and replay command</a>.</p>
+        <p><a href="reader.html?scope=public#case/hero-prime-divisibility-r1">Compare the rejected proof and the repair</a> · <a href="reader.html?scope=public#case/hero-composite-counterexample-r1">Try the separate example with 4 and 2</a> · <a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/reproduction/prime-sqrt2-source-replay-v1">Check both Lean targets again</a></p>
+        <p id="lab-lemma">In a separate test I used a polynomial lemma published by Anthropic. At 1, the line reaches its endpoint. At 0, it is back at the origin. Lean accepted the proof for the first claim and rejected the same proof for the second. <a href="https://github.com/DarthCeltic/MathCase/tree/de78adeac5ea52ad9b307b2b3ff27fdb7ae9a190/reproduction/anthropic-nc-eval-one-line-v1">Compare the statements, diagnostic and check command</a>.</p>
       </article>
       <article class="record-section">
         <h2>Change one digit and share the verdict</h2>
@@ -50,13 +50,13 @@
           <li><strong>Cursor:</strong> Settings → MCP → Add new server, then use <code>{"url":"https://mathcase-mcp.onrender.com/mcp"}</code>.</li>
           <li>Ask an exact question such as “Is 91 prime?” or “What is 3/4 + 1/8?”. Read the assumptions, answer sentence, and receipt before sharing it.</li>
         </ol>
-        <p>MathCase uses no provider call and no paid credits for this path. It sends the question you submit to the hosted checker. If you later choose an outside AI provider, review the <a href="provider-consent.html">cost and consent screen</a> first; MathCase never asks for your API key.</p>
-        <p><a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">See client-specific setup and the replay boundary</a>.</p>
+        <p>No AI service is called and no paid credits are used for this path. MathCase sends the question you submit to the hosted checker. If you later choose an outside AI service, review the <a href="provider-consent.html">cost and consent screen</a> first; MathCase never asks for your API key.</p>
+        <p><a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/hosted-mcp.md">See client-specific setup and the limit of a saved check</a>.</p>
       </article>
       <article class="record-section">
         <h2>A model comparison that ended in a tie</h2>
         <p>Would a saved MathCase case help a model write a Collatz predictor and prove it sound? One attempt received the basic definitions. A second also received the saved library interface. Both passed all 4,873 checks and Lean accepted both proofs. One matched pair leaves the size of any benefit on other tasks unknown.</p>
-        <p id="transfer-pilot"><a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/research/collatz-library-transfer-pilot-v1">Read the task, compare both outputs, and replay the scoring</a></p>
+        <p id="transfer-pilot"><a href="https://github.com/DarthCeltic/MathCase/tree/491bd436227044a5f6d6b202120e33fa1cefc7fc/research/collatz-library-transfer-pilot-v1">Read the task, compare both outputs, and check the scoring again</a></p>
       </article>
     </section>
     <p><a href="explore.html#collaborate">Review a MathCase result</a> · <a href="/">Ryan’s other engineering work</a></p>

@@ -10,7 +10,7 @@
   <meta name="description" content="Check a fraction receipt, try a worked proof, or explore an arithmetic question on your MathCase board.">
   <meta property="og:title" content="Your MathCase board">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="Open the board to replay a shared result and see the exact calculation.">
+  <meta property="og:description" content="Open the board to check a shared result again and see the exact calculation.">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
   <link rel="stylesheet" href="workbench.css?v=77466c40d274e4310d08d5c9f8786ecbaa4a0055-2174566d726a0b0c">
@@ -35,7 +35,7 @@
       <a class="desk-link" href="../reader.html?scope=public#case/hero-prime-divisibility-r1">Read a saved proof <span aria-hidden="true">→</span></a>
     </div>
   </header>
-  <noscript><p>Enable JavaScript to replay a receipt or save a claim on this board. You can still <a href="lesson.html">read the prime-divisibility lesson</a> or <a href="../work.html">browse the research results</a>.</p></noscript>
+  <noscript><p>Enable JavaScript to check a receipt again or save a claim on this board. You can still <a href="lesson.html">read the prime-divisibility lesson</a> or <a href="../work.html">browse the research results</a>.</p></noscript>
   <main class="desk">
     <article class="sheet" id="board" aria-labelledby="board-title" tabindex="-1">
       <header class="board-heading">
@@ -69,7 +69,7 @@
           <textarea id="pipeline-claim" rows="3" placeholder="Try “Is 91 prime?” or “What is 2 + 2?”"></textarea>
           <div class="pipeline-entry-actions">
             <button id="pipeline-run" class="welcome-action" type="button" data-umami-event="check-question">Check my question</button>
-            <span class="pipeline-input-hint">You can also press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd>. Uses no provider and no paid credits.</span>
+            <span class="pipeline-input-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to check. No AI service is called and it costs nothing.</span>
           </div>
           <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
         </details>
@@ -88,7 +88,7 @@
             <p id="pipeline-lean-verdict" class="pipeline-lean-verdict" role="status" aria-live="polite" hidden></p>
             <div id="pipeline-lean-download" class="pipeline-answer-actions" hidden>
               <button id="download-lean-check" class="secondary" type="button">Download this Lean check</button>
-              <a href="#local-check">Replay the download</a>
+              <a href="#local-check">Check the download again</a>
               <span id="pipeline-lean-download-status" role="status"></span>
             </div>
             <div id="pipeline-answer-actions" class="pipeline-answer-actions" hidden>
@@ -119,7 +119,7 @@
                 <li>In the panel beside or below the code, open <strong>All Messages</strong>.</li>
                 <li><strong>It worked</strong> if nothing is underlined in red and a message lists the axioms it depends on, with no <code>sorryAx</code>.</li>
               </ol>
-              <p class="pipeline-lean-fallback"><strong>If the online editor says “No connection”:</strong> the answer and draft are still saved here. Use <strong>Check with my Lean</strong> or copy the code into your own pinned project; an editor connection is not a verdict.</p>
+              <p class="pipeline-lean-fallback"><strong>If the online editor says “No connection”:</strong> the answer and draft are still saved here. Use <strong>Check with my Lean</strong> or copy the code into your own Lean project. The online editor only shows the code. The result comes from Lean's messages.</p>
               <div class="pipeline-local">
                 <p class="pipeline-local-title">Have Lean on your computer? Get the verdict here automatically.</p>
                 <p>The online editor can't report back to this page, but your own Lean can. Run the <a href="lean-helper.py" download="mathcase-lean-helper.py">MathCase Lean helper</a> (one Python file), then:</p>
@@ -183,6 +183,8 @@
           </details>
         </div>
       </section>
+      <details class="board-proof-workspace">
+        <summary>Want to prove something? Open the proof workspace</summary>
       <div class="paper board-surface">
         <div class="label-row">
           <label for="case-title">Short name for this claim</label>
@@ -194,6 +196,7 @@
         <label for="working-notes">Working notes</label>
         <textarea class="statement working-notes" id="working-notes" rows="3" maxlength="40000" placeholder="Try an example or write your next step."></textarea>
       </div>
+      </details>
       <div class="board-files" aria-label="Claim files">
         <button class="secondary" id="export-case" type="button">Save the whole claim</button>
         <button class="secondary" id="import-case" type="button">Open a saved claim</button>
@@ -208,24 +211,24 @@
         <div class="paper proof-preparation">
           <aside class="claim-review" id="claim-review" aria-labelledby="claim-review-heading">
             <h3 id="claim-review-heading">What the board has recorded</h3>
-            <p id="claim-review-status" role="status" aria-live="polite">Write one plain-language claim first. This is a draft until a saved Lean result says otherwise.</p>
+            <p id="claim-review-status" role="status" aria-live="polite">Write your claim in plain words first. It stays a draft until Lean has checked it.</p>
             <p class="claim-review-words"><strong>Your words:</strong> <span id="claim-review-text">Nothing written yet.</span></p>
             <ul id="claim-review-checks"></ul>
           </aside>
           <div class="formalization-helper">
-            <p>New to Lean? MathCase can start a local, bounded interpretation for simple exact arithmetic and teach back what it understood. General English remains a reviewable request for an AI or person; MathCase never silently changes your words or spends provider credits.</p>
+            <p>New to Lean? For simple arithmetic, MathCase shows how it read your question before it answers. For anything else, it gives you a draft to review with an AI or a person. Your words are kept as you wrote them.</p>
             <p>If you are unsure how to phrase it, start with the objects, what you are allowed to assume, and the result you want to prove.</p>
             <button class="secondary" id="add-claim-outline" type="button">Add a claim outline</button>
             <ol class="formalization-steps" aria-label="Three steps to a checked claim">
               <li>Write the idea and its assumptions plainly.</li>
               <li>Copy a draft request and review the proposed Lean target.</li>
-              <li>Run the exact target and save a receipt; a draft is not a proof.</li>
+              <li>Run the check and save the receipt.</li>
             </ol>
             <button class="secondary" id="copy-formalization" type="button">Prepare an AI draft from this claim</button>
             <button class="secondary" id="make-arithmetic" type="button">Interpret a simple arithmetic claim</button>
-            <p class="target-help">The browser engine recognizes a bounded set of exact arithmetic and registered case shapes, then shows a replayable receipt. Other wording stays a teaching/review stage; nothing is silently guessed.</p>
+            <p class="target-help">The board answers arithmetic and the kinds of question on the Coverage page, and gives you a receipt you can check again. For other questions it tells you what it needs.</p>
             <button class="secondary" id="make-starter" type="button">Generate a local Lean scaffold</button>
-            <p class="target-help">The scaffold is starter code, not a translation or proof: it keeps your words in a comment and uses a harmless <code>True</code> example until you replace it with the exact proposition.</p>
+            <p class="target-help">This is starter code. It keeps your words in a comment and uses a placeholder until you write the statement Lean should check.</p>
             <p id="formalization-status" role="status" aria-live="polite"></p>
           </div>
           <details class="technical-target">
@@ -265,7 +268,7 @@
               <ol class="lean-check-steps" aria-label="Three steps to a checked claim">
                 <li><strong>Write the idea.</strong> Include the quantities, conditions, and result in plain words.</li>
                 <li><strong>Match the formal target.</strong> Review the Lean proposition and theorem name below; you are responsible for checking that they say the same thing.</li>
-                <li><strong>Run it in this page.</strong> Choose <strong>Open Lean editor below</strong> to use the embedded editor. A pinned local check and receipt are available if you need a repeatable record.</li>
+                <li><strong>Run it in this page.</strong> Choose <strong>Open Lean editor below</strong> to use the embedded editor. A fixed local check and receipt are available if you need a repeatable record.</li>
               </ol>
               <p class="check-disclosure">Opening the public <a href="https://live.lean-lang.org/" target="_blank" rel="noreferrer">Lean editor</a> sends your proof code and any generated target check to live.lean-lang.org.</p>
               <details class="version-note"><summary>Online checks and saved receipts</summary>
@@ -282,7 +285,7 @@
             <div class="live-head">
               <div>
                 <p>Lean runs in a separate hosted editor. When it connects, read the editor's Messages panel and use its Run control if it appears. Copy any edits back into this workbench before reloading so your saved draft keeps them.</p>
-                <p class="check-disclosure">If the editor says “No connection to Lean” or “Updating…” does not finish, the hosted service did not check your proof. Lean has not checked your proof. MathCase cannot reconnect that remote worker or read its internal status. Copy edits made inside the editor into the proof source above, then use “Reload hosted editor from draft” or open the same draft in a new tab. If you need a saved, verifiable result, try the pinned local check below: <a href="#local-check">Check locally and save a receipt</a>. The online editor’s output is not saved here; import a receipt from the local check to record the result.</p>
+            <p class="check-disclosure">If the editor says “No connection to Lean” or “Updating…” does not finish, the hosted service did not check your proof. Lean has not checked your proof. MathCase cannot reconnect that remote worker or read its internal status. Copy edits made inside the editor into the proof source above, then use “Reload hosted editor from draft” or open the same draft in a new tab. If you need a saved, verifiable result, try the fixed local check below: <a href="#local-check">Check locally and save a receipt</a>. The online editor’s output is not saved here; import a receipt from the local check to record the result.</p>
                 <p id="live-connection-status" class="feedback" role="status" aria-live="polite"></p>
               </div>
               <div class="run-actions">
@@ -295,11 +298,11 @@
           </details>
           <details id="local-check">
             <summary>Check locally and save a receipt</summary>
-            <p><strong>Download this Lean check</strong> saves your original question, the board's interpretation, and the actual Lean source and proposition accepted on your computer. If Lean disproved the claim, the packet contains the negated proposition. Review the question, its interpretation, and the source before replaying a shared packet.</p>
-            <p>From a <a href="https://github.com/DarthCeltic/MathCase">MathCase checkout</a> with a prepared Lean 4.33.1 Mathlib project, replay the downloaded file and save a new receipt:</p>
+            <p><strong>Download this Lean check</strong> saves your original question, the board's interpretation, and the actual Lean source and proposition accepted on your computer. If Lean disproved the claim, the packet contains the negated proposition. Review the question, its interpretation, and the source before checking a shared packet again.</p>
+            <p>From a <a href="https://github.com/DarthCeltic/MathCase">MathCase checkout</a> with a prepared Lean 4.33.1 Mathlib project, check the downloaded file again and save a new receipt:</p>
             <pre><code>python scripts/check_visitor_case.py --case-packet MathCaseLeanCheck.mathcase.json --lake-project PATH_TO_MATHLIB_PROJECT --receipt lean-replay.json</code></pre>
             <p>Choose <strong>Save the whole claim</strong> to download a packet with the plain claim, exact proposition, theorem name, and Lean source. Place it in the MathCase checkout and run the command below. The starter uses Lean Core. For sources importing Mathlib, use an already prepared Lean 4.33.1 project and add <code>--lake-project PATH</code>; this command does not fetch packages.</p>
-            <p>A <a href="https://codespaces.new/DarthCeltic/MathCase?quickstart=1" target="_blank" rel="noopener noreferrer">MathCase Codespace</a> can install the pinned Lean Core toolchain; Mathlib is not included by default.</p>
+            <p>A <a href="https://codespaces.new/DarthCeltic/MathCase?quickstart=1" target="_blank" rel="noopener noreferrer">MathCase Codespace</a> can install the fixed Lean Core toolchain; Mathlib is not included by default.</p>
             <pre><code id="check-command"></code></pre>
             <p>Load the receipt to see whether its claim, proposition, theorem name, and proof code match this draft. The fingerprints identify the saved content. MathCase does not sign visitor receipts.</p>
             <button id="import-receipt" class="secondary" type="button">Load checker receipt</button>
@@ -361,7 +364,7 @@
   </main>
 <details class="visitor-support">
   <summary>Support</summary>
-  <p>If the browser engine does not load, MathCase checks nothing. Read the public diagnostics and pinned replay notes before retrying.</p>
+  <p>If the board does not load, nothing has been checked. The diagnostics page says what to try.</p>
   <a href="../diagnostics.html#browser-engine">Open support and diagnostics</a>
 </details>
 <footer><nav aria-label="Footer"><a href="../archive/">Archive</a></nav></footer>

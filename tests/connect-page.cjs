@@ -35,7 +35,7 @@ test('connect page exposes the evidence-backed setup guide', () => {
   assert.match(page, /Settings → Plugins → MCPs → Add MCP server/);
   assert.doesNotMatch(page, /Do not describe|Labels reflect only|The handoff (records|cites|points to)|Recheck after a host update/);
   assert.doesNotMatch(page, /f562c2a236f86e342ec83105a62f4769b9f444dd70c920a30a827a237b5a9032/);
-  assert.ok(page.includes('returns 4 from an exact arithmetic pre-check.'));
+  assert.ok(page.includes('“What is 2 + 2?” returns 4.'));
 });
 
 test('copy control is local-only and makes no server request', () => {

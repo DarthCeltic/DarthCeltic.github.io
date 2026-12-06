@@ -149,7 +149,7 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn('class="lean-check-steps"', page)
         self.assertIn("Open Lean editor below", page)
         self.assertIn("you are responsible for checking that they say the same thing", page)
-        self.assertIn("A pinned local check and receipt are available", page)
+        self.assertIn("A fixed local check and receipt are available", page)
 
     def test_workbench_surfaces_plain_language_starters(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"

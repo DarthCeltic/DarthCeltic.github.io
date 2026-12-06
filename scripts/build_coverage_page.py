@@ -17,11 +17,34 @@ SOURCE_START = "<!-- coverage-source:generated:start -->"
 SOURCE_END = "<!-- coverage-source:generated:end -->"
 
 STATE_LABELS = {
-    "answers": "Answers",
-    "checked_structured_not_plain": "Typed check available; plain wording not yet",
-    "recognised_not_yet_checkable": "Recognised, not yet checkable",
+    "answers": "Ask in plain words",
+    "checked_structured_not_plain": "Ask in a set form (through the connector)",
+    "recognised_not_yet_checkable": "Needs more input",
     "not_yet": "Not yet",
 }
+
+
+def _visitor_text(value: object) -> str:
+    """Use visitor language for generated prose without changing map data."""
+    text = str(value)
+    replacements = (
+        ("provider-free", "without an AI service"),
+        ("provider", "AI service"),
+        ("replayable receipt", "receipt you can check again"),
+        ("receipt replay", "receipt check"),
+        ("replayed", "checked"),
+        ("replay", "check again"),
+        ("bounded", "finite"),
+        ("typed", "set-form"),
+        ("pinned", "fixed"),
+        ("deterministic", ""),
+        ("boundary", "limit"),
+    )
+    for old, new in replacements:
+        text = text.replace(old, new).replace(old.title(), new.title())
+    text = text.replace("ordered without an AI service session records linked to checked checker receipts", "ordered session records linked to checked receipts")
+    text = text.replace("check agained", "checked")
+    return " ".join(text.split())
 
 
 def _load() -> dict:
@@ -34,11 +57,11 @@ def _render_rows(data: dict) -> str:
         examples = "<br>".join(html.escape(item) for item in entry["examples"])
         rows.append(
             "            <tr>"
-            f"<th scope=\"row\">{html.escape(entry['kind'])}</th>"
+            f"<th scope=\"row\">{html.escape(_visitor_text(entry['kind']))}</th>"
             f"<td>{html.escape(STATE_LABELS[entry['state']])}</td>"
             f"<td>{examples}</td>"
-            f"<td>{html.escape(entry['checked_by'])}</td>"
-            f"<td>{html.escape(entry['boundary'])}</td>"
+            f"<td><details class=\"coverage-check\"><summary>How it is checked</summary><p>{html.escape(_visitor_text(entry['checked_by']))}</p></details></td>"
+            f"<td>{html.escape(_visitor_text(entry['boundary']))}</td>"
             "</tr>"
         )
     return "\n".join(rows)

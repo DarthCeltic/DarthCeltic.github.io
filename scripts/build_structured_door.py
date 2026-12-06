@@ -22,6 +22,29 @@ STATE_LABELS = {
 }
 
 
+def _visitor_text(value: object) -> str:
+    """Use visitor language for generated prose without changing map data."""
+    text = str(value)
+    replacements = (
+        ("provider-free", "without an AI service"),
+        ("provider", "AI service"),
+        ("replayable receipt", "receipt you can check again"),
+        ("receipt replay", "receipt check"),
+        ("replayed", "checked"),
+        ("replay", "check again"),
+        ("bounded", "finite"),
+        ("typed", "set-form"),
+        ("pinned", "fixed"),
+        ("deterministic", ""),
+        ("boundary", "limit"),
+    )
+    for old, new in replacements:
+        text = text.replace(old, new).replace(old.title(), new.title())
+    text = text.replace("ordered without an AI service session records linked to checked checker receipts", "ordered session records linked to checked receipts")
+    text = text.replace("check agained", "checked")
+    return " ".join(text.split())
+
+
 def render(payload: dict) -> str:
     data = payload["data"]
     entries = data["entries"]
@@ -30,10 +53,10 @@ def render(payload: dict) -> str:
         examples = "".join(f"<li><code>{html.escape(str(example))}</code></li>" for example in entry["examples"])
         rows.append(
             "<details class=\"structured-door-row\">"
-            f"<summary><span>{html.escape(str(entry['kind']))}</span>"
+            f"<summary><span>{html.escape(_visitor_text(entry['kind']))}</span>"
             f"<span class=\"structured-door-state\">{html.escape(STATE_LABELS.get(str(entry['state']), str(entry['state'])))}</span></summary>"
-            f"<p>{html.escape(str(entry['checked_by']))}</p>"
-            f"<p><strong>Limits:</strong> {html.escape(str(entry['boundary']))}</p>"
+            f"<p>{html.escape(_visitor_text(entry['checked_by']))}</p>"
+            f"<p><strong>Limits:</strong> {html.escape(_visitor_text(entry['boundary']))}</p>"
             f"<ul>{examples}</ul></details>"
         )
     return (
