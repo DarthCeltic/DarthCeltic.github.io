@@ -16,6 +16,9 @@
 .connect-section h2 { font-size: clamp(1.8rem, 3.2vw, 2.75rem); }
 .connect-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .connect-muted { color: #9fb2aa; font-size: .82rem; text-align: right; }
+.structured-door-row > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.structured-door-row > summary > span:first-child { min-width: 0; }
+.structured-door-state { flex: none; color: #9fb2aa; font-size: .78rem; font-weight: 700; letter-spacing: .02em; text-align: right; }
 blockquote { max-width: 64ch; margin: 1rem 0; padding: 1rem 1.1rem; border-left: 3px solid #d3a86d; background: #142b2b; color: #fff0cf; font-size: 1.05rem; line-height: 1.55; }
 .connect-result { max-width: 64ch; padding: .7rem 1rem; border: 1px solid #45645a; border-radius: .35rem; background: #112625; }
 .connect-result p { margin: .4rem 0; color: #c7d5cf; line-height: 1.55; }
@@ -37,6 +40,8 @@ blockquote { max-width: 64ch; margin: 1rem 0; padding: 1rem 1.1rem; border-left:
   .connect-endpoint button { width: 100%; }
   .connect-section-heading { display: block; }
   .connect-muted { text-align: left; }
+  .structured-door-row > summary { align-items: flex-start; flex-wrap: wrap; gap: .25rem .75rem; }
+  .structured-door-state { flex-basis: 100%; text-align: left; }
   .app-grid { grid-template-columns: 1fr; }
   .app-card-heading { display: block; }
   .app-status { margin-top: .55rem; }

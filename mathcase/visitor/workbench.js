@@ -157,7 +157,7 @@ function updateClaimReview() {
   elements["claim-review-text"].textContent = statement || "Nothing written yet.";
   const checks = [];
   if (!statement) {
-    elements["claim-review-status"].textContent = "Write one plain-language claim first. This is a draft until a saved Lean result says otherwise.";
+    elements["claim-review-status"].textContent = "Write your claim in plain words first. It stays a draft until Lean has checked it.";
     checks.push("Write the objects, conditions, and result in your own words.");
   } else {
     const hasAssumptionCue = /\b(if|given|assume|suppose|for every|for all|whenever|provided)\b|[∀→]/i.test(statement);
@@ -172,7 +172,7 @@ function updateClaimReview() {
     } else {
       checks.push("No exact Lean target has been supplied yet. An AI draft can propose one, but it is not a checked translation.");
     }
-    elements["claim-review-status"].textContent = "This is your claim as written. MathCase has not silently translated or proved it.";
+    elements["claim-review-status"].textContent = "This is your claim as written. MathCase has not translated or proved it.";
   }
   const list = elements["claim-review-checks"];
   list.replaceChildren(...checks.map(text => { const li = document.createElement("li"); li.textContent = text; return li; }));
@@ -211,7 +211,7 @@ function starterSource(item, theoremName) {
   const claim = item.statement.trim().replace(/\r\n?/g, "\n").replace(/\*\//g, "* /");
   return [
     "/-",
-    "MathCase local scaffold — this is not a translation or a proof.",
+    "MathCase local scaffold. Write the statement Lean should check.",
     "Plain-language claim:",
     claim,
     "Next: replace True with the exact Lean proposition, then compare it",
@@ -310,41 +310,30 @@ function renderPipeline(state) {
   }
   elements["pipeline-claim"].value = state.claim || "";
   const answer = state.answer || {
-    headline: state.formalTarget ? "Ready to check with Lean" : "Needs your interpretation",
+    headline: state.formalTarget ? "Ready to check with Lean" : "I can't check this one yet",
     rows: state.formalTarget ? [["Statement to check", state.formalTarget]] : []
   };
-  elements["pipeline-answer-headline"].textContent = answer.headline;
   const hasReceipt = Boolean(state.nativeReceipt || state.receipt || state.deterministicVerdict === "NATIVE_CHECKED");
+  const declinedWithoutTarget = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
+  const unmatchedQuestion = declinedWithoutTarget &&
+    (!state.problemCategory || state.problemCategory === "unmatched question");
+  elements["pipeline-answer-headline"].textContent = unmatchedQuestion
+    ? "I can't check this one yet"
+    : answer.headline;
   if (elements["pipeline-answer-note"]) {
     elements["pipeline-answer-note"].textContent = hasReceipt
       ? "Checked: exact arithmetic. Not checked: a Lean kernel proof for this statement yet."
       : state.status === "ENGINE_UNAVAILABLE"
         ? "Nothing was checked because the browser engine is unavailable."
-        : "I need one clear interpretation before I can check this safely.";
+        : unmatchedQuestion
+          ? "I couldn't tell what kind of math question this is, so nothing was checked."
+          : (state.teaching || "MathCase recognised this kind of question, but it cannot check it yet.");
   }
   if (elements["pipeline-answer-help"]) {
-    const declined = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
-    elements["pipeline-answer-help"].hidden = !declined;
-    if (declined) {
-      const explanation = String(state.teaching || "").trim()
-        || "I couldn’t read a unique exact calculation from that wording.";
-      const clarifications = questions
-        .filter((question) => /\?\s*$/u.test(String(question).trim()))
-        .slice(0, 2)
-        .map((question) => `“${question}”`);
-      const typeable = questions
-        .filter((question) => !/\?\s*$/u.test(String(question).trim()))
-        .slice(0, 2)
-        .map((question) => `“${question}”`);
-      const parts = [explanation, ...clarifications];
-      if (typeable.length) parts.push(`Try: ${typeable.join(" Or ")}`);
-      if (!clarifications.length && !typeable.length) {
-        parts.push("Try: “What is 3/4 + 1/8?” Or “Is 97 a prime number?”");
-      }
-      elements["pipeline-answer-help"].textContent = parts.join(" ");
-    } else {
-      elements["pipeline-answer-help"].textContent = "";
-    }
+    elements["pipeline-answer-help"].hidden = !unmatchedQuestion;
+    elements["pipeline-answer-help"].textContent = unmatchedQuestion
+      ? 'Try: "What is 12 × 12?" or "Is 91 prime?"'
+      : "";
   }
   const related = elements["pipeline-related"];
   related.hidden = state.related !== "prime" && state.related !== "fraction";
@@ -378,14 +367,16 @@ function renderPipeline(state) {
   if (elements["pipeline-case-meta"]) {
     const engine = state.browserEngine ? (() => {
       const status = String(state.browserEngine.status || "").toUpperCase();
-      if (Number.isFinite(state.browserEngine.check_ms)) {
+      if (hasReceipt && Number.isFinite(state.browserEngine.check_ms)) {
         return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} checked this claim in ${state.browserEngine.check_ms} ms after load.`;
       }
       if (status === "LOADING") return " Browser Python is loading; the first check takes a few seconds.";
       if (status === "FAILED" || status === "NOT_LOADED") return " Browser Python is unavailable; nothing was checked.";
       return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} loaded; no receipt was produced.`;
     })() : "";
-    elements["pipeline-case-meta"].textContent = state.formalTarget
+    elements["pipeline-case-meta"].textContent = !hasReceipt && !state.formalTarget
+      ? "Saved to this board."
+      : state.formalTarget
       ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.${engine}`
       : `Saved to this board · ${category}.${engine}`;
   }
@@ -404,7 +395,7 @@ function renderPipeline(state) {
   elements["pipeline-category"].textContent = category;
   elements["pipeline-stage"].textContent = state.status || "Review";
   elements["pipeline-verdict"].textContent = state.deterministicVerdict || "Not interpreted";
-  elements["pipeline-teaching"].textContent = String(state.teaching || "I need one clear interpretation before I can continue.")
+  elements["pipeline-teaching"].textContent = String(state.teaching || "I couldn't tell what kind of math question this is, so nothing was checked.")
     .replace(/deterministic pre-check/gi, "exact typed check")
     .replace(/open formalization/gi, "needs a clearer question")
     .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result");
@@ -418,7 +409,7 @@ function renderPipeline(state) {
       ? [
         "Read the question in its original words.",
         "Used the selected exact checker.",
-        "Kept the replayable receipt and changed-input control with this case."
+        "Saved the receipt so someone else can check the same result."
       ]
       : [
         "Read the question in its original words.",
@@ -428,14 +419,14 @@ function renderPipeline(state) {
     const li = document.createElement("li"); li.textContent = step; return li;
   }));
   const ai = state.aiGuidance && typeof state.aiGuidance === "object" ? state.aiGuidance : null;
-  elements["pipeline-ai-guidance"].textContent = "MathCase keeps your wording and assumptions visible. It may ask for missing information or suggest a check; it does not decide what your question means or call an answer verified without a receipt.";
+  elements["pipeline-ai-guidance"].textContent = "Your words are kept as you wrote them. An answer is only called checked when it has a receipt.";
   const events = Array.isArray(state.events) ? state.events : [];
   elements["pipeline-events"].textContent = events.length
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
     : "No continuation events yet.";
   elements["pipeline-status"].textContent = state.formalTarget
     ? "Answer ready. You can check its statement with Lean."
-    : state.status === "NEEDS_FORMALIZATION_REVIEW" ? "Saved. Review the question and its assumptions below." : "Saved. See the answer and the calculation below.";
+    : !hasReceipt ? "Saved. See what would help below." : state.status === "NEEDS_FORMALIZATION_REVIEW" ? "Saved. Review the question and its assumptions below." : "Saved. See the answer and the calculation below.";
   if (elements["pipeline-local-status"] && leanCheckRunning !== state.formalTarget) {
     elements["pipeline-local-status"].textContent = "";
   }
@@ -760,7 +751,7 @@ function decodePipelineShare() {
       status: formalization.formalization_status === "READY_FOR_LEAN_CHECK" || formalTarget ? "READY_FOR_LEAN_CHECK" : "NEEDS_FORMALIZATION_REVIEW",
       deterministicVerdict: formalization.deterministic_verdict || formalization.deterministicVerdict || "NOT_INTERPRETED",
       formalTarget, leanSource,
-      teaching: String(formalization.teaching || "I need one clear interpretation before I can continue.")
+      teaching: String(formalization.teaching || "I couldn't tell what kind of math question this is, so nothing was checked.")
         .replace(/deterministic pre-check/gi, "exact typed check")
         .replace(/open formalization/gi, "needs a clearer question")
         .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result"),

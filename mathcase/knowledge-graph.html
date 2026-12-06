@@ -53,14 +53,14 @@
       <h1 id="library-title">Find a checked step in the number pattern</h1>
       <p>MathCase has a shelf of 4,262 formal statements about specific families of starting numbers. Search a name or phrase, read what one statement says, then open the Lean source and the matching receipt.</p>
       <p class="plain-example"><strong>One example:</strong> every start of the form 32,768 × k + 127 becomes 19,683 × k + 77 after 24 steps. That result is smaller than the start. The letter <em>k</em> can be any natural number.</p>
-      <p><strong>New here?</strong> Start with the <a href="cases.html#collatz-parity-envelope-23-14">bounded 23/14 explanation</a>, then return here when you want to search the saved statements. The library matches exact text; it does not decide whether two proofs are mathematically equivalent.</p>
+      <p><strong>New here?</strong> Start with the <a href="cases.html#collatz-parity-envelope-23-14">finite 23/14 explanation</a>, then return here when you want to search the saved statements. The library matches exact text; it does not decide whether two proofs are mathematically equivalent.</p>
       <p class="scope-note">This is a finite collection of checked families. It does not show that every Collatz sequence reaches 1.</p>
       <p>Looking for the wider MathCase catalog? The <a href="https://github.com/DarthCeltic/MathCase/blob/main/research/knowledge-graph-v1/README.md">case graph and reproduction map</a> connects other subjects to their evidence, method, and stated limits. This page remains the searchable Collatz shelf.</p>
     </section>
 
     <section class="library-panel" aria-labelledby="search-title">
       <h2 id="search-title">Search the saved statements</h2>
-      <p>Choose to load the pinned public records (about 8 MB). Then search by theorem name, words in the exact statement, source module, import, or local declaration. This is ordinary text search: it does not decide whether two proofs mean the same thing or suggest new proofs.</p>
+      <p>Choose to load the fixed public records (about 8 MB). Then search by theorem name, words in the exact statement, source module, import, or local declaration. This is ordinary text search: it does not decide whether two proofs mean the same thing or suggest new proofs.</p>
       <div class="library-actions">
         <button id="load-graph" class="library-button" type="button">Load 4,262 saved statements</button>
         <button id="open-example" class="library-button secondary" type="button" disabled>Open the example above</button>
@@ -84,14 +84,14 @@
       <dl class="meaning-list">
         <div><dt>What question?</dt><dd>For a listed family of starting numbers, what exact value appears after a fixed number of Collatz steps, and is it smaller?</dd></div>
         <div><dt>What did Lean check?</dt><dd>Each record is bound to one exact Lean statement, its source file, and the corresponding line in a saved replay receipt.</dd></div>
-        <div><dt>How was it checked?</dt><dd>These are individual theorem modules from a pinned replay. Each row records its axiom report and whether <code>sorryAx</code> appeared.</dd></div>
+        <div><dt>How was it checked?</dt><dd>These are individual theorem modules from a fixed recorded check. Each row records its axiom report and whether <code>sorryAx</code> appeared.</dd></div>
         <div><dt>What is still open?</dt><dd>The statements have not each had an individual human wording review. The records do not prove that all positive starting numbers eventually reach 1.</dd></div>
       </dl>
       <details class="library-more">
         <summary>What a recorded Lean check means</summary>
-        <p>Lean checking means the proof term was accepted in the recorded, pinned replay environment for that module. It does not automatically establish novelty, an individual human wording review, or a general theorem beyond that exact statement.</p>
+        <p>Lean checking means the proof term was accepted in the recorded, fixed environment for that module. It does not automatically establish novelty, an individual human wording review, or a general theorem beyond that exact statement.</p>
         <p>Dependency notes list imports and references to declarations local to the source module. They are not a normalized closure of every imported Lean constant.</p>
-        <p><a id="replay-package-link" href="https://github.com/DarthCeltic/MathCase" target="_blank" rel="noopener noreferrer">Open the pinned replay package and reproduction notes</a>.</p>
+        <p><a id="replay-package-link" href="https://github.com/DarthCeltic/MathCase" target="_blank" rel="noopener noreferrer">Open the saved check package and reproduction notes</a>.</p>
         <p>Snapshot commit: <code id="snapshot-commit">loaded by the page</code>. The browser uses this fixed commit for every file, checks the manifest and theorem records against their SHA-256 files in that commit, then checks the index against the digest inside the manifest.</p>
       </details>
     </section>

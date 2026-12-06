@@ -47,7 +47,7 @@ test("a rejected triangle receipt clears the old checked result", () => {
 test("the non-coder path offers a safe local Lean scaffold", () => {
   assert.match(workbenchHTML, /id="make-starter"[^>]*>Generate a local Lean scaffold</);
   assert.match(workbenchHTML, /id="start-formalize"[^>]*>Prepare a draft request</);
-  assert.match(workbenchHTML, /scaffold is starter code, not a translation or proof/);
+  assert.match(workbenchHTML, /This is starter code\. It keeps your words in a comment/);
   assert.match(workbenchJS, /function starterSource\(item, theoremName\)/);
   assert.ok(workbenchJS.includes('.replace(/\\*\\//g, "* /")'));
   assert.match(workbenchJS, /theorem \$\{theoremName\} : True := by/);
@@ -57,7 +57,7 @@ test("the non-coder path offers a safe local Lean scaffold", () => {
 
 test("the non-coder path conservatively interprets closed arithmetic only", () => {
   assert.match(workbenchHTML, /id="make-arithmetic"[^>]*>Interpret a simple arithmetic claim</);
-  assert.match(workbenchHTML, /browser engine recognizes a bounded set of exact arithmetic and registered case shapes/);
+  assert.match(workbenchHTML, /The board answers arithmetic and the kinds of question on the Coverage page/);
   assert.match(workbenchJS, /function parseConcreteNatEquality\(statement\)/);
   assert.ok(workbenchJS.includes('.replace(/\\bplus\\b/gi, "+")'));
   assert.ok(workbenchJS.includes('formalTarget: "(" + left + " : Nat) = (" + right + " : Nat)"'));
@@ -70,7 +70,7 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   const pipelineJS = fs.readFileSync(path.join(root, "visitor/pipeline.js"), "utf8");
   assert.match(workbenchHTML, /id="pipeline-claim"/);
   assert.match(workbenchHTML, /id="pipeline-run"[^>]*>Check my question/);
-  assert.match(workbenchHTML, /no provider and no paid credits/);
+  assert.match(workbenchHTML, /No AI service is called and it costs nothing/);
   assert.doesNotMatch(workbenchHTML, /class="pipeline-boundary"/);
   assert.match(workbenchJS, /function decodePipelineShare()/);
   assert.match(workbenchJS, /function startLocalPipeline()/);
@@ -83,11 +83,12 @@ test("the plain-text pipeline teaches, stays local, and hydrates shared claims",
   assert.match(workbenchHTML, /id="pipeline-answer-details"/);
   assert.match(workbenchHTML, /id="pipeline-answer-note"/);
   assert.match(workbenchHTML, /id="pipeline-answer-help"/);
-  assert.match(workbenchJS, /does not decide what your question means/);
-  assert.match(workbenchJS, /const explanation = String\(state\.teaching/);
-  assert.match(workbenchJS, /const clarifications = questions/);
-  assert.match(workbenchJS, /const typeable = questions/);
-  assert.match(workbenchJS, /I couldn’t read a unique exact calculation/);
+  assert.match(workbenchJS, /An answer is only called checked when it has a receipt/);
+  assert.match(workbenchJS, /const unmatchedQuestion = declinedWithoutTarget/);
+  assert.ok(workbenchJS.includes('Try: "What is 12 × 12?" or "Is 91 prime?"'));
+  assert.doesNotMatch(workbenchJS, /const explanation = String\(state\.teaching/);
+  assert.doesNotMatch(workbenchJS, /const clarifications = questions/);
+  assert.doesNotMatch(workbenchJS, /const typeable = questions/);
   assert.match(roadmapHTML, /Read the public wiki/);
   assert.match(showcaseCSS, /font: 400 clamp\(1\.8rem, 3vw, 2\.75rem\)/);
 });
@@ -142,7 +143,7 @@ test("all board script cache labels derive from the pinned source and site revis
 test("the public about page explains how a non-developer adds MathCase to chat", () => {
   assert.match(aboutHTML, /id="add-to-chat"/);
   assert.match(aboutHTML, /https:\/\/mathcase-mcp\.onrender\.com\/mcp/);
-  assert.match(aboutHTML, /no provider call and no paid credits/);
+  assert.match(aboutHTML, /No AI service is called and no paid credits are used/);
   assert.match(aboutHTML, /cost and consent screen/);
 });
 

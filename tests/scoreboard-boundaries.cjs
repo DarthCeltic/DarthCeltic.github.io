@@ -18,7 +18,7 @@ test('scoreboard explains every deliberate decline without changing the baseline
   assert.match(page, /Unlock:/g);
   assert.equal((page.match(/<li>/g) ?? []).length, 9);
   assert.match(page, /<strong>20<\/strong><span>checked right<\/span>/);
-  assert.match(page, /<strong>10<\/strong><span>useful declines<\/span>/);
+  assert.match(page, /<strong>10<\/strong><span>not answered, with a reason<\/span>/);
   assert.match(css, /\.scoreboard-boundary-list/);
 });
 
