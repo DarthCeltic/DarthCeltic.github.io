@@ -84,22 +84,26 @@ test("workbench renderPipeline handles checked and declined states without throw
     claim: "What is the derivative of x^3?",
     status: "NEEDS_FORMALIZATION_REVIEW",
     deterministicVerdict: "NOT_INTERPRETED",
-    answer: { headline: "Needs your interpretation", rows: [] },
+    answer: { headline: "Calculus needs one missing choice", rows: [] },
     questions: ["Which point should I use?"],
     breakdown: ["The wording needs one missing choice"],
     teaching: "I found the polynomial-derivative checker.",
+    problemCategory: "Calculus",
     claimSha256: "c".repeat(64),
     events: [],
     browserEngine: { status: "READY", check_ms: 2 },
   }));
-  assert.equal(elements["pipeline-answer-headline"].textContent, "I can't check this one yet");
-  assert.match(elements["pipeline-answer-help"].textContent, /Which point should I use/);
-  assert.doesNotMatch(elements["pipeline-answer-help"].textContent, /kind=/);
+  assert.equal(elements["pipeline-answer-headline"].textContent, "Calculus needs one missing choice");
+  assert.equal(elements["pipeline-answer-note"].textContent, "I found the polynomial-derivative checker.");
+  assert.equal(elements["pipeline-answer-help"].textContent, "");
+  assert.equal(elements["pipeline-answer-help"].hidden, true);
   assert.notEqual(elements["pipeline-breakdown"].textContent, "");
 });
 
-test("an unclassified plain question uses visitor wording, not an internal kind label", () => {
+test("real engine decline categories keep unmatched and recognised wording distinct", () => {
   const { context, elements } = renderHarness();
+  // These fields mirror the Python engine projection consumed by pipeline.js;
+  // the browser must not infer a category or rewrite its teaching text.
   context.renderPipeline({
     claim: "What is 12 squared?",
     status: "NEEDS_FORMALIZATION_REVIEW",
@@ -108,6 +112,7 @@ test("an unclassified plain question uses visitor wording, not an internal kind 
     questions: [],
     teaching: "Use formal kind='evaluate' with problem and answer.",
     breakdown: [],
+    problemCategory: "unmatched question",
     claimSha256: "d".repeat(64),
     events: [],
     browserEngine: { status: "READY" },
@@ -115,4 +120,38 @@ test("an unclassified plain question uses visitor wording, not an internal kind 
   assert.equal(elements["pipeline-answer-headline"].textContent, "I can't check this one yet");
   assert.doesNotMatch(elements["pipeline-answer-help"].textContent, /kind=|interpretation/);
   assert.equal(elements["pipeline-answer-help"].textContent, 'Try: "What is 12 × 12?" or "Is 91 prime?"');
+
+  context.renderPipeline({
+    claim: "Is every even number greater than 2 the sum of two primes?",
+    status: "NEEDS_FORMALIZATION_REVIEW",
+    deterministicVerdict: "NOT_INTERPRETED",
+    answer: { headline: "Goldbach's conjecture remains open", rows: [] },
+    questions: ["Try a bounded search up to N."],
+    teaching: "A bounded search is evidence up to N, not a proof.",
+    breakdown: ["No universal proof was run."],
+    problemCategory: "number theory",
+    claimSha256: "e".repeat(64),
+    events: [],
+    browserEngine: { status: "READY" },
+  });
+  assert.equal(elements["pipeline-answer-headline"].textContent, "Goldbach's conjecture remains open");
+  assert.equal(elements["pipeline-answer-note"].textContent, "A bounded search is evidence up to N, not a proof.");
+  assert.equal(elements["pipeline-answer-help"].hidden, true);
+
+  context.renderPipeline({
+    claim: "I need 37 kits and packs come in 6, how many packs?",
+    status: "NEEDS_FORMALIZATION_REVIEW",
+    deterministicVerdict: "NOT_INTERPRETED",
+    answer: { headline: "The kits question needs one missing input", rows: [] },
+    questions: ["How many kits are already on hand?"],
+    teaching: "I recognised a word problem but cannot check it without the on-hand count.",
+    breakdown: ["The target and pack size were read."],
+    problemCategory: "word problems",
+    claimSha256: "f".repeat(64),
+    events: [],
+    browserEngine: { status: "READY" },
+  });
+  assert.equal(elements["pipeline-answer-headline"].textContent, "The kits question needs one missing input");
+  assert.equal(elements["pipeline-answer-note"].textContent, "I recognised a word problem but cannot check it without the on-hand count.");
+  assert.equal(elements["pipeline-answer-help"].hidden, true);
 });

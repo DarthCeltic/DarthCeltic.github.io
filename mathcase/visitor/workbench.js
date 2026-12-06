@@ -315,7 +315,9 @@ function renderPipeline(state) {
   };
   const hasReceipt = Boolean(state.nativeReceipt || state.receipt || state.deterministicVerdict === "NATIVE_CHECKED");
   const declinedWithoutTarget = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
-  elements["pipeline-answer-headline"].textContent = declinedWithoutTarget
+  const unmatchedQuestion = declinedWithoutTarget &&
+    (!state.problemCategory || state.problemCategory === "unmatched question");
+  elements["pipeline-answer-headline"].textContent = unmatchedQuestion
     ? "I can't check this one yet"
     : answer.headline;
   if (elements["pipeline-answer-note"]) {
@@ -323,23 +325,15 @@ function renderPipeline(state) {
       ? "Checked: exact arithmetic. Not checked: a Lean kernel proof for this statement yet."
       : state.status === "ENGINE_UNAVAILABLE"
         ? "Nothing was checked because the browser engine is unavailable."
-        : "I couldn't tell what kind of math question this is, so nothing was checked.";
+        : unmatchedQuestion
+          ? "I couldn't tell what kind of math question this is, so nothing was checked."
+          : (state.teaching || "MathCase recognised this kind of question, but it cannot check it yet.");
   }
   if (elements["pipeline-answer-help"]) {
-    const declined = declinedWithoutTarget;
-    elements["pipeline-answer-help"].hidden = !declined;
-    if (declined) {
-      const clarifications = questions
-        .filter((question) => /\?\s*$/u.test(String(question).trim()))
-        .slice(0, 2)
-        .map((question) => String(question).trim());
-      const suggestions = clarifications.length
-        ? clarifications
-        : ["What is 12 × 12?", "Is 91 prime?"];
-      elements["pipeline-answer-help"].textContent = `Try: ${suggestions.map((question) => `"${question}"`).join(" or ")}`;
-    } else {
-      elements["pipeline-answer-help"].textContent = "";
-    }
+    elements["pipeline-answer-help"].hidden = !unmatchedQuestion;
+    elements["pipeline-answer-help"].textContent = unmatchedQuestion
+      ? 'Try: "What is 12 × 12?" or "Is 91 prime?"'
+      : "";
   }
   const related = elements["pipeline-related"];
   related.hidden = state.related !== "prime" && state.related !== "fraction";
