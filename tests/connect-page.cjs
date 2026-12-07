@@ -53,3 +53,8 @@ test('home header and hero link to the static guide', () => {
   assert.ok(portfolio.includes('href="/mathcase/connect/">Add MathCase to your chat</a>'));
 });
 
+test('portfolio root advertises the MathCase connector icons', () => {
+  assert.ok(portfolio.includes('<link rel="icon" href="/mathcase/assets/mathcase-branding-kit/favicon.ico">'));
+  assert.ok(portfolio.includes('<link rel="icon" type="image/png" sizes="256x256" href="/mathcase/assets/mathcase-branding-kit/mathcase-icon-256.png">'));
+});
+
