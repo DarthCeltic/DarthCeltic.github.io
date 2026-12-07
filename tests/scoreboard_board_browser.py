@@ -267,13 +267,21 @@ def run(browser, origin: str, source_root: Path | None, report: dict, host_endpo
             "Answer ready. You can check its statement with Lean.",
             "Saved. Review the question and its assumptions below.",
             "Saved. See the answer and the calculation below.",
+            "Saved. See what would help below.",
         }
         row["worked_out"] = worked_out
         row["worked_out_dom"] = page.locator("#pipeline-breakdown").evaluate("(element) => ({text: element.textContent, html: element.innerHTML, hidden: element.hidden, parent_open: element.parentElement && element.parentElement.open})")
         row["worked_out_nonempty"] = bool(worked_out)
         row["console_errors"] = len(console_errors)
         row["uncaught_exceptions"] = len(uncaught_exceptions)
-        expected_answer = expected_visible_answer(expected)
+        # The browser must display the Python engine's answer sentence exactly;
+        # do not maintain a second hand-written wording table in this gate.
+        engine_formalization = state.get("formalization") if isinstance(state, dict) else None
+        expected_answer = (
+            engine_formalization.get("plain_answer")
+            if isinstance(engine_formalization, dict) and engine_formalization.get("plain_answer")
+            else expected_visible_answer(expected)
+        )
         row["visible_answer"] = page.locator("#pipeline-answer-headline").inner_text().strip()
         row["expected_visible_answer"] = expected_answer
         row["matches_visible_answer"] = expected_answer is None or row["visible_answer"] == expected_answer

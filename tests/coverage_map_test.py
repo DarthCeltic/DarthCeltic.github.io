@@ -11,7 +11,7 @@ MAP = ROOT / "mathcase" / "coverage-map.json"
 PAGE = ROOT / "mathcase" / "coverage.html"
 ENGINE = ROOT / "mathcase" / "visitor" / "pyodide-engine.js"
 BOARD = ROOT / "mathcase" / "visitor" / "index.html"
-EXPECTED_SOURCE_REVISION = "77466c40d274e4310d08d5c9f8786ecbaa4a0055"
+EXPECTED_SOURCE_REVISION = "e61bdf27e3084f5b7eca4b8daaa5bf662a6823be"
 
 
 class CoverageMapTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class CoverageMapTests(unittest.TestCase):
         payload = json.loads(MAP.read_text(encoding="utf-8"))
         self.assertEqual(payload["data"]["schema"], "mathcase-coverage-map-v1")
         self.assertEqual(payload["source_revision"], EXPECTED_SOURCE_REVISION)
-        self.assertEqual(len(payload["data"]["entries"]), 51)
+        self.assertEqual(len(payload["data"]["entries"]), 52)
         self.assertIn("guided proof and revision", {row["kind"] for row in payload["data"]["entries"]})
         self.assertEqual(
             next(row for row in payload["data"]["entries"] if row["kind"] == "exact complex arithmetic")["state"],
