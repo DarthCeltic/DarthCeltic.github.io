@@ -21,7 +21,10 @@ function escapeHtml(value) {
 
 function visitorText(value) {
   const protectedTokens = [];
-  let text = String(value)
+  let text = String(value);
+  const setForm = /^kind=([^,]+), problem='(.*?)', answer='(.*)'$/.exec(text);
+  if (setForm) text = `${setForm[1]}: ${setForm[2]} → ${setForm[3]}`;
+  text = text
     .replace("ordered provider-free session records linked to checked checker receipts", "ordered session records linked to checked receipts")
     .replace("ordered provider-free session records linked to replayed checker receipts", "ordered session records linked to checked receipts")
     .replace(/\b[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+\b/g, (token) => {
@@ -44,9 +47,6 @@ function visitorText(value) {
     .replaceAll("surface", "page")
     .replaceAll("slice", "part")
     .replaceAll("boundary", "limit")
-    .replaceAll("kind=", "check ")
-    .replaceAll("problem=", "expression ")
-    .replaceAll("answer=", "expected ")
     .replace("ordered without an AI service session records linked to checked checker receipts", "ordered session records linked to checked receipts")
     .replace("check agained", "checked")
     .replace(/\s+/g, " ");

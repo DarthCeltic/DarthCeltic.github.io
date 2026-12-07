@@ -68,8 +68,8 @@
         <h2 id="receipt-heading" class="sc-receipt-claim">If a prime <i>p</i> divides <i>n</i>², then <i>p</i> divides <i>n</i>.</h2>
         <dl class="sc-receipt-rows">
           <div><dt>Model</dt><dd>NVIDIA Nemotron 3.5 Lightning · via Nebius Token Factory</dd></div>
-          <div class="sc-row-fail"><dt>Attempt 1</dt><dd><span class="sc-mark" aria-hidden="true">✗</span> Rejected by the Lean kernel</dd></div>
-          <div class="sc-row-pass"><dt>Attempt 2</dt><dd><span class="sc-mark" aria-hidden="true">✓</span> Verified by the Lean kernel</dd></div>
+          <div class="sc-row-fail"><dt>Attempt 1</dt><dd>Lean rejected this attempt</dd></div>
+          <div class="sc-row-pass"><dt>Attempt 2</dt><dd>Lean accepted this attempt</dd></div>
           <div><dt>Axioms</dt><dd><code>propext</code> <code>Classical.choice</code> <code>Quot.sound</code> · no <code>sorry</code></dd></div>
           <div><dt>Checker</dt><dd>Lean 4.33.1</dd></div>
           <div><dt>Reused in</dt><dd>A proof that √2 is irrational</dd></div>
@@ -98,7 +98,7 @@
           <pre><code>exact Nat.Prime.dvd_of_dvd_pow h</code></pre>
         </li>
         <li class="sc-turn sc-lean sc-fail">
-          <span class="sc-who">Lean rejects <span aria-hidden="true">✗</span></span>
+          <span class="sc-who">Lean rejects this attempt</span>
           <pre><code>Application type mismatch: the argument h
 has type p ∣ n ^ 2 but is expected to have
 type Nat.Prime ?m</code></pre>
@@ -113,7 +113,7 @@ type Nat.Prime ?m</code></pre>
           <pre><code>exact Nat.Prime.dvd_of_dvd_pow hp h</code></pre>
         </li>
         <li class="sc-turn sc-lean sc-pass">
-          <span class="sc-who">Lean verifies <span aria-hidden="true">✓</span></span>
+          <span class="sc-who">Lean accepts this attempt</span>
           <p>The proof compiles. The axiom audit shows only Lean's three standard axioms, and no <code>sorry</code>.</p>
         </li>
         <li class="sc-turn sc-you">

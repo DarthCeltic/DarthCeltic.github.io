@@ -37,7 +37,11 @@ def _visitor_text(value: object) -> str:
         protected[key] = match.group(0)
         return key
 
-    text = str(value).replace(
+    text = str(value)
+    set_form = re.fullmatch(r"kind=([^,]+), problem='(.*?)', answer='(.*)'", text)
+    if set_form:
+        text = f"{set_form.group(1)}: {set_form.group(2)} → {set_form.group(3)}"
+    text = text.replace(
         "ordered provider-free session records linked to checked checker receipts",
         "ordered session records linked to checked receipts",
     ).replace(
@@ -61,9 +65,6 @@ def _visitor_text(value: object) -> str:
         ("surface", "page"),
         ("slice", "part"),
         ("boundary", "limit"),
-        ("kind=", "check "),
-        ("problem=", "expression "),
-        ("answer=", "expected "),
     )
     for old, new in replacements:
         text = text.replace(old, new).replace(old.title(), new.title())
@@ -123,7 +124,7 @@ def main() -> int:
     current = PAGE_PATH.read_text(encoding="utf-8")
     if args.check:
         if current != expected:
-            raise SystemExit("coverage.html differs from the pinned engine coverage map; run this script after updating the map")
+            raise SystemExit("coverage.html differs from the recorded engine coverage map; run this script after updating the map")
         return 0
     PAGE_PATH.write_text(expected, encoding="utf-8", newline="\n")
     return 0
