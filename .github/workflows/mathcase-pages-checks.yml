@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - name: Fetch baseline for compatibility tests
         run: git fetch --no-tags --depth=1 origin 6f88d748f6415205502ea1352a90dd431154a51b
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
