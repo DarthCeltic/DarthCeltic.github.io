@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Three small MathCase trust checks: a receipt that replays, a changed receipt that is refused, and an honest decline.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Why trust MathCase?</title>
+  <link rel="canonical" href="https://darthceltic.github.io/mathcase/why-trust.html">
+  <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="judging.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="why-trust.css">
+  <script defer src="/page-views.js"></script>
+</head>
+<body>
+  <a class="home-skip" href="#trust">Skip to the trust checks</a>
+  <header class="home-header home-width">
+    <a class="brand" href="/mathcase/"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
+    <nav aria-label="Main navigation"><a href="/mathcase/">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a></nav>
+  </header>
+  <main class="home-width" id="trust">
+    <section class="archive-intro" aria-labelledby="trust-title">
+      <p class="eyebrow">Receipts before claims</p>
+      <h1 id="trust-title">Why trust MathCase?</h1>
+      <p>Try three small cases. One receipt checks again, the same receipt with one digit changed is refused, and an unsupported question is left as a decline.</p>
+      <p><a class="button button-primary" href="coverage.html">See the coverage map</a> <a class="button button-secondary" href="visitor/#board">Open the board</a></p>
+    </section>
+    <section class="record-section" aria-labelledby="trust-examples-title">
+      <h2 id="trust-examples-title">Three checks</h2>
+      <div class="trust-grid">
+        <article class="trust-card">
+          <span class="trust-status">Checked answer</span>
+          <h2>Exact fraction identity</h2>
+          <p>157, 40, 2094 and 6575160 produce a saved identity receipt. Open it on the board and check the same bytes again.</p>
+          <p><small>Receipt SHA-256: <code>894e5a10a1ed9189bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02</code></small></p>
+          <a class="button button-primary" href="visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MCJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODliYzZmZDBmNThlMjRlNTQ0OWZjMjc1ZTU1YTA3OWY3MDM5NTg2YWQ2ODQ5NWIwMiJ9">Run the checked receipt</a>
+        </article>
+        <article class="trust-card">
+          <span class="trust-status">Changed input refused</span>
+          <h2>One digit changed</h2>
+          <p>The same receipt link changes one denominator digit but keeps the old digest. The board refuses it instead of treating the old result as current.</p>
+          <p><small>The old digest is deliberately retained so the changed input is visible.</small></p>
+          <a class="button button-secondary" href="visitor/#fraction-receipt=eyJzY2hlbWEiOiJtYXRoY2FzZS1mcmFjdGlvbi1pZGVudGl0eS12MSIsIm4iOiIxNTciLCJkZW5vbWluYXRvcnMiOlsiNDAiLCIyMDk0IiwiNjU3NTE2MSJdLCJ2ZXJkaWN0IjoiSURFTlRJVFlfVkVSSUZJRUQiLCJyZWNlaXB0X3NoYTI1NiI6Ijg5NGU1YTEwYTFlZDkxODliYzZmZDBmNThlMjRlNTQ0OWZjMjc1ZTU1YTA3OWY3MDM5NTg2YWQ2ODQ5NWIwMiJ9">Run the changed receipt</a>
+        </article>
+        <article class="trust-card">
+          <span class="trust-status">Honest decline</span>
+          <h2>Open claim</h2>
+          <p>Goldbach is a meaningful question, but MathCase does not claim an unrestricted proof. The board leaves it as a decline and points to bounded evidence.</p>
+          <a class="button button-secondary" href="visitor/?question=Is%20every%20even%20number%20greater%20than%202%20the%20sum%20of%20two%20primes%3F#pipeline-question">Ask the open question</a>
+        </article>
+      </div>
+    </section>
+    <section class="record-section trust-notes" aria-label="Trust boundaries">
+      <div>
+        <h2>What the receipt does</h2>
+        <p>It binds the checked inputs, the verdict and the digest. A replay recomputes the supported case; a changed input or forged digest is refused.</p>
+      </div>
+      <div>
+        <h2>What it does not do</h2>
+        <p>A bounded receipt is not a universal proof. Unsupported questions decline instead of being guessed. Read the exact limits on the <a href="coverage.html">coverage map</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="home-footer home-width"><span>MathCase · evidence before claims</span><nav aria-label="Footer"><a href="why-trust.html" aria-current="page">Why trust it?</a><a href="privacy.html">Privacy and data</a><a href="about.html">About</a></nav></footer>
+</body>
+</html>
