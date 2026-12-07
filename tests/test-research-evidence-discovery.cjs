@@ -4,8 +4,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const results = fs.readFileSync(path.join(__dirname, "mathcase", "results-index.html"), "utf8");
-const routes = fs.readFileSync(path.join(__dirname, "mathcase", "page-cut-routes.js"), "utf8");
+const root = path.resolve(__dirname, "..");
+const results = fs.readFileSync(path.join(root, "mathcase", "results-index.html"), "utf8");
+const routes = fs.readFileSync(path.join(root, "mathcase", "page-cut-routes.js"), "utf8");
 const card = results.match(/<article id="update-ising-3x3">([\s\S]*?)<\/article>/)?.[1];
 assert.ok(card, "the consolidated Ising result remains present");
 assert.match(card, /periodic 3×3 grid/, "the bounded case remains explicit");

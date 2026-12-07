@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const about = fs.readFileSync(path.join(__dirname, "mathcase", "about.html"), "utf8");
+const about = fs.readFileSync(path.join(__dirname, "..", "mathcase", "about.html"), "utf8");
 assert.match(about, /Two engines, one record/);
 assert.match(about, /question -&gt; checker -&gt; receipt/);
 assert.match(about, /claim -&gt; workbench -&gt; evidence -&gt; registry -&gt; checker/);
