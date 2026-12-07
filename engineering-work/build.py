@@ -12,6 +12,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.utils import ImageReader
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -99,7 +100,7 @@ c.setLineWidth(2.2)
 c.line(0, H - HERO_H, W, H - HERO_H)
 # Portrait.
 px, py, pd = W - M - 104, H - HERO_H / 2 - 50, 92
-c.drawImage(str(work / "photo.png"), px, py, pd, pd, mask="auto")
+c.drawImage(ImageReader(str(work / "photo.png")), px, py, pd, pd, mask="auto")
 c.setStrokeColor(GOLD)
 c.setLineWidth(2)
 c.circle(px + pd / 2, py + pd / 2, pd / 2 + 1.5, stroke=1, fill=0)
@@ -127,7 +128,7 @@ c.setFillColor(NAVY2)
 c.roundRect(cx, y - CARD_H, 182, CARD_H, 10, stroke=0, fill=1)
 c.rect(cx + 170, y - CARD_H, 12, CARD_H, stroke=0, fill=1)
 art_w = 162
-c.drawImage(str(work / "art.jpg"), cx + 10, y - 12 - art_w * 620 / 660, art_w, art_w * 620 / 660)
+c.drawImage(ImageReader(str(work / "art.jpg")), cx + 10, y - 12 - art_w * 620 / 660, art_w, art_w * 620 / 660)
 c.setStrokeColor(GOLD)
 c.setLineWidth(0.8)
 c.rect(cx + 10, y - 12 - art_w * 620 / 660, art_w, art_w * 620 / 660, stroke=1, fill=0)
