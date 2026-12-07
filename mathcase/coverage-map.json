@@ -357,7 +357,7 @@
           "What is (2/3) squared?"
         ],
         "checked_by": "mathcase-exponents-roots-v1 exact Fraction exponentiation and receipt replay",
-        "boundary": "numeric rational bases and whole-number exponents within the exact size limit; ambiguous signs, variables, zero to a negative power and 0^0 decline"
+        "boundary": "numeric rational bases and whole-number exponents within the exact size limit; ambiguous signs, variables and zero to a negative power decline; 0^0 is checked by convention"
       },
       {
         "kind": "exact roots",
@@ -539,6 +539,6 @@
   "sources": [
     "mathcase/connect/coverage.py"
   ],
-  "source_revision": "e61bdf27e3084f5b7eca4b8daaa5bf662a6823be",
+  "source_revision": "e9804be67b99a5ff353ff91d8ed61612d2f83973",
   "engine_source": "mathcase/connect/coverage.py"
 }

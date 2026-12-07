@@ -322,7 +322,7 @@ function renderPipeline(state) {
     : answer.headline;
   if (elements["pipeline-answer-note"]) {
     elements["pipeline-answer-note"].textContent = hasReceipt
-      ? "Checked: exact arithmetic. Not checked: a Lean kernel proof for this statement yet."
+      ? `Checked: ${state.checkedBy || "registered checker"}. Not checked: a Lean kernel proof for this statement yet.`
       : state.status === "ENGINE_UNAVAILABLE"
         ? "Nothing was checked because the browser engine is unavailable."
         : unmatchedQuestion
