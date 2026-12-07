@@ -110,6 +110,10 @@ def render(page: str, payload: dict) -> str:
     before, remainder = page.split(START, 1)
     _, after = remainder.split(END, 1)
     page = before + rows + after
+    page = page.replace(
+        "<p class=\"coverage-set-form-note\">Your AI sends these to MathCase in a set form.</p>",
+        "<p class=\"coverage-set-form-note\">Rows marked \"Ask in a set form\" show the exact form your AI sends; rows marked \"Ask in plain words\" take the question as typed.</p>",
+    )
     before, remainder = page.split(SOURCE_START, 1)
     _, after = remainder.split(SOURCE_END, 1)
     return before + source + after
