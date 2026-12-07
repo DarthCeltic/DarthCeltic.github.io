@@ -316,6 +316,7 @@ function renderPipeline(state) {
   const hasReceipt = Boolean(state.nativeReceipt || state.receipt || state.deterministicVerdict === "NATIVE_CHECKED");
   const declinedWithoutTarget = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
   const unmatchedQuestion = declinedWithoutTarget &&
+    !answer.engineOwned &&
     (!state.problemCategory || state.problemCategory === "unmatched question");
   elements["pipeline-answer-headline"].textContent = unmatchedQuestion
     ? "I can't check this one yet"

@@ -79,13 +79,14 @@ window.MathCasePipeline = (() => {
     const formalization = pipeline.formalization || {};
     const receipt = formalization.native_receipt;
     const verdict = formalization.deterministic_verdict || "NOT_INTERPRETED";
+    const engineAnswer = formalization.plain_answer || formalization.teaching || "";
     const answer = receipt
       ? { headline: formalization.plain_answer || "Checked result available", rows: [
         ["Verdict code", verdict],
         ["Receipt SHA-256", receipt.receipt_sha256 || ""],
         ["Case", formalization.native_case_id || "typed connector"]
       ] }
-      : { headline: formalization.plain_answer || (formalization.formal_target ? "Ready to check with Lean" : "Needs your interpretation"), rows: formalization.formal_target ? [["Statement to check", formalization.formal_target]] : [] };
+      : { headline: engineAnswer || (formalization.formal_target ? "Ready to check with Lean" : "Needs your interpretation"), rows: formalization.formal_target ? [["Statement to check", formalization.formal_target]] : [] };
     const guidance = data.question_guidance || {};
     return {
       ...pipeline, schema: pipeline.schema || "mathcase-plain-pipeline-browser-v2",
@@ -97,7 +98,7 @@ window.MathCasePipeline = (() => {
         .replace(/open formalization/gi, "needs a clearer question")
         .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result"),
       breakdown: formalization.breakdown || [], questions: formalization.questions || guidance.matches?.map((item) => `Review ${item.title || item.case_id}.`) || [],
-      answer, aiGuidance: guidanceFor(formalization, data), receipt: data.receipt || null,
+      answer: { ...answer, engineOwned: Boolean(engineAnswer) }, aiGuidance: guidanceFor(formalization, data), receipt: data.receipt || null,
       nativeReceipt: receipt || null, receiptSha256: receipt?.receipt_sha256 || data.receipt?.receipt_sha256 || "",
       scoreboardStatus: receipt ? "checked_right" : (formalization.teaching && formalization.questions ? "declined_useful_reason" : "declined_no_route"),
       browserEngine: result.browser_engine || window.MathCasePyodide?.diagnostics?.() || {}
