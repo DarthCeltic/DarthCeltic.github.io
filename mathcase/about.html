@@ -25,6 +25,13 @@
       <p>I built MathCase so someone who questions an AI’s answer can find the step that went wrong and try a change of their own. I design the tests and the workflow for saving evidence, direct the development, and decide what each public result supports. AI assistants help me write code, research the math and propose proof steps.</p>
       <div class="archive-intro-actions"><a class="button button-primary" id="engineering-contact" href="mailto:darthceltic1985@gmail.com">Email me about remote engineering work</a><a class="button button-secondary" href="https://github.com/DarthCeltic/MathCase">Inspect the source</a></div>
     </section>
+    <section class="record-section" aria-labelledby="two-engine-title">
+      <h2 id="two-engine-title">Two engines, one record</h2>
+      <p>The Python checker answers questions and returns receipts. The local Go workbench builds and audits the evidence that the checker serves.</p>
+      <pre aria-label="MathCase two-engine hand-off">question -&gt; checker -&gt; receipt
+claim -&gt; workbench -&gt; evidence -&gt; registry -&gt; checker</pre>
+      <p>The generated registry is the hand-off. A receipt can be replayed, and changed inputs are refused.</p>
+    </section>
     <section class="snapshot" aria-label="Three work samples">
       <article class="record-section">
         <h2>Watch Lean catch a bad proof step</h2>
