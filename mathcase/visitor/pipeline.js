@@ -53,6 +53,13 @@ window.MathCasePipeline = (() => {
       mustNotDo: raw.mustNotDo || raw.must_not_do || []
     };
   }
+  function checkerLabel(receipt, formalization) {
+    const caseId = receipt?.case_id || formalization?.native_case_id;
+    if (caseId) return caseId;
+    const schema = receipt?.schema;
+    if (schema) return schema.replace(/-v\d+$/u, "");
+    return "registered checker";
+  }
   function unavailable(claim, error) {
     const diagnostics = window.MathCasePyodide?.diagnostics?.() || {};
     const code = error?.code || "BROWSER_ENGINE_UNAVAILABLE";
@@ -85,7 +92,7 @@ window.MathCasePipeline = (() => {
         ["Receipt SHA-256", receipt.receipt_sha256 || ""],
         ["Case", formalization.native_case_id || "typed connector"]
       ] }
-      : { headline: formalization.plain_answer || (formalization.formal_target ? "Ready to check with Lean" : "Needs your interpretation"), rows: formalization.formal_target ? [["Statement to check", formalization.formal_target]] : [] };
+      : { headline: formalization.plain_answer || formalization.teaching || (formalization.formal_target ? "Ready to check with Lean" : "Needs your interpretation"), rows: formalization.formal_target ? [["Statement to check", formalization.formal_target]] : [] };
     const guidance = data.question_guidance || {};
     return {
       ...pipeline, schema: pipeline.schema || "mathcase-plain-pipeline-browser-v2",
@@ -99,6 +106,7 @@ window.MathCasePipeline = (() => {
       breakdown: formalization.breakdown || [], questions: formalization.questions || guidance.matches?.map((item) => `Review ${item.title || item.case_id}.`) || [],
       answer, aiGuidance: guidanceFor(formalization, data), receipt: data.receipt || null,
       nativeReceipt: receipt || null, receiptSha256: receipt?.receipt_sha256 || data.receipt?.receipt_sha256 || "",
+      checkedBy: receipt ? checkerLabel(receipt, formalization) : "",
       scoreboardStatus: receipt ? "checked_right" : (formalization.teaching && formalization.questions ? "declined_useful_reason" : "declined_no_route"),
       browserEngine: result.browser_engine || window.MathCasePyodide?.diagnostics?.() || {}
     };

@@ -11,7 +11,7 @@ MAP = ROOT / "mathcase" / "coverage-map.json"
 PAGE = ROOT / "mathcase" / "coverage.html"
 ENGINE = ROOT / "mathcase" / "visitor" / "pyodide-engine.js"
 BOARD = ROOT / "mathcase" / "visitor" / "index.html"
-EXPECTED_SOURCE_REVISION = "e61bdf27e3084f5b7eca4b8daaa5bf662a6823be"
+EXPECTED_SOURCE_REVISION = "e9804be67b99a5ff353ff91d8ed61612d2f83973"
 
 
 class CoverageMapTests(unittest.TestCase):
