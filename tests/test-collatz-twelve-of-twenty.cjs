@@ -6,7 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const test = require("node:test");
 
-const script = fs.readFileSync(path.join(__dirname, "collatz-twelve-of-twenty.js"), "utf8");
+const script = fs.readFileSync(path.join(__dirname, "..", "collatz-twelve-of-twenty.js"), "utf8");
 function mount(value) {
   const listeners = {};
   const attrs = new Map();

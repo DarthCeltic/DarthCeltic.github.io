@@ -7,14 +7,14 @@ on:
       - "mathcase/**"
       - "tests/**"
       - "scripts/**"
-      - "test-*.cjs"
+      - "tests/*.cjs"
       - ".github/workflows/mathcase-pages-checks.yml"
   pull_request:
     paths:
       - "mathcase/**"
       - "tests/**"
       - "scripts/**"
-      - "test-*.cjs"
+      - "tests/*.cjs"
       - ".github/workflows/mathcase-pages-checks.yml"
 
 permissions:
@@ -43,4 +43,4 @@ jobs:
       - name: Run MathCase Lean helper safety checks
         run: python -B tests/lean_helper_test.py
       - name: Run MathCase JavaScript checks
-        run: node --test tests/*.cjs test-*.cjs
+        run: node --test tests/*.cjs

@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { buildFormalizationPrompt } = require("./visitor/lean-draft.js");
+const { buildFormalizationPrompt } = require("../visitor/lean-draft.js");
 
 const claim = "For every natural number n, adding zero leaves n unchanged.";
 const prompt = buildFormalizationPrompt({
@@ -21,8 +21,9 @@ assert.match(prompt, /For every natural number n, adding zero leaves n unchanged
 assert.match(prompt, /do not use sorry, admit, or new axioms/);
 assert.throws(() => buildFormalizationPrompt({ statement: " " }), /claim-required/);
 
-const visitorIndex = fs.readFileSync(path.join(__dirname, "mathcase", "visitor", "index.html"), "utf8");
-const workbench = fs.readFileSync(path.join(__dirname, "mathcase", "visitor", "workbench.js"), "utf8");
+const root = path.resolve(__dirname, "..");
+const visitorIndex = fs.readFileSync(path.join(root, "mathcase", "visitor", "index.html"), "utf8");
+const workbench = fs.readFileSync(path.join(root, "mathcase", "visitor", "workbench.js"), "utf8");
 assert.match(visitorIndex, /the hosted service did not check your proof/);
 assert.match(visitorIndex, /MathCase cannot reconnect that remote worker/);
 assert.match(visitorIndex, /href="#local-check"/);

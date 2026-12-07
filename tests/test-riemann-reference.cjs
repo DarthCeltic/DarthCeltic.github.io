@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
-const { pins, checkFile } = require(process.argv[2] && !process.argv[2].startsWith('-') ? path.resolve(process.argv[2]) : './riemann-reference.js');
+const { pins, checkFile } = require(process.argv[2] && !process.argv[2].startsWith('-') ? path.resolve(process.argv[2]) : path.resolve(__dirname, '..', 'riemann-reference.js'));
 
 test('exact length and content determine the result', async () => {
   const bytes = 'example-content';

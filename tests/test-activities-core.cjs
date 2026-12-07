@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-const { firstMonochromaticTriangle, unitFractionIdentity } = require("./activities-core.js");
+const { firstMonochromaticTriangle, unitFractionIdentity } = require("../activities-core.js");
 
 function completeColors(colorFor) {
   const colors = new Map();
