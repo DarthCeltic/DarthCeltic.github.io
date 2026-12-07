@@ -55,10 +55,11 @@
         "kind": "linear inequalities",
         "state": "checked_structured_not_plain",
         "examples": [
-          "kind=inequality, problem='2*x+3 < 11', answer='x < 4'"
+          "kind=inequality, problem='2*x+3 < 11', answer='x < 4'",
+          "case=linear-integer-implication, inputs='{\"kind\":\"universally_quantified_affine_integer_inequality\",\"variables\":[{\"name\":\"x\",\"type\":\"Int\",\"lower\":0,\"upper\":4},{\"name\":\"y\",\"type\":\"Int\",\"lower\":0,\"upper\":2}],\"premises\":[{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"x\":1},\"relation\":\"<\",\"constant\":5},{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"y\":1},\"relation\":\"<\",\"constant\":3}],\"conclusion\":{\"type\":\"affine_integer_inequality\",\"coefficients\":{\"x\":1,\"y\":1},\"relation\":\"<\",\"constant\":8}}'"
         ],
-        "checked_by": "mathcase_check_math exact coefficient sign and limit comparison",
-        "boundary": "one-variable linear inequalities over rationals; constant or nonlinear forms decline"
+        "checked_by": "mathcase_check_math exact coefficient sign and limit comparison; linear SMT checker for explicit integer bounds",
+        "boundary": "typed one-variable rational inequalities or explicit integer bounds; constant, nonlinear and underspecified forms decline"
       },
       {
         "kind": "gcd and lcm certificates",
@@ -498,15 +499,6 @@
         "boundary": "finite integer-coefficient polynomials; no arbitrary expressions"
       },
       {
-        "kind": "linear inequalities",
-        "state": "recognised_not_yet_checkable",
-        "examples": [
-          "If x < 5 and y < 3, is x + y < 8 for integers?"
-        ],
-        "checked_by": "linear SMT checker is available for typed bounds",
-        "boundary": "plain-language route asks for explicit domain/bounds before checking"
-      },
-      {
         "kind": "research and open problems",
         "state": "not_yet",
         "examples": [
@@ -528,6 +520,12 @@
         "boundary": "the caller supplies wording and methods; the first slice is limited to TS01, TS12 and TS14"
       }
     ],
+    "state_counts": {
+      "answers": 9,
+      "checked_structured_not_plain": 39,
+      "recognised_not_yet_checkable": 2,
+      "not_yet": 1
+    },
     "states": {
       "answers": "The engine can produce an exact result and replayable receipt.",
       "checked_structured_not_plain": "The structured checker can verify a typed claim; plain-English input is not answered yet.",
@@ -539,6 +537,6 @@
   "sources": [
     "mathcase/connect/coverage.py"
   ],
-  "source_revision": "e9804be67b99a5ff353ff91d8ed61612d2f83973",
+  "source_revision": "0e688a142a5aef8c525cbb6d24a6ca35168bec4d",
   "engine_source": "mathcase/connect/coverage.py"
 }
