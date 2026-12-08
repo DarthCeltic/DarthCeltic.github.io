@@ -1,5 +1,6 @@
 """Build the one-page, navy-and-gold engineering work sample."""
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -254,8 +255,31 @@ c.showPage()
 c.save()
 
 
+def _image_signature(image) -> tuple:
+    """Return dimensions and a pixel-level identity for one embedded image.
+
+    PNG assets are compared exactly. JPEG assets are reduced to a small,
+    quantized RGB fingerprint so a harmless re-save at a different quality is
+    tolerated while a replacement image is still detected.
+    """
+    pil = image.image.convert("RGBA")
+    width, height = pil.size
+    image_format = (image.image.format or "").upper()
+    if image_format == "PNG" or image.name.lower().endswith(".png"):
+        pixels = pil.tobytes()
+        return (image.name, width, height, image_format, "exact", hashlib.sha256(pixels).hexdigest())
+    sample = pil.convert("RGB").resize((32, 32), Image.Resampling.BILINEAR)
+    quantized = bytes((channel // 8) * 8 for channel in sample.tobytes())
+    return (image.name, width, height, image_format, "jpeg-tolerant", hashlib.sha256(quantized).hexdigest())
+
+
 def _pdf_signature(path: Path) -> tuple:
-    """Return the portable contract for the work sample, excluding PDF bytes."""
+    """Return the portable page, text, image and link contract.
+
+    The PDF byte stream is intentionally excluded. Text coordinates are
+    rounded to one point so platform-specific font placement noise does not
+    make a stable build fail, while moving a text block or image does.
+    """
     reader = PdfReader(str(path))
     pages = []
     fonts = set()
@@ -274,7 +298,28 @@ def _pdf_signature(path: Path) -> tuple:
             if basefont:
                 fonts.add(str(basefont))
         links.update(page_links)
-        pages.append((media, text, tuple(sorted(page_links))))
+        text_lines = []
+
+        def visitor_text(fragment, _cm, tm, _font_dict, _font_size):
+            fragment = " ".join((fragment or "").split())
+            if fragment:
+                text_lines.append((fragment, round(float(tm[4]), 1), round(float(tm[5]), 1)))
+
+        page.extract_text(visitor_text=visitor_text)
+        placements = []
+
+        def visitor_operand_before(operator, operands, cm, _tm):
+            if operator == b"Do" and operands:
+                placements.append(
+                    (
+                        str(operands[0]).lstrip("/"),
+                        tuple(round(float(value), 1) for value in cm),
+                    )
+                )
+
+        page.extract_text(visitor_operand_before=visitor_operand_before)
+        images = tuple(sorted(_image_signature(image) for image in page.images))
+        pages.append((media, text, tuple(text_lines), images, tuple(placements), tuple(sorted(page_links))))
     return (len(reader.pages), tuple(pages), tuple(sorted(fonts)), tuple(sorted(links)))
 
 

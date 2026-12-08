@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 from pypdf import PdfReader
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, NameObject, NumberObject
+from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +22,51 @@ FACTS = json.loads((ROOT / "engineering-work" / "facts.json").read_text(encoding
 
 
 class EngineeringWorkSampleTests(unittest.TestCase):
+    @staticmethod
+    def _write_red_photo_copy(destination: Path) -> None:
+        reader = PdfReader(str(PDF))
+        page = reader.pages[0]
+        for reference in (page["/Resources"].get("/XObject") or {}).values():
+            image = reference.get_object()
+            if image.get("/Subtype") == "/Image" and int(image.get("/Width", 0)) == 480:
+                pixels = Image.new("RGB", (480, 480), (185, 24, 24)).tobytes()
+                image._data = zlib.compress(pixels)
+                image[NameObject("/Filter")] = NameObject("/FlateDecode")
+                image[NameObject("/ColorSpace")] = NameObject("/DeviceRGB")
+                image[NameObject("/BitsPerComponent")] = NumberObject(8)
+        writer = PdfWriter()
+        writer.clone_document_from_reader(reader)
+        with destination.open("wb") as stream:
+            writer.write(stream)
+
+    @staticmethod
+    def _write_moved_photo_copy(destination: Path) -> None:
+        reader = PdfReader(str(PDF))
+        contents = reader.pages[0].get_contents()
+        original = b"92 0 0 92 472 654 cm"
+        changed = b"92 0 0 92 492 654 cm"
+        data = contents.get_data()
+        if original not in data:
+            raise AssertionError("portrait placement marker was not found")
+        replacement = DecodedStreamObject()
+        replacement.set_data(data.replace(original, changed, 1))
+        reader.pages[0][NameObject("/Contents")] = replacement
+        writer = PdfWriter()
+        writer.add_page(reader.pages[0])
+        with destination.open("wb") as stream:
+            writer.write(stream)
+
+    def _check_copy(self, path: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-B", str(BUILD), "--check", str(path)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="strict",
+            check=False,
+        )
+
     def test_source_build_is_current_one_page_and_link_complete(self):
         result = subprocess.run(
             [sys.executable, "-B", str(BUILD), "--check"],
@@ -74,6 +125,18 @@ class EngineeringWorkSampleTests(unittest.TestCase):
                 if action and action.get("/URI"):
                     found.add(str(action["/URI"]))
         self.assertEqual(found, expected)
+
+    def test_rejects_replaced_or_moved_portrait(self):
+        with tempfile.TemporaryDirectory(prefix="mathcase-engineering-tamper-") as directory:
+            root = Path(directory)
+            red = root / "red-photo.pdf"
+            moved = root / "moved-photo.pdf"
+            self._write_red_photo_copy(red)
+            self._write_moved_photo_copy(moved)
+            for tampered in (red, moved):
+                result = self._check_copy(tampered)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("ENGINEERING_WORK_CHECK_FAILED", result.stderr)
 
 
 if __name__ == "__main__":
