@@ -1,6 +1,8 @@
 """Build the one-page, navy-and-gold engineering work sample."""
 import argparse
+import hashlib
 import json
+import math
 import sys
 import tempfile
 from pathlib import Path
@@ -14,6 +16,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import ImageReader
 from pypdf import PdfReader
+from pypdf.generic import ContentStream
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -254,8 +257,43 @@ c.showPage()
 c.save()
 
 
+def _image_signature(image) -> tuple:
+    """Return dimensions and a pixel-level identity for one embedded image.
+
+    PNG assets are compared exactly. JPEG assets are reduced to a small,
+    quantized RGB fingerprint so small decoder differences between platforms
+    are absorbed. Re-encoding at another quality is a change and is refused.
+    """
+    pil = image.image.convert("RGBA")
+    width, height = pil.size
+    image_format = (image.image.format or "").upper()
+    if image_format == "PNG" or image.name.lower().endswith(".png"):
+        pixels = pil.tobytes()
+        return (image.name, width, height, image_format, "exact", hashlib.sha256(pixels).hexdigest())
+    sample = pil.convert("RGB").resize((32, 32), Image.Resampling.BILINEAR)
+    quantized = bytes((channel // 8) * 8 for channel in sample.tobytes())
+    return (image.name, width, height, image_format, "jpeg-tolerant", hashlib.sha256(quantized).hexdigest())
+
+
 def _pdf_signature(path: Path) -> tuple:
-    """Return the portable contract for the work sample, excluding PDF bytes."""
+    """Return the portable page, text, operator, image and link contract.
+
+    The PDF byte stream is intentionally excluded. Text coordinates and
+    effective font sizes are rounded to 0.1 point so platform-specific font
+    placement noise does not make a stable build fail. Every page-content
+    operator and operand is also recorded in order; numeric operands are
+    rounded to 0.1 so platform-specific float noise does not make a stable
+    build fail, while font, shape, colour, text and placement changes remain
+    visible to the contract.
+    """
+
+    def operand_signature(value):
+        if isinstance(value, (int, float)):
+            return round(float(value), 1)
+        if isinstance(value, (list, tuple)):
+            return tuple(operand_signature(item) for item in value)
+        return str(value)
+
     reader = PdfReader(str(path))
     pages = []
     fonts = set()
@@ -274,7 +312,53 @@ def _pdf_signature(path: Path) -> tuple:
             if basefont:
                 fonts.add(str(basefont))
         links.update(page_links)
-        pages.append((media, text, tuple(sorted(page_links))))
+        content = ContentStream(page.get_contents(), reader)
+        operators = tuple(
+            (
+                operator.decode("ascii", errors="replace") if isinstance(operator, bytes) else str(operator),
+                tuple(operand_signature(value) for value in operands),
+            )
+            for operands, operator in content.operations
+        )
+        text_lines = []
+
+        def visitor_text(fragment, _cm, tm, _font_dict, _font_size):
+            fragment = " ".join((fragment or "").split())
+            if fragment:
+                scale = math.hypot(float(tm[0]), float(tm[1]))
+                text_lines.append(
+                    (
+                        fragment,
+                        round(float(tm[4]), 1),
+                        round(float(tm[5]), 1),
+                        round(float(_font_size) * scale, 1),
+                    )
+                )
+
+        page.extract_text(visitor_text=visitor_text)
+        placements = []
+        colors = []
+
+        def visitor_operand_before(operator, operands, cm, _tm):
+            if operator == b"Do" and operands:
+                placements.append(
+                    (
+                        str(operands[0]).lstrip("/"),
+                        tuple(round(float(value), 1) for value in cm),
+                    )
+                )
+            if operator in {b"rg", b"RG", b"g", b"G", b"k", b"K", b"sc", b"scn", b"SC", b"SCN"}:
+                rounded = []
+                for value in operands:
+                    try:
+                        rounded.append(round(float(value), 3))
+                    except (TypeError, ValueError):
+                        rounded.append(str(value))
+                colors.append((operator.decode("ascii"), tuple(rounded)))
+
+        page.extract_text(visitor_operand_before=visitor_operand_before)
+        images = tuple(sorted(_image_signature(image) for image in page.images))
+        pages.append((media, text, operators, tuple(text_lines), images, tuple(placements), tuple(colors), tuple(sorted(page_links))))
     return (len(reader.pages), tuple(pages), tuple(sorted(fonts)), tuple(sorted(links)))
 
 
