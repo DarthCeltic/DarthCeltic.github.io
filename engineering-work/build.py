@@ -16,6 +16,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import ImageReader
 from pypdf import PdfReader
+from pypdf.generic import ContentStream
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -275,13 +276,24 @@ def _image_signature(image) -> tuple:
 
 
 def _pdf_signature(path: Path) -> tuple:
-    """Return the portable page, text, image and link contract.
+    """Return the portable page, text, operator, image and link contract.
 
     The PDF byte stream is intentionally excluded. Text coordinates and
     effective font sizes are rounded to 0.1 point so platform-specific font
-    placement noise does not make a stable build fail, while visual changes
-    remain visible to the contract.
+    placement noise does not make a stable build fail. Every page-content
+    operator and operand is also recorded in order; numeric operands are
+    rounded to 0.1 so platform-specific float noise does not make a stable
+    build fail, while font, shape, colour, text and placement changes remain
+    visible to the contract.
     """
+
+    def operand_signature(value):
+        if isinstance(value, (int, float)):
+            return round(float(value), 1)
+        if isinstance(value, (list, tuple)):
+            return tuple(operand_signature(item) for item in value)
+        return str(value)
+
     reader = PdfReader(str(path))
     pages = []
     fonts = set()
@@ -300,6 +312,14 @@ def _pdf_signature(path: Path) -> tuple:
             if basefont:
                 fonts.add(str(basefont))
         links.update(page_links)
+        content = ContentStream(page.get_contents(), reader)
+        operators = tuple(
+            (
+                operator.decode("ascii", errors="replace") if isinstance(operator, bytes) else str(operator),
+                tuple(operand_signature(value) for value in operands),
+            )
+            for operands, operator in content.operations
+        )
         text_lines = []
 
         def visitor_text(fragment, _cm, tm, _font_dict, _font_size):
@@ -338,7 +358,7 @@ def _pdf_signature(path: Path) -> tuple:
 
         page.extract_text(visitor_operand_before=visitor_operand_before)
         images = tuple(sorted(_image_signature(image) for image in page.images))
-        pages.append((media, text, tuple(text_lines), images, tuple(placements), tuple(colors), tuple(sorted(page_links))))
+        pages.append((media, text, operators, tuple(text_lines), images, tuple(placements), tuple(colors), tuple(sorted(page_links))))
     return (len(reader.pages), tuple(pages), tuple(sorted(fonts)), tuple(sorted(links)))
 
 

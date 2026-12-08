@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 from pypdf import PdfWriter
-from pypdf.generic import DecodedStreamObject, NameObject, NumberObject
+from pypdf.generic import ContentStream, DecodedStreamObject, NameObject, NumberObject
 from PIL import Image
 
 
@@ -82,6 +82,18 @@ class EngineeringWorkSampleTests(unittest.TestCase):
         replacement = DecodedStreamObject()
         replacement.set_data(data.replace(marker, b"1 0 0 rg"))
         page[NameObject("/Contents")] = replacement
+        writer = PdfWriter()
+        writer.add_page(page)
+        with destination.open("wb") as stream:
+            writer.write(stream)
+
+    @staticmethod
+    def _write_operator_copy(destination: Path, mutate) -> None:
+        reader = PdfReader(str(PDF))
+        page = reader.pages[0]
+        content = ContentStream(page.get_contents(), reader)
+        mutate(content.operations)
+        page[NameObject("/Contents")] = content
         writer = PdfWriter()
         writer.add_page(page)
         with destination.open("wb") as stream:
@@ -177,6 +189,52 @@ class EngineeringWorkSampleTests(unittest.TestCase):
             self._write_font_size_copy(font_size)
             self._write_red_navy_copy(red_navy)
             for tampered in (font_size, red_navy):
+                result = self._check_copy(tampered)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("ENGINEERING_WORK_CHECK_FAILED", result.stderr)
+
+    def test_rejects_font_shape_and_operator_sequence_changes(self):
+        def change_font(operations):
+            for operands, operator in operations:
+                if operator == b"Tf":
+                    operands[0] = NameObject("/F999")
+                    return
+            raise AssertionError("font operator was not found")
+
+        def remove_ring(operations):
+            for index, (_operands, operator) in enumerate(operations):
+                if operator == b"c":
+                    operations.pop(index)
+                    return
+            raise AssertionError("circle operator was not found")
+
+        def move_panel(operations):
+            for operands, operator in operations:
+                if operator == b"re" and len(operands) == 4:
+                    operands[0] = NumberObject(float(operands[0]) + 40)
+                    return
+            raise AssertionError("rectangle operator was not found")
+
+        def change_rule_width(operations):
+            for operands, operator in operations:
+                if operator == b"w":
+                    operands[0] = NumberObject(6)
+                    return
+            raise AssertionError("line-width operator was not found")
+
+        with tempfile.TemporaryDirectory(prefix="mathcase-engineering-operators-") as directory:
+            root = Path(directory)
+            copies = []
+            for name, mutation in (
+                ("font-family.pdf", change_font),
+                ("remove-ring.pdf", remove_ring),
+                ("move-panel.pdf", move_panel),
+                ("line-width.pdf", change_rule_width),
+            ):
+                path = root / name
+                self._write_operator_copy(path, mutation)
+                copies.append(path)
+            for tampered in copies:
                 result = self._check_copy(tampered)
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("ENGINEERING_WORK_CHECK_FAILED", result.stderr)
