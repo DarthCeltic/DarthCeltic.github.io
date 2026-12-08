@@ -12,14 +12,6 @@ on:
       - "Ryan-Gurganious-Engineering-Work.pdf"
       - ".github/workflows/mathcase-pages-checks.yml"
   pull_request:
-    paths:
-      - "mathcase/**"
-      - "tests/**"
-      - "scripts/**"
-      - "tests/*.cjs"
-      - "engineering-work/**"
-      - "Ryan-Gurganious-Engineering-Work.pdf"
-      - ".github/workflows/mathcase-pages-checks.yml"
 
 permissions:
   contents: read
