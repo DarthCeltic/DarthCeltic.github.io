@@ -13,6 +13,7 @@ from reportlab.platypus import Paragraph
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import ImageReader
+from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -251,11 +252,39 @@ para(SEP.join([link("Portfolio", "https://darthceltic.github.io/", "darthceltic.
 
 c.showPage()
 c.save()
+
+
+def _pdf_signature(path: Path) -> tuple:
+    """Return the portable contract for the work sample, excluding PDF bytes."""
+    reader = PdfReader(str(path))
+    pages = []
+    fonts = set()
+    links = set()
+    for page in reader.pages:
+        text = " ".join((page.extract_text() or "").split())
+        media = tuple(round(float(value), 3) for value in page.mediabox)
+        page_links = set()
+        for annotation in page.get("/Annots", []):
+            action = annotation.get_object().get("/A")
+            if action and action.get("/URI"):
+                page_links.add(str(action["/URI"]))
+        resources = page.get("/Resources") or {}
+        for font in (resources.get("/Font") or {}).values():
+            basefont = font.get_object().get("/BaseFont")
+            if basefont:
+                fonts.add(str(basefont))
+        links.update(page_links)
+        pages.append((media, text, tuple(sorted(page_links))))
+    return (len(reader.pages), tuple(pages), tuple(sorted(fonts)), tuple(sorted(links)))
+
+
 if args.check:
     committed = args.output.resolve()
-    if not committed.is_file() or committed.read_bytes() != OUT.read_bytes():
-        raise SystemExit("ENGINEERING_WORK_CHECK_FAILED: committed PDF differs from a fresh build")
+    if not committed.is_file():
+        raise SystemExit("ENGINEERING_WORK_CHECK_FAILED: committed PDF is missing")
+    if _pdf_signature(committed) != _pdf_signature(OUT):
+        raise SystemExit("ENGINEERING_WORK_CHECK_FAILED: stable page, text, link or font contract differs")
     OUT.unlink(missing_ok=True)
-    print(f"ENGINEERING_WORK_CHECK_OK {committed}")
+    print(f"ENGINEERING_WORK_CHECK_OK stable-contract {committed}")
 else:
     print("built", OUT)

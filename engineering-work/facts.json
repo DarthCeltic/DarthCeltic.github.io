@@ -1,9 +1,9 @@
 {
-  "version": "1.21.0",
+  "version": "1.20.0",
   "kinds": 48,
   "tests": 519,
   "source_notes": {
-    "version": "MathCase release candidate PR 139, source 0ba41880691f39f6a17a9cfb6762e1ef03886cc9",
+    "version": "MathCase public release 1.20.0",
     "kinds": "MathCase source main 846b3e229ace1b3388e76d78913b919872fc8031 coverage map",
     "tests": "Pinned Windows source suite on source main 846b3e22"
   }
