@@ -40,11 +40,11 @@
 
   async function fetchPinned(name) {
     const pin = expected[name];
-    if (!pin) throw new Error(`The requested proof file was not in the pinned file list.`);
+    if (!pin) throw new Error(`The requested proof file was not in the recorded file list.`);
     const response = await fetch(`${rawRoot}/${name}`, { mode: "cors", credentials: "omit", cache: "force-cache", referrerPolicy: "no-referrer" });
-    if (!response.ok) throw new Error(`The pinned ${name} file could not be reached (HTTP ${response.status}).`);
+    if (!response.ok) throw new Error(`The recorded ${name} file could not be reached (HTTP ${response.status}).`);
     const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.byteLength !== pin.bytes) throw new Error(`The pinned ${name} file had an unexpected size.`);
+    if (bytes.byteLength !== pin.bytes) throw new Error(`The recorded ${name} file had an unexpected size.`);
     return bytes;
   }
 
@@ -55,14 +55,14 @@
 
   function parseJSON(bytes, name) {
     try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
-    catch { throw new Error(`The pinned ${name} file was not valid UTF-8 JSON.`); }
+    catch { throw new Error(`The recorded ${name} file was not valid UTF-8 JSON.`); }
   }
 
   function parseJSONL(bytes, name) {
     try {
       const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
       return source.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
-    } catch { throw new Error(`The pinned ${name} file contained an unreadable record.`); }
+    } catch { throw new Error(`The recorded ${name} file contained an unreadable record.`); }
   }
 
   function addText(parent, tag, value) {
@@ -89,7 +89,7 @@
     const digest = await sha256(new TextEncoder().encode(record.lean_statement_exact));
     if (generation !== detailGeneration) return;
     if (digest !== record.statement_sha256) {
-      setStatus("This row’s statement did not match its digest, so it is hidden. Reload the pinned data later.", true);
+      setStatus("This row’s statement did not match its digest, so it is hidden. Reload the recorded data later.", true);
       return;
     }
     selected = record.case_id;
@@ -98,7 +98,7 @@
     addText(detail, "h3", parsed ? `${parsed.startText} → ${parsed.endText}` : "Saved theorem details");
     addText(detail, "p", parsed.plainText);
     addText(detail, "h4", "What Lean checked");
-    addText(detail, "p", "This exact statement passed an individual module check in the pinned replay record.");
+    addText(detail, "p", "This exact statement passed an individual module check in the recorded check.");
     const dl = document.createElement("dl");
     addDetailRow(dl, "Axiom report", record.axioms);
     addDetailRow(dl, "sorryAx reported", record.sorryAx);
@@ -157,7 +157,7 @@
     else related.append(relatedList);
     detail.append(related);
     detail.hidden = false;
-    setStatus("The exact statement matches the pinned saved record.");
+    setStatus("The exact statement matches the recorded saved record.");
   }
 
   function renderResults() {
@@ -213,7 +213,7 @@
   async function loadGraph() {
     loadButton.disabled = true;
     loadButton.setAttribute("aria-busy", "true");
-    setStatus("Fetching and checking the pinned public proof files…");
+    setStatus("Fetching and checking the recorded public proof files…");
     try {
       const [manifestBytes, manifestSidecarBytes, indexBytes, recordBytes, recordsSidecarBytes] = await Promise.all([
         fetchPinned("manifest.json"), fetchPinned("manifest.sha256"), fetchPinned("index.jsonl"),

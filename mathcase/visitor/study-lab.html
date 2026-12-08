@@ -55,7 +55,8 @@
     </section>
     <details class="tool-card">
       <summary>How the comparison score is counted</summary>
-      <p>A planned slot is one frozen case in one arm. A slot counts as a reported pass only when exactly one non-conflicting v2 envelope binds the exact frozen manifest SHA-256, study, case, arm, problem, exact statement hash, and a run summary saying solved=true with an attempt reporting PASS plus a proof hash. Older or stale envelopes remain descriptive and never count toward matched scoring. Missing, malformed, duplicate, or conflicting inputs remain visible and do not inflate the denominator.</p>
+      <p>A planned slot is one recorded case in one arm. It counts as a reported pass only when exactly one record matches and no other record conflicts with it, binding the exact manifest, study, case, arm, problem, statement hash, and a solved run with a PASS attempt and proof hash.</p>
+      <p>Older or stale records are shown but never counted. Missing, malformed, duplicate, or conflicting records stay visible and do not increase the denominator.</p>
       <p>This is an accounting rule over user-supplied records. The report labels results as reported fields; a proof hash alone is not a Lean kernel receipt or an authenticated run.</p>
     </details>
     <p class="tool-footer"><a href="lab.html">Make a report from unpaired runs</a>. Keep the plan and original run files alongside your report.</p>

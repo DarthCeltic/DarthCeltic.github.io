@@ -35,7 +35,11 @@ def _visitor_text(value: object) -> str:
         protected[key] = match.group(0)
         return key
 
-    text = str(value).replace(
+    text = str(value)
+    set_form = re.fullmatch(r"kind=([^,]+), problem='(.*?)', answer='(.*)'", text)
+    if set_form:
+        text = f"{set_form.group(1)}: {set_form.group(2)} → {set_form.group(3)}"
+    text = text.replace(
         "ordered provider-free session records linked to checked checker receipts",
         "ordered session records linked to checked receipts",
     ).replace(
@@ -59,9 +63,6 @@ def _visitor_text(value: object) -> str:
         ("surface", "page"),
         ("slice", "part"),
         ("boundary", "limit"),
-        ("kind=", "check "),
-        ("problem=", "expression "),
-        ("answer=", "expected "),
     )
     for old, new in replacements:
         text = text.replace(old, new).replace(old.title(), new.title())

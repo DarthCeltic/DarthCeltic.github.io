@@ -45,16 +45,16 @@
     const [manifestHash, indexHash, recordHash] = await Promise.all([
       sha256(manifestBytes), sha256(indexBytes), sha256(recordBytes),
     ]);
-    if (manifestHash !== pinned.manifest) throw new Error("Manifest SHA-256 did not match the pinned public value.");
-    if (indexHash !== pinned.index) throw new Error("Index SHA-256 did not match the pinned public value.");
-    if (recordHash !== pinned.records) throw new Error("Records SHA-256 did not match the pinned public value.");
+    if (manifestHash !== pinned.manifest) throw new Error("Manifest SHA-256 did not match the recorded public value.");
+    if (indexHash !== pinned.index) throw new Error("Index SHA-256 did not match the recorded public value.");
+    if (recordHash !== pinned.records) throw new Error("Records SHA-256 did not match the recorded public value.");
 
     const decoder = new TextDecoder("utf-8", { fatal: true });
     const manifest = JSON.parse(decoder.decode(manifestBytes));
     const indexRows = parseLines(decoder.decode(indexBytes), "Index");
     const recordRows = parseLines(decoder.decode(recordBytes), "Records");
     if (manifest.record_count !== 4262 || manifest.index_sha256 !== pinned.index || recordRows.length !== 4262 || indexRows.length !== 4262) {
-      throw new Error("The verified package counts do not match the pinned manifest.");
+      throw new Error("The checked package counts do not match the recorded manifest.");
     }
     indexById = new Map(indexRows.map((row) => [row.case_id, row.statement_sha256]));
     if (indexById.size !== 4262) throw new Error("The index contains duplicate or missing case identifiers.");

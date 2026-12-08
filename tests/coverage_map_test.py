@@ -70,6 +70,11 @@ class CoverageMapTests(unittest.TestCase):
         )
         self.assertIn("381/250", unit_example)
 
+    def test_coverage_and_connect_do_not_repeat_removed_set_form_sentence(self):
+        removed = "Your AI sends these to MathCase in a set form."
+        self.assertNotIn(removed, PAGE.read_text(encoding="utf-8"))
+        self.assertNotIn(removed, CONNECT.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
