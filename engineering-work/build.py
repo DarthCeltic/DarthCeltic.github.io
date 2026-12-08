@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import sys
 import tempfile
 from pathlib import Path
@@ -259,8 +260,8 @@ def _image_signature(image) -> tuple:
     """Return dimensions and a pixel-level identity for one embedded image.
 
     PNG assets are compared exactly. JPEG assets are reduced to a small,
-    quantized RGB fingerprint so a harmless re-save at a different quality is
-    tolerated while a replacement image is still detected.
+    quantized RGB fingerprint so small decoder differences between platforms
+    are absorbed. Re-encoding at another quality is a change and is refused.
     """
     pil = image.image.convert("RGBA")
     width, height = pil.size
@@ -276,9 +277,10 @@ def _image_signature(image) -> tuple:
 def _pdf_signature(path: Path) -> tuple:
     """Return the portable page, text, image and link contract.
 
-    The PDF byte stream is intentionally excluded. Text coordinates are
-    rounded to one point so platform-specific font placement noise does not
-    make a stable build fail, while moving a text block or image does.
+    The PDF byte stream is intentionally excluded. Text coordinates and
+    effective font sizes are rounded to 0.1 point so platform-specific font
+    placement noise does not make a stable build fail, while visual changes
+    remain visible to the contract.
     """
     reader = PdfReader(str(path))
     pages = []
@@ -303,10 +305,19 @@ def _pdf_signature(path: Path) -> tuple:
         def visitor_text(fragment, _cm, tm, _font_dict, _font_size):
             fragment = " ".join((fragment or "").split())
             if fragment:
-                text_lines.append((fragment, round(float(tm[4]), 1), round(float(tm[5]), 1)))
+                scale = math.hypot(float(tm[0]), float(tm[1]))
+                text_lines.append(
+                    (
+                        fragment,
+                        round(float(tm[4]), 1),
+                        round(float(tm[5]), 1),
+                        round(float(_font_size) * scale, 1),
+                    )
+                )
 
         page.extract_text(visitor_text=visitor_text)
         placements = []
+        colors = []
 
         def visitor_operand_before(operator, operands, cm, _tm):
             if operator == b"Do" and operands:
@@ -316,10 +327,18 @@ def _pdf_signature(path: Path) -> tuple:
                         tuple(round(float(value), 1) for value in cm),
                     )
                 )
+            if operator in {b"rg", b"RG", b"g", b"G", b"k", b"K", b"sc", b"scn", b"SC", b"SCN"}:
+                rounded = []
+                for value in operands:
+                    try:
+                        rounded.append(round(float(value), 3))
+                    except (TypeError, ValueError):
+                        rounded.append(str(value))
+                colors.append((operator.decode("ascii"), tuple(rounded)))
 
         page.extract_text(visitor_operand_before=visitor_operand_before)
         images = tuple(sorted(_image_signature(image) for image in page.images))
-        pages.append((media, text, tuple(text_lines), images, tuple(placements), tuple(sorted(page_links))))
+        pages.append((media, text, tuple(text_lines), images, tuple(placements), tuple(colors), tuple(sorted(page_links))))
     return (len(reader.pages), tuple(pages), tuple(sorted(fonts)), tuple(sorted(links)))
 
 

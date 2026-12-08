@@ -56,6 +56,37 @@ class EngineeringWorkSampleTests(unittest.TestCase):
         with destination.open("wb") as stream:
             writer.write(stream)
 
+    @staticmethod
+    def _write_font_size_copy(destination: Path) -> None:
+        reader = PdfReader(str(PDF))
+        page = reader.pages[0]
+        data = page.get_contents().get_data()
+        if data.count(b"9.5 Tf") != 1:
+            raise AssertionError("name-line font-size marker was not found exactly once")
+        replacement = DecodedStreamObject()
+        replacement.set_data(data.replace(b"9.5 Tf", b"13 Tf", 1))
+        page[NameObject("/Contents")] = replacement
+        writer = PdfWriter()
+        writer.add_page(page)
+        with destination.open("wb") as stream:
+            writer.write(stream)
+
+    @staticmethod
+    def _write_red_navy_copy(destination: Path) -> None:
+        reader = PdfReader(str(PDF))
+        page = reader.pages[0]
+        data = page.get_contents().get_data()
+        marker = b".05098 .101961 .188235 rg"
+        if data.count(marker) < 1:
+            raise AssertionError("navy fill marker was not found")
+        replacement = DecodedStreamObject()
+        replacement.set_data(data.replace(marker, b"1 0 0 rg"))
+        page[NameObject("/Contents")] = replacement
+        writer = PdfWriter()
+        writer.add_page(page)
+        with destination.open("wb") as stream:
+            writer.write(stream)
+
     def _check_copy(self, path: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, "-B", str(BUILD), "--check", str(path)],
@@ -134,6 +165,18 @@ class EngineeringWorkSampleTests(unittest.TestCase):
             self._write_red_photo_copy(red)
             self._write_moved_photo_copy(moved)
             for tampered in (red, moved):
+                result = self._check_copy(tampered)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("ENGINEERING_WORK_CHECK_FAILED", result.stderr)
+
+    def test_rejects_font_size_and_color_changes(self):
+        with tempfile.TemporaryDirectory(prefix="mathcase-engineering-style-tamper-") as directory:
+            root = Path(directory)
+            font_size = root / "font-size.pdf"
+            red_navy = root / "red-navy.pdf"
+            self._write_font_size_copy(font_size)
+            self._write_red_navy_copy(red_navy)
+            for tampered in (font_size, red_navy):
                 result = self._check_copy(tampered)
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("ENGINEERING_WORK_CHECK_FAILED", result.stderr)
