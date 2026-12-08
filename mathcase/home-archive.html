@@ -83,8 +83,8 @@
         <h2 id="receipt-heading" class="sc-receipt-claim">If a prime <i>p</i> divides <i>n</i>², then <i>p</i> divides <i>n</i>.</h2>
         <dl class="sc-receipt-rows">
           <div><dt>Model</dt><dd>NVIDIA Nemotron 3.5 Lightning · via Nebius Token Factory</dd></div>
-          <div class="sc-row-fail"><dt>Attempt 1</dt><dd><span class="sc-mark" aria-hidden="true">✗</span> Rejected by the Lean kernel</dd></div>
-          <div class="sc-row-pass"><dt>Attempt 2</dt><dd><span class="sc-mark" aria-hidden="true">✓</span> Verified by the Lean kernel</dd></div>
+          <div class="sc-row-fail"><dt>Attempt 1</dt><dd>Rejected by the Lean kernel</dd></div>
+          <div class="sc-row-pass"><dt>Attempt 2</dt><dd>Verified by the Lean kernel</dd></div>
           <div><dt>Axioms</dt><dd><code>propext</code> <code>Classical.choice</code> <code>Quot.sound</code> · no <code>sorry</code></dd></div>
           <div><dt>Checker</dt><dd><details><summary>Lean 4.33.1 · build details</summary>Lean 4.33.1 · core commit <code>819816b2e0a3bf405af45ae5c7af2491d8f5bee6</code> · Mathlib <code>0df444a360eaa60ab8c11dca51a86af692955474</code> · image <code>sha256:ec3377f34aaf0b83502e6755d5403ca36382adb99e4c7ab1470d42a1ac5abdc7</code> · network off</details></dd></div>
           <div><dt>Reused in</dt><dd>A proof that √2 is irrational</dd></div>
@@ -113,7 +113,7 @@
           <pre><code>exact Nat.Prime.dvd_of_dvd_pow h</code></pre>
         </li>
         <li class="sc-turn sc-lean sc-fail">
-          <span class="sc-who">Lean rejects <span aria-hidden="true">✗</span></span>
+          <span class="sc-who">Lean rejects</span>
           <pre><code>Application type mismatch: the argument h
 has type p ∣ n ^ 2 but is expected to have
 type Nat.Prime ?m</code></pre>
@@ -128,7 +128,7 @@ type Nat.Prime ?m</code></pre>
           <pre><code>exact Nat.Prime.dvd_of_dvd_pow hp h</code></pre>
         </li>
         <li class="sc-turn sc-lean sc-pass">
-          <span class="sc-who">Lean verifies <span aria-hidden="true">✓</span></span>
+          <span class="sc-who">Lean verifies</span>
           <p>The proof compiles. The axiom audit shows only Lean's three standard axioms, and no <code>sorry</code>.</p>
         </li>
         <li class="sc-turn sc-you">
@@ -179,9 +179,9 @@ python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(ela
           <p class="sc-detail-label">macOS or Linux</p>
           <pre><code>python3 -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(ELAN_TOOLCHAIN=leanprover/lean4:v4.33.1 elan which lean)"</code></pre>
           <p class="sc-fine">A successful replay checks four Lean files. The download and compile time depend on your machine.</p>
-          <p class="sc-detail-label">Replay the prime and √2 proofs (fetches pinned Mathlib <code>0df444a360eaa60ab8c11dca51a86af692955474</code>; needs several GB)</p>
+          <p class="sc-detail-label">Replay the prime and √2 proofs (fetches Mathlib at the recorded revision <code>0df444a360eaa60ab8c11dca51a86af692955474</code>; needs several GB)</p>
            <pre><code>python -B reproduction/prime-sqrt2-source-replay-v1/verify_prime_sqrt2.py --bootstrap ./mathlib4-v4.33.1 --repo . --output ./replay.json</code></pre>
-          <p class="sc-fine"><strong>What the hashes do:</strong> SHA-256 makes the record tamper-evident and ties each verdict to exact bytes. It does not prove anything by itself; the Lean kernel's check is the proof. A replay recompiles the pinned source with the same toolchain and prints the axioms again, so you can compare the result with the receipt.</p>
+          <p class="sc-fine"><strong>What the hashes do:</strong> SHA-256 makes the record tamper-evident and ties each verdict to exact bytes. It does not prove anything by itself; the Lean kernel's check is the proof. A replay recompiles the recorded source with the same toolchain and prints the axioms again, so you can compare the result with the receipt.</p>
         </div>
       </div>
     </section>
@@ -196,9 +196,9 @@ python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(ela
           <p class="sc-tier-trust"><strong>You trust:</strong> the Lean kernel, and that the statement says what the English claims.</p>
         </article>
         <article class="sc-tier sc-tier-compute">
-          <h3>Pinned computations</h3>
-          <p>Exact-arithmetic results such as the Ising boundary counts, fraction checks, and residue-class censuses come from pinned scripts with recorded inputs and outputs. They are replayable, and many are cross-checked by a second implementation, but they are not Lean proofs.</p>
-          <p class="sc-tier-trust"><strong>You trust:</strong> the pinned code and environment, which you can rerun yourself.</p>
+          <h3>Recorded computations</h3>
+          <p>Exact-arithmetic results such as the Ising edge counts, fraction checks, and residue-class censuses come from recorded scripts with saved inputs and outputs. They are replayable, and many are cross-checked by a second implementation, but they are not Lean proofs.</p>
+          <p class="sc-tier-trust"><strong>You trust:</strong> the recorded code and environment, which you can rerun yourself.</p>
         </article>
       </div>
     </section>
@@ -279,9 +279,9 @@ python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(ela
 
     <section class="home-section research-strip sc-research" aria-labelledby="research-heading">
       <div>
-        <p class="home-kicker">Open for review · pinned computation · November 30, 2026</p>
+        <p class="home-kicker">Open for review · recorded computation · November 30, 2026</p>
         <h2 id="research-heading">How narrow can the wrapped grid be?</h2>
-        <p>In the Ising count check now open for review, the three boundary-count formulas for a 12-row triangular grid start at 16 columns. The packet includes the argument, exact counts near the boundary, and Python replay commands. Finding an error is a welcome result.</p>
+        <p>In the Ising count check now open for review, the three edge-count formulas for a 12-row triangular grid start at 16 columns. The packet includes the argument, exact counts near the edge, and Python replay commands. Finding an error is a welcome result.</p>
         <p class="sc-card-links"><a href="https://github.com/DarthCeltic/MathCase/blob/50699bb045d4acfe4384f8a250133b5da305ef28/reproduction/ising-triangular-fixed-height-v1/uniform-presence-width-review-v1/START-HERE.md">Review the Ising count check and run it ↗</a> <a href="ising-triangular-4x5/">Try the 4×5 example</a> <a href="explore.html#collaborate">Other open tasks</a></p>
       </div>
       <div class="research-notation" aria-hidden="true"><span>12 × 16</span><small>First covered board at height 12</small></div>
@@ -293,7 +293,7 @@ python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(ela
       <ol class="sc-steps">
         <li><strong>Pin the statement</strong><span>The question becomes an exact Lean proposition, and a person confirms that it means what was asked.</span></li>
         <li><strong>Propose</strong><span>An AI model, a search, or a person supplies a candidate proof. Until it is checked, it is only a proposal.</span></li>
-        <li><strong>Check</strong><span>Lean compiles the proof with a pinned toolchain, and the axiom report is audited.</span></li>
+        <li><strong>Check</strong><span>Lean compiles the proof with the recorded toolchain, and the axiom report is audited.</span></li>
         <li><strong>Record</strong><span>Inputs, outputs, and the verdict are saved by SHA-256 hash. Failed attempts are kept too.</span></li>
         <li><strong>Explain and reuse</strong><span>A verified result gets a plain explanation and can be imported by later proofs.</span></li>
       </ol>
@@ -357,7 +357,7 @@ python -B scripts/run_public_case.py collatz-parity-envelope-23-14 --lean "$(ela
         <a href="work.html"><strong>Research results</strong><span>What was checked, what was only finite, and what remains open.</span></a>
         <a href="explore.html"><strong>Explore questions</strong><span>Collatz, Ising models, geometry, fractions, and graphs.</span></a>
         <a href="cases.html"><strong>Math guide</strong><span>Worked examples, organized by familiar subject names.</span></a>
-        <a href="results-index.html"><strong>Latest updates</strong><span>Dated results, including the newest Ising boundary counts.</span></a>
+        <a href="results-index.html"><strong>Latest updates</strong><span>Dated results, including the newest Ising edge counts.</span></a>
         <a href="explore.html#collaborate"><strong>Collaborate</strong><span>Suggest a question, formalize a proof, or reproduce a result.</span></a>
       </div>
     </section>
