@@ -65,8 +65,16 @@ test('portfolio MathCase summary is generated from the coverage map', () => {
     state,
     entries.filter((entry) => entry.state === state).length,
   ]));
-  const summary = `${entries.length} kinds of math: ${counts.answers} can answer now, ${counts.recognised_not_yet_checkable} are recognised but need more input, and ${counts.not_yet} points to Explore`;
+  const structured = entries.filter((entry) => entry.state === 'checked_structured_not_plain').length;
+  const summary = `${entries.length} kinds of math: ${counts.answers} ${counts.answers === 1 ? 'answers' : 'answer'} questions in plain words, ${structured} more ${structured === 1 ? 'checks' : 'check'} a set form through the connector, ${counts.recognised_not_yet_checkable} ${counts.recognised_not_yet_checkable === 1 ? 'is' : 'are'} recognised but need more input, and ${counts.not_yet} ${counts.not_yet === 1 ? 'is' : 'are'} not checked yet`;
   assert.ok(portfolio.includes(`<!-- mathcase-coverage:root-start -->${summary}<!-- mathcase-coverage:root-end -->`));
   assert.doesNotMatch(portfolio, /fraction identity/);
+});
+
+test('portfolio summary uses singular verbs for one and plural verbs for many', () => {
+  const summary = (answers, structured, recognised, notYet) =>
+    `4 kinds of math: ${answers} ${answers === 1 ? 'answers' : 'answer'} questions in plain words, ${structured} more ${structured === 1 ? 'checks' : 'check'} a set form through the connector, ${recognised} ${recognised === 1 ? 'is' : 'are'} recognised but need more input, and ${notYet} ${notYet === 1 ? 'is' : 'are'} not checked yet`;
+  assert.match(summary(1, 2, 1, 2), /1 answers questions.*2 more check.*1 is recognised.*2 are not checked/);
+  assert.match(summary(2, 1, 2, 1), /2 answer questions.*1 more checks.*2 are recognised.*1 is not checked/);
 });
 

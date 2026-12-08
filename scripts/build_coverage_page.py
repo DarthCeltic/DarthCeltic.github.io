@@ -121,10 +121,15 @@ def render(page: str, payload: dict) -> str:
 def _root_summary(payload: dict) -> str:
     entries = payload["data"]["entries"]
     counts = {state: sum(entry["state"] == state for entry in entries) for state in STATE_LABELS}
+    answers_verb = "answers" if counts["answers"] == 1 else "answer"
+    structured_verb = "checks" if counts["checked_structured_not_plain"] == 1 else "check"
+    recognised_verb = "is" if counts["recognised_not_yet_checkable"] == 1 else "are"
+    not_yet_verb = "is" if counts["not_yet"] == 1 else "are"
     return (
-        f"{len(entries)} kinds of math: {counts['answers']} can answer now, "
-        f"{counts['recognised_not_yet_checkable']} are recognised but need more input, "
-        f"and {counts['not_yet']} points to Explore"
+        f"{len(entries)} kinds of math: {counts['answers']} {answers_verb} questions in plain words, "
+        f"{counts['checked_structured_not_plain']} more {structured_verb} a set form through the connector, "
+        f"{counts['recognised_not_yet_checkable']} {recognised_verb} recognised but need more input, "
+        f"and {counts['not_yet']} {not_yet_verb} not checked yet"
     )
 
 
