@@ -1,0 +1,25 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const html = fs.readFileSync(path.join(__dirname, "mathcase", "why-trust.html"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "mathcase", "why-trust.css"), "utf8");
+
+assert.match(html, /<title>Why trust MathCase\?<\/title>/);
+assert.match(html, /href="coverage\.html"/);
+assert.equal((html.match(/class="trust-card"/g) || []).length, 3);
+assert.match(html, /Checked answer/);
+assert.match(html, /Changed input refused/);
+assert.match(html, /Honest decline/);
+assert.match(html, /fraction-receipt=/);
+const changedFragment = [...html.matchAll(/href="visitor\/#fraction-receipt=([^\"]+)/g)][1]?.[1];
+assert.ok(changedFragment, "changed receipt link is present");
+const changedReceipt = JSON.parse(Buffer.from(changedFragment, "base64url").toString("utf8"));
+assert.equal(changedReceipt.denominators.at(-1), "6575161");
+assert.equal(changedReceipt.receipt_sha256, "894e5a10a1ed9189bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02");
+assert.match(html, /Goldbach/);
+assert.match(html, /bounded receipt is not a universal proof/);
+assert.match(html, /page-views\.js/);
+assert.match(css, /@media \(max-width: 45rem\)/);
+assert.match(css, /trust-grid/);
+console.log("PASS Why trust page: replay, changed-input refusal, honest decline, coverage boundary, and narrow layout are present.");
