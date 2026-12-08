@@ -8,6 +8,7 @@ const page = fs.readFileSync(path.join(ROOT, 'mathcase', 'connect', 'index.html'
 const script = fs.readFileSync(path.join(ROOT, 'mathcase', 'connect', 'connect.js'), 'utf8');
 const home = fs.readFileSync(path.join(ROOT, 'mathcase', 'index.html'), 'utf8');
 const portfolio = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const coverage = JSON.parse(fs.readFileSync(path.join(ROOT, 'mathcase', 'coverage-map.json'), 'utf8'));
 
 test('connect page exposes the evidence-backed setup guide', () => {
   for (const required of [
@@ -56,5 +57,16 @@ test('home header and hero link to the static guide', () => {
 test('portfolio root advertises the MathCase connector icons', () => {
   assert.ok(portfolio.includes('<link rel="icon" href="/mathcase/assets/mathcase-branding-kit/favicon.ico">'));
   assert.ok(portfolio.includes('<link rel="icon" type="image/png" sizes="256x256" href="/mathcase/assets/mathcase-branding-kit/mathcase-icon-256.png">'));
+});
+
+test('portfolio MathCase summary is generated from the coverage map', () => {
+  const entries = coverage.data.entries;
+  const counts = Object.fromEntries(['answers', 'recognised_not_yet_checkable', 'not_yet'].map((state) => [
+    state,
+    entries.filter((entry) => entry.state === state).length,
+  ]));
+  const summary = `${entries.length} kinds of math: ${counts.answers} can answer now, ${counts.recognised_not_yet_checkable} are recognised but need more input, and ${counts.not_yet} points to Explore`;
+  assert.ok(portfolio.includes(`<!-- mathcase-coverage:root-start -->${summary}<!-- mathcase-coverage:root-end -->`));
+  assert.doesNotMatch(portfolio, /fraction identity/);
 });
 
