@@ -13,14 +13,14 @@
   <meta property="og:description" content="Open the board to check a shared result again and see the exact calculation.">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="workbench.css?v=e61bdf27e3084f5b7eca4b8daaa5bf662a6823be-2174566d726a0b0c">
-  <link rel="stylesheet" href="../board-view.css?v=e61bdf27e3084f5b7eca4b8daaa5bf662a6823be-2174566d726a0b0c">
+  <link rel="stylesheet" href="workbench.css?v=0e688a142a5aef8c525cbb6d24a6ca35168bec4d-2174566d726a0b0c">
+  <link rel="stylesheet" href="../board-view.css?v=0e688a142a5aef8c525cbb6d24a6ca35168bec4d-2174566d726a0b0c">
   <script defer src="lean-draft.js"></script>
-  <script defer src="../board-view.js?v=e61bdf27e3084f5b7eca4b8daaa5bf662a6823be-2174566d726a0b0c"></script>
-  <script defer src="fraction-receipt.js?v=e61bdf27e3084f5b7eca4b8daaa5bf662a6823be-2174566d726a0b0c"></script>
-  <script defer src="pyodide-engine.js?v=e61bdf27e3084f5b7eca4b8daaa5bf662a6823be-2174566d726a0b0c"></script>
-  <script defer src="pipeline.js?v=e61bdf27e3084f5b7eca4b8daaa5bf662a6823be-2174566d726a0b0c"></script>
-  <script defer src="workbench.js?v=e61bdf27e3084f5b7eca4b8daaa5bf662a6823be-2174566d726a0b0c"></script>
+  <script defer src="../board-view.js?v=0e688a142a5aef8c525cbb6d24a6ca35168bec4d-2174566d726a0b0c"></script>
+  <script defer src="fraction-receipt.js?v=0e688a142a5aef8c525cbb6d24a6ca35168bec4d-2174566d726a0b0c"></script>
+  <script defer src="pyodide-engine.js?v=0e688a142a5aef8c525cbb6d24a6ca35168bec4d-2174566d726a0b0c"></script>
+  <script defer src="pipeline.js?v=0e688a142a5aef8c525cbb6d24a6ca35168bec4d-2174566d726a0b0c"></script>
+  <script defer src="workbench.js?v=0e688a142a5aef8c525cbb6d24a6ca35168bec4d-2174566d726a0b0c"></script>
   <script defer src="/page-views.js"></script>
 </head>
 <body>
@@ -62,7 +62,7 @@
           <p>Receipt SHA-256 <code id="fraction-fingerprint"></code></p>
         </details>
       </section>
-      <section class="pipeline-panel" aria-labelledby="pipeline-heading">
+      <section class="pipeline-panel" id="pipeline-question" aria-labelledby="pipeline-heading">
         <details id="pipeline-entry" open>
           <summary><h2 id="pipeline-heading">Put the problem in your words</h2></summary>
           <label for="pipeline-claim">Your question</label>
@@ -175,7 +175,7 @@
         <div class="board-start-actions">
           <a class="welcome-action" href="?starter=counterexample#case-title">Try the 4 and 2 example</a>
           <a href="?starter=prime#case-title">Try the prime example</a>
-          <a href="?question=What%20is%202%20%2B%202%3F#pipeline-question">Ask 2 + 2</a>
+          <a href="?question=What%20is%202%20%2B%202%3F#pipeline-entry">Ask 2 + 2</a>
           <details class="board-start-more">
             <summary>More ways to begin</summary>
             <button class="text-action" id="start-formalize" type="button">Prepare a draft request</button>

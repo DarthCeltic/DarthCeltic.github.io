@@ -127,6 +127,7 @@ h1,h2,h3,p { margin-top:0; }
 .record-section h2 { margin:10px 0 9px; font:500 clamp(23px,3vw,31px)/1.15 Georgia,serif; overflow-wrap:anywhere; }
 .record-section h3 { margin:22px 0 8px; font:500 17px Georgia,serif; color:#e8d3b1; }
 .record-section p,.record-section li { color:#bbc7c9; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+.record-section pre { max-width:100%; margin:14px 0; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:#06131c66; color:#e7c494; font:11px/1.7 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
 .record-section p:last-child { margin-bottom:0; }
 .record-section ul { margin:10px 0; padding-left:20px; }
 .record-section li + li { margin-top:5px; }

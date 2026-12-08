@@ -7,14 +7,18 @@ on:
       - "mathcase/**"
       - "tests/**"
       - "scripts/**"
-      - "test-*.cjs"
+      - "tests/*.cjs"
+      - "engineering-work/**"
+      - "Ryan-Gurganious-Engineering-Work.pdf"
       - ".github/workflows/mathcase-pages-checks.yml"
   pull_request:
     paths:
       - "mathcase/**"
       - "tests/**"
       - "scripts/**"
-      - "test-*.cjs"
+      - "tests/*.cjs"
+      - "engineering-work/**"
+      - "Ryan-Gurganious-Engineering-Work.pdf"
       - ".github/workflows/mathcase-pages-checks.yml"
 
 permissions:
@@ -36,6 +40,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
+      - name: Install engineering sample build dependencies
+        run: python -m pip install --disable-pip-version-check --no-input -r engineering-work/requirements.txt
+      - name: Check engineering work sample
+        run: python -B tests/engineering_work.py
       - name: Check the generated coverage map
         run: python -B scripts/build_coverage_page.py --check
       - name: Run MathCase public-reading checks
@@ -43,4 +51,4 @@ jobs:
       - name: Run MathCase Lean helper safety checks
         run: python -B tests/lean_helper_test.py
       - name: Run MathCase JavaScript checks
-        run: node --test tests/*.cjs test-*.cjs
+        run: node --test tests/*.cjs

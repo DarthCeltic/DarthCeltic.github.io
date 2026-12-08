@@ -68,7 +68,8 @@ test("workbench renderPipeline handles checked and declined states without throw
     claim: "What is 2 + 2?",
     status: "NATIVE_CHECKED",
     deterministicVerdict: "NATIVE_CHECKED",
-    nativeReceipt: { receipt_sha256: "a".repeat(64) },
+    nativeReceipt: { schema: "mathcase-bounded-concrete-math-v1", receipt_sha256: "a".repeat(64) },
+    checkedBy: "bounded-concrete-math",
     answer: { headline: "2 + 2 = 4", rows: [["Result", "4"]] },
     questions: [],
     breakdown: ["Read the exact arithmetic", "Replayed the receipt"],
@@ -80,6 +81,7 @@ test("workbench renderPipeline handles checked and declined states without throw
     browserEngine: { status: "READY", check_ms: 2 },
   }));
   assert.equal(elements["pipeline-answer-headline"].textContent, "2 + 2 = 4");
+  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: bounded-concrete-math. Not checked: a Lean kernel proof for this statement yet.");
   assert.doesNotThrow(() => context.renderPipeline({
     claim: "What is the derivative of x^3?",
     status: "NEEDS_FORMALIZATION_REVIEW",
@@ -98,6 +100,23 @@ test("workbench renderPipeline handles checked and declined states without throw
   assert.equal(elements["pipeline-answer-help"].textContent, "");
   assert.equal(elements["pipeline-answer-help"].hidden, true);
   assert.notEqual(elements["pipeline-breakdown"].textContent, "");
+});
+
+test("checked note names the checker for non-arithmetic receipts", () => {
+  const { context, elements } = renderHarness();
+  assert.doesNotThrow(() => context.renderPipeline({
+    claim: "What is the derivative of x^3?",
+    status: "NATIVE_CHECKED",
+    deterministicVerdict: "SYMBOLIC_DERIVATIVE_VERIFIED",
+    nativeReceipt: { schema: "mathcase-polynomial-symbolic-derivative-v1", receipt_sha256: "a".repeat(64) },
+    checkedBy: "polynomial-derivative",
+    answer: { headline: "Derivative of x^3 = 3x^2", rows: [] },
+    questions: [],
+    breakdown: ["Read the polynomial", "Differentiated exact coefficients"],
+    problemCategory: "Calculus",
+    browserEngine: { status: "READY", check_ms: 2 },
+  }));
+  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: polynomial-derivative. Not checked: a Lean kernel proof for this statement yet.");
 });
 
 test("real engine decline categories keep unmatched and recognised wording distinct", () => {

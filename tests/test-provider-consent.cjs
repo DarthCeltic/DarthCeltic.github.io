@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-const root = path.resolve(__dirname, "mathcase");
+const root = path.resolve(__dirname, "..", "mathcase");
 const page = fs.readFileSync(path.join(root, "provider-consent.html"), "utf8");
 const script = fs.readFileSync(path.join(root, "provider-consent.js"), "utf8");
 

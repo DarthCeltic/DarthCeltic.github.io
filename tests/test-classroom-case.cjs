@@ -1,7 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { normalizeTeacherCase, teacherCaseImportError, packetImportError, learnerFeedbackMatches } = require("./visitor/classroom-case.js");
+const { normalizeTeacherCase, teacherCaseImportError, packetImportError, learnerFeedbackMatches } = require("../visitor/classroom-case.js");
 
 const base = {
   id: "example-prime-case",

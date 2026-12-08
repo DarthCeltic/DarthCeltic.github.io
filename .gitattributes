@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.png binary
 *.ico binary
+Ryan-Gurganious-Engineering-Work.pdf binary
 proofs/first-rung/evidence/composite-counterexample-r1/check.json -text -eol -diff
 *.olean binary
 proofs/first-rung/evidence/composite-counterexample-r1/** -text -eol -diff
