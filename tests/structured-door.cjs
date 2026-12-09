@@ -63,7 +63,7 @@ test("structured connect door is generated from the pinned coverage map", () => 
     assert.doesNotMatch(page, new RegExp(`>${state}<`), `internal state ${state} is visible`);
   }
   for (const entry of map.data.entries) {
-    assert.ok(page.includes(`>${entry.kind}<`), `missing kind ${entry.kind}`);
+    assert.ok(page.includes(`>${escapeHtml(entry.kind)}<`), `missing kind ${entry.kind}`);
     assert.ok(page.includes(escapeHtml(visitorText(entry.checked_by))), `missing checker text for ${entry.kind}`);
     for (const example of entry.examples) {
       const escaped = escapeHtml(visitorText(example));

@@ -315,7 +315,8 @@ function renderPipeline(state) {
   };
   const hasReceipt = Boolean(state.nativeReceipt || state.receipt || state.deterministicVerdict === "NATIVE_CHECKED");
   const declinedWithoutTarget = !hasReceipt && !state.formalTarget && state.status !== "ENGINE_UNAVAILABLE";
-  const unmatchedQuestion = declinedWithoutTarget &&
+  // A decline that carries its own plain-words reason (for example units that cannot be converted) keeps that reason as the headline.
+  const unmatchedQuestion = declinedWithoutTarget && !state.plainAnswer &&
     (!state.problemCategory || state.problemCategory === "unmatched question");
   elements["pipeline-answer-headline"].textContent = unmatchedQuestion
     ? "I can't check this one yet"
