@@ -98,6 +98,7 @@ window.MathCasePipeline = (() => {
       ...pipeline, schema: pipeline.schema || "mathcase-plain-pipeline-browser-v2",
       pipelineId: pipeline.pipeline_id, problemCategory: formalization.problem_category,
       problemSubcategory: formalization.problem_subcategory, status: pipeline.status,
+      plainAnswer: typeof formalization.plain_answer === "string" ? formalization.plain_answer : "",
       deterministicVerdict: verdict, formalTarget: formalization.formal_target || "",
       leanSource: formalization.lean_source || "", teaching: String(formalization.teaching || "I need one clear interpretation before I can continue.")
         .replace(/deterministic pre-check/gi, "exact typed check")

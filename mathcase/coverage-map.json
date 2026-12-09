@@ -62,6 +62,16 @@
         "boundary": "typed one-variable rational inequalities or explicit integer bounds; constant, nonlinear and underspecified forms decline"
       },
       {
+        "kind": "finite claims",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=finite_claim, problem='n in range(0, 40)', answer='(n*n + n + 41) % 2 == 1'",
+          "kind=finite_claim, problem='x in range(1, 30); y in range(1, 30)', answer='x*x + y*y != 3*x*y'"
+        ],
+        "checked_by": "mathcase_check_math exhaustive evaluation of one claim at every point of a declared finite domain, with a replayable receipt",
+        "boundary": "at most four variables and 100,000 domain points, integers, tuples and sets only; a larger domain or an unsupported expression declines, and nothing outside the declared domain is claimed"
+      },
+      {
         "kind": "gcd and lcm certificates",
         "state": "checked_structured_not_plain",
         "examples": [
@@ -103,10 +113,21 @@
         "kind": "bounded primality",
         "state": "checked_structured_not_plain",
         "examples": [
-          "kind=primality, problem='97', answer='prime'"
+          "kind=primality, problem='97', answer='prime'",
+          "kind=primality, problem='170141183460469231731687303715884105727', answer='prime'"
         ],
-        "checked_by": "mathcase_check_math exact trial division and factorization",
-        "boundary": "whole numbers up to 10^12; no unrestricted prime theorem claim"
+        "checked_by": "mathcase_check_math exact trial division up to 10^12; above it Miller's test with a replayable certificate (a witness, or every prime base up to 2 (ln n)^2)",
+        "boundary": "whole numbers up to 1000 digits; a prime is certified up to 85 digits (the slowest case, measured, takes about 2 seconds at half a CPU) and a composite of any listed size by its witness; above 85 digits only the first prime bases are tried, and a number with no witness among them is declined, never called prime; the prime answer rests on the generalized Riemann hypothesis for Dirichlet L-functions, certified upstream (riemann-source-audit-v1), and the step from it to Miller's test is Bach 1990, a published proof that MathCase has not replayed; numbers written 2^p - 1 are answered by the Lucas-Lehmer test instead (see Mersenne numbers)"
+      },
+      {
+        "kind": "Mersenne numbers",
+        "state": "answers",
+        "examples": [
+          "Is 2^127 - 1 prime?",
+          "Is 2^67 - 1 prime?"
+        ],
+        "checked_by": "typed bounded-concrete-math receipt: the Lucas-Lehmer test, which is exact and needs no unproved hypothesis; a composite exponent gives its exact factor 2^a - 1",
+        "boundary": "2^p - 1 for whole numbers p from 2 to 14000, the limit measured at 0.5 CPU; below 10^12 the trial-division route answers; kind=primality also takes 2^p-1 or the digits of such a number"
       },
       {
         "kind": "integer factorization",
@@ -243,21 +264,21 @@
         "kind": "linear systems and rational eigenpairs",
         "state": "checked_structured_not_plain",
         "examples": [
-          "kind=linear_solve, problem='{\"A\": [[2,0],[0,3]], \"b\": [4,9]}', answer='[2,3]'",
+          "kind=linear_system, problem='{\"A\": [[2,0],[0,3]], \"b\": [4,9]}', answer='[2,3]'",
           "kind=eigenpair, problem='[[2,0],[0,3]]', answer='{\"value\": 2, \"vector\": [1,0]}'"
         ],
         "checked_by": "mathcase_check_math exact RREF substitution and Av = lambda v",
-        "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search"
+        "boundary": "square systems up to 8 by 8; unique solutions only; one supplied rational eigenpair, no numerical search; kind=linear_solve still works as an alias of linear_system for one release"
       },
       {
         "kind": "exact 2x2 and 3x3 linear systems",
         "state": "checked_structured_not_plain",
         "examples": [
-          "kind=linear_systems, problem='{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}', answer='{\"x\":\"2\",\"y\":\"1\"}'",
-          "kind=linear_systems, problem='{\"matrix\":[[1,1,1],[2,-1,1],[1,2,-1]],\"rhs\":[6,3,2]}', answer='{\"x1\":\"1\",\"x2\":\"2\",\"x3\":\"3\"}'"
+          "kind=linear_system, problem='{\"matrix\":[[2,1],[1,-1]],\"rhs\":[5,1],\"variables\":[\"x\",\"y\"]}', answer='{\"x\":\"2\",\"y\":\"1\"}'",
+          "kind=linear_system, problem='{\"matrix\":[[1,1,1],[2,-1,1],[1,2,-1]],\"rhs\":[6,3,2]}', answer='{\"x1\":\"1\",\"x2\":\"2\",\"x3\":\"3\"}'"
         ],
         "checked_by": "mathcase_check_math exact Gaussian elimination followed by substitution into every row",
-        "boundary": "square 2x2 or 3x3 rational systems with one unique solution; inconsistent and non-unique systems decline"
+        "boundary": "square 2x2 or 3x3 rational systems with one unique solution; inconsistent and non-unique systems decline; kind=linear_systems still works as an alias of linear_system for one release"
       },
       {
         "kind": "descriptive statistics",
@@ -267,10 +288,14 @@
           "kind=median, problem='[1,2,4,8]', answer='3'",
           "kind=mode, problem='[1,2,2,3]', answer='[2]'",
           "kind=range, problem='[-2,1,5]', answer='7'",
-          "kind=variance, problem='[1,2,3]', answer='2/3'"
+          "kind=variance, problem='[1,2,3]', answer='2/3'",
+          "kind=sample_standard_deviation, problem='[2,4,4,4,5,5,7,9]', answer='sqrt(32/7)'",
+          "kind=iqr, problem='[1,3,5,7,9,11]', answer='6'",
+          "kind=outliers, problem='[1,2,3,4,40]', answer='[]'",
+          "kind=z_score, problem='{\"x\":85,\"mean\":70,\"sd\":10}', answer='3/2'"
         ],
-        "checked_by": "mathcase_check_math exact Fraction sum, order statistics, frequencies and population variance",
-        "boundary": "finite lists of at most 200 exact integer, decimal or fraction values; no sample/population inference beyond the stated list"
+        "checked_by": "mathcase_check_math exact Fraction sums, order statistics, frequencies, population and sample variance, exact square roots, median-of-halves quartiles and 1.5 x IQR fences",
+        "boundary": "finite lists of at most 200 exact integer, decimal or fraction values; also asked as plain questions over a written list; quartiles use the median-of-halves method and other conventions give other values; a standard deviation is an exact square root with a rounded decimal; judgement questions (study design, sampling, wording) are declined; no population or empirical claim beyond the stated list"
       },
       {
         "kind": "binomial probability",
@@ -423,6 +448,63 @@
         "boundary": "allowlisted finite inputs and exact integer arithmetic"
       },
       {
+        "kind": "prime counting",
+        "state": "answers",
+        "examples": [
+          "How many primes are less than 1000?",
+          "How many primes are below a googol?"
+        ],
+        "checked_by": "typed bounded-concrete-math receipt: an exact sieve up to 10^7, above it li(x) in integer interval arithmetic and Schoenfeld's 1976 bound",
+        "boundary": "x from 2 to 10^1000; exact up to 10^7, above that a guaranteed range with its certain leading digits, never a single count; the range rests on the Riemann hypothesis, certified upstream (riemann-source-audit-v1), and MathCase has not replayed Schoenfeld's step from it"
+      },
+      {
+        "kind": "prime counting, typed claim",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=prime_count, problem='1000', answer='168'"
+        ],
+        "checked_by": "mathcase_check_math: the same sieve and interval computation, with the claimed count tested against the exact value or the guaranteed range",
+        "boundary": "x from 2 to 10^1000 as digits or base^exponent; above 10^7 a claim outside the guaranteed range is refuted and a claim inside it is declined, because the range does not confirm one exact count"
+      },
+      {
+        "kind": "idoneal numbers",
+        "state": "answers",
+        "examples": [
+          "Is 1848 an idoneal number?",
+          "Is 11 an idoneal number?"
+        ],
+        "checked_by": "typed bounded-concrete-math receipt: a search over every 0 < a < b < c with ab + bc + ca = n, exact",
+        "boundary": "whole numbers from 1 to 10^12; not idoneal is shown by one triple a, b, c and needs no hypothesis; idoneal means a complete search found none, and a search that cannot finish is declined, never called idoneal"
+      },
+      {
+        "kind": "idoneal numbers, typed claim",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=idoneal, problem='1848', answer='idoneal'"
+        ],
+        "checked_by": "mathcase_check_math: the same exact search, with the claim tested against it",
+        "boundary": "whole numbers from 1 to 10^12; answer is idoneal or not idoneal"
+      },
+      {
+        "kind": "Robin's inequality",
+        "state": "answers",
+        "examples": [
+          "Does Robin's inequality hold for 5040?",
+          "Does Robin's inequality hold for 10080?"
+        ],
+        "checked_by": "typed bounded-concrete-math receipt: sigma(n) from the exact factorization against e^gamma n ln ln n, enclosed between decimals with every step rounded outward",
+        "boundary": "whole numbers from 3 to 10^12; the bound is shown to 3 decimals; for n above 5040 the answer adds that the inequality holds for every such n, which is equivalent to the Riemann hypothesis (Robin 1984) and is now a theorem; 1 and 2 are declined with the reason"
+      },
+      {
+        "kind": "Robin's inequality, typed claim",
+        "state": "checked_structured_not_plain",
+        "examples": [
+          "kind=robin, problem='5040', answer='fails'"
+        ],
+        "checked_by": "mathcase_check_math: the same exact sigma and outward-rounded enclosure, with the claim tested against it",
+        "boundary": "whole numbers from 3 to 10^12; answer is holds or fails"
+      },
+      {
         "kind": "roots and factors",
         "state": "answers",
         "examples": [
@@ -521,8 +603,8 @@
       }
     ],
     "state_counts": {
-      "answers": 9,
-      "checked_structured_not_plain": 39,
+      "answers": 13,
+      "checked_structured_not_plain": 43,
       "recognised_not_yet_checkable": 2,
       "not_yet": 1
     },
@@ -537,6 +619,6 @@
   "sources": [
     "mathcase/connect/coverage.py"
   ],
-  "source_revision": "8bc67c5a00c5a4e7be611ee436e99392f12362f9",
+  "source_revision": "265f836c76e76a4e47c51547b5f70ba770df2e25",
   "engine_source": "mathcase/connect/coverage.py"
 }
