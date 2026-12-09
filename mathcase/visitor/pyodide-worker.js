@@ -12,7 +12,7 @@ const SOURCE_FILES = [
   "mathcase/connect/claim_labels.py", "mathcase/connect/complex_numbers.py",
   "mathcase/connect/concrete_math.py", "mathcase/connect/coverage.py",
   "mathcase/connect/decimal_arithmetic_v2.py", "mathcase/connect/decimal_arithmetic.py",
-  "mathcase/connect/exponents_roots.py", "mathcase/connect/formal_verifier.py",
+  "mathcase/connect/exponents_roots.py", "mathcase/connect/finite_claims.py", "mathcase/connect/formal_verifier.py",
   "mathcase/connect/fraction_app.py", "mathcase/connect/fraction_cli.py",
   "mathcase/connect/fraction_receipt.py", "mathcase/connect/fraction_server.py",
   "mathcase/connect/fractions.py", "mathcase/connect/geometry_units.py",
