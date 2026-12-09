@@ -75,7 +75,7 @@
                   <p>The Lean theorem states the equality and the strict inequality together. The map <code>C</code> sends even <code>n</code> to <code>n/2</code> and odd <code>n</code> to <code>3n+1</code>. A separate exact coefficient audit finds <code>start − endpoint = 517,135k + (r−q)</code>; every listed intercept gap is positive, with minimum 117.</p>
                   <div class="record-statline"><strong>Two agreeing replays</strong><span>363 Lean files each · 23 axiom groups · 4,262 queries · zero sorryAx reports</span></div>
                   <p>The final theorem reports only <code>propext</code> and <code>Quot.sound</code>. Across both phases, all source, expected/produced OLEAN, stdout, stderr, and Lean exit-code hashes agree; timing and run-metadata hashes vary. This is a bounded first-descent result for the listed progressions, not a proof that every Collatz trajectory reaches 1.</p>
-                  <p class="record-note"><strong>Replay boundary:</strong> the runs used two fresh isolated workspaces, not two separate Git clones. The pinned Lean image supplied 346 Mathlib dependency OLEANs. The Phase 1 runner completed all Lean and axiom checks, but its Docker wrapper returned 124 when an added two-hour watchdog expired; Docker did not report OOM. Phase 2 returned 0.</p>
+                  <p class="record-note"><strong>Replay limits:</strong> the runs used two fresh isolated workspaces, not two separate Git clones. The fixed Lean image supplied 346 Mathlib dependency OLEANs. The Phase 1 runner completed all Lean and axiom checks, but its Docker wrapper returned 124 when an added two-hour watchdog expired; Docker did not report OOM. Phase 2 returned 0.</p>
                   <div class="record-links">
                     <a href="evidence/collatz/m20-source-replay-2026-11-18/README.md">Read the two-phase replay report</a>
                     <a href="replay.html">Search the module-by-module replay evidence</a>
@@ -111,7 +111,7 @@
                     <div id="coefficient-result" class="coefficient-result" aria-live="polite"></div>
                   </div>
                   <div class="record-note">
-                    <p><strong>Arithmetic boundary:</strong> the data audit parses the listed proposition rows and confirms the count, distinct pairs, positive intercepts, and minimum gap. It does not recompute the trajectories, cover unlisted residues, or prove Collatz convergence.</p>
+                    <p><strong>Arithmetic limits:</strong> the data audit parses the listed proposition rows and confirms the count, distinct pairs, positive intercepts, and minimum gap. It does not recompute the trajectories, cover unlisted residues, or prove Collatz convergence.</p>
                     <p><strong>Source and method:</strong> the pair rows and generator live in <code>evidence/collatz/m20-source-replay-2026-11-18/coefficient-audit/</code>. <a href="evidence/collatz/m20-source-replay-2026-11-18/coefficient-audit/README.md">Read the human audit and reproduction steps</a>.</p>
                   </div>
             </div></article>
@@ -198,7 +198,7 @@
                     <summary>How to read this percentage and the old shorthand</summary>
                     <p>The table counts residue classes for the displayed power-of-two moduli. Older files call the 2<sup>20</sup> tier “M20.” This is a finite fraction of one residue space, not a percentage of the Collatz conjecture solved and not a natural-density statement. The 2,652-family composition theorem above is one exact theorem within the larger recorded tier; the count comes from a separate family-basis audit.</p>
                   </details>
-                  <p>The underlying audit checked 4,262 saved family rows, 229 shard modules, 496 input bindings, and the 7,825-class M13 seed. It did not compile Lean or rescan trajectories. An older README rounds this number incorrectly as 97.395%; the correction is recorded beside the preserved historical artifact.</p>
+                  <p>The underlying audit checked 4,262 saved family rows, 229 shard modules, 496 input bindings, and the 7,825-class M13 seed. It did not compile Lean or rescan trajectories. An older README rounds this number incorrectly as 97.395%; the correction is recorded beside the preserved historical file.</p>
                   <a class="text-link" href="evidence/collatz/m15-m20-coverage-audit/README.md">Read the human coverage audit and its receipt location <span aria-hidden="true">→</span></a>
                   <p class="file-location"><strong>Files:</strong> <code>evidence/collatz/m15-m20-coverage-audit/</code> contains the summary, run manifest, verifier receipt, and audit scripts. The exact shard statements and per-shard receipts are in <code>evidence/knowledge-graph/public-slice-v1/</code> and <code>evidence/collatz/m15-m20-pinned-replay/</code>.</p>
             </div></article>
@@ -253,7 +253,7 @@
                     <div id="coefficient-result" class="coefficient-result" aria-live="polite"></div>
                   </div>
                   <div class="record-note">
-                    <p><strong>Arithmetic boundary:</strong> the data audit parses the listed proposition rows and confirms the count, distinct pairs, positive intercepts, and minimum gap. It does not recompute the trajectories, cover unlisted residues, or prove Collatz convergence.</p>
+                    <p><strong>Arithmetic limits:</strong> the data audit parses the listed proposition rows and confirms the count, distinct pairs, positive intercepts, and minimum gap. It does not recompute the trajectories, cover unlisted residues, or prove Collatz convergence.</p>
                     <p><strong>Source and method:</strong> the pair rows and generator live in <code>evidence/collatz/m20-source-replay-2026-11-18/coefficient-audit/</code>. <a href="evidence/collatz/m20-source-replay-2026-11-18/coefficient-audit/README.md">Read the human audit and reproduction steps</a>.</p>
                   </div>
             </div></article><section class="result-chapter" id="egyptian" aria-labelledby="egyptian-title">
@@ -327,7 +327,7 @@
               <p>The graph is a known Exoo construction. MathCase formalized and checked this finite witness; it is not a new construction, does not determine the Ramsey number, and has yet to receive independent review. The original Lean run used a warm local cache; a fresh-checkout rebuild has not yet been verified.</p>
               <p class="record-note"><strong>Graph6 correction:</strong> the first exported bytes used row-major ordering, which is not the standard graph6 order. The historical file and receipts remain available for audit, but the browser check and current download now use a corrected standard graph6 file that matches all 42 Lean adjacency rows. The corrected file was independently checked over all 850,668 five-vertex subsets. <a href="evidence/finite-graphs/ramsey-r55/README.md">Read the human correction and verification note</a>.</p>
               <div class="ramsey-certificate-panel">
-                <p class="coefficient-local-note">This check runs locally in your browser. It fetches the saved graph6 certificate from this site, verifies its pinned SHA-256, decodes the 42-vertex graph, and checks every five-vertex subset in both colors.</p>
+                <p class="coefficient-local-note">This check runs locally in your browser. It fetches the saved graph6 certificate from this site, verifies its recorded SHA-256, decodes the 42-vertex graph, and checks every five-vertex subset in both colors.</p>
                 <button id="ramsey-verify" type="button">Verify the 42-vertex certificate</button>
                 <p id="ramsey-status" class="graph-status" role="status" aria-live="polite">The finite check has not run in this browser yet.</p>
                 <div id="ramsey-result" class="coefficient-result" aria-live="polite"></div>
@@ -339,7 +339,7 @@
                 <a href="evidence/finite-graphs/ramsey-r55/check_exoo42_graph6.py">Open the standalone checker</a>
                 <a href="https://arxiv.org/abs/2212.12630" target="_blank" rel="noopener noreferrer">Read the published construction paper ↗</a>
                 <a href="https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ramsey-r55-lean-v1" target="_blank" rel="noopener noreferrer">Open the Lean sources, receipts, and rebuild guide ↗</a>
-                <a href="https://github.com/google-deepmind/formal-conjectures/blob/b576d527b271b936f9e61c0e367c302d7386bc80/FormalConjectures/Wikipedia/RamseyNumbers.lean" target="_blank" rel="noopener noreferrer">View the pinned FormalConjectures source ↗</a>
+                <a href="https://github.com/google-deepmind/formal-conjectures/blob/b576d527b271b936f9e61c0e367c302d7386bc80/FormalConjectures/Wikipedia/RamseyNumbers.lean" target="_blank" rel="noopener noreferrer">View the FormalConjectures source at this revision ↗</a>
               </div>
               <p class="file-location"><strong>Files:</strong> <code>evidence/finite-graphs/ramsey-r55/</code> contains the standard graph6 browser checker, the preserved legacy encoding, and the correction record. The MathCase bundle contains all 29 Lean sources, 27 exact chunk receipts, and the final receipt. Dossier acceptance has not been granted, and the Lean proof has not been independently rebuilt from a clean checkout.</p>
       </div>
@@ -351,7 +351,7 @@
         <p><strong>Plain statement:</strong> there is a simple graph on 101 labeled vertices with no clique of six and no independent set of six. This is a witness for the known lower bound <code>R(6,6) ≥ 102</code>.</p>
               <p><strong>Exact target:</strong> <code>∃ G : SimpleGraph (Fin 101), G.CliqueFree 6 ∧ (Gᶜ).CliqueFree 6</code>. Ryan reviewed that the English statement matches this target.</p>
               <p>The saved graph is the known Paley graph P(101), with 2,525 edges and degree 50 at every vertex. Two separately written local checkers found no six-clique and no independent six-set; both exited 0. The browser control below checks the saved certificate and displays one vertex; it does not rerun those exhaustive searches.</p>
-              <p>Separately, Lean 4.33.1 rebuilt the three MathCase theorem files from source under the current pinned Mathlib dependencies, using a fresh MathCase output folder. It reused the public Mathlib cache fetched during setup; no MathCase proof output was reused. The axiom report lists <code>[propext, Classical.choice, Quot.sound]</code>; no <code>sorryAx</code> was reported. The current-lock run took 147.929 seconds. A second fresh anonymous public-clone replay also passed all five setup, build, and audit commands in 1,319.372 seconds including dependency setup. These replays verify a known bound, not new mathematics or independent human review.</p>
+              <p>Separately, Lean 4.33.1 rebuilt the three MathCase theorem files from source under the current recorded Mathlib dependencies, using a fresh MathCase output folder. It reused the public Mathlib cache fetched during setup; no MathCase proof output was reused. The axiom report lists <code>[propext, Classical.choice, Quot.sound]</code>; no <code>sorryAx</code> was reported. The current-lock run took 147.929 seconds. A second fresh anonymous public-clone replay also passed all five setup, build, and audit commands in 1,319.372 seconds including dependency setup. These replays verify a known bound, not new mathematics or independent human review.</p>
               <div class="ramsey-certificate-panel">
                 <p class="coefficient-local-note">Inspect the saved graph in this browser. The page checks the certificate hash and degree sequence, then displays one vertex’s neighbors. It does not rerun the exhaustive clique searches.</p>
                 <form class="coefficient-form" id="ramsey66-inspect-form">
@@ -378,7 +378,7 @@
       </div>
     </details>
     </section><article id="knowledge-graph" aria-label="Search 4,262 statements in the proof library"><div id="knowledge-graph-title">
-          <p>This public slice records each statement, source digest, listed dependencies, axiom report, and receipt row. Search matches the literal theorem name, exact Lean text, source module, import, or local declaration; it does not infer meaning or theorem reuse.</p>
+                  <p>This public sample records each statement, source digest, listed dependencies, axiom report, and receipt row. Search matches the literal theorem name, exact Lean text, source module, import, or local declaration; it does not infer meaning or theorem reuse.</p>
                 <form id="public-graph-form" class="graph-form">
                   <label for="public-graph-query">Search the statement or theorem name</label>
                   <div class="graph-search-row">
@@ -391,10 +391,10 @@
                 <div id="public-graph-results" class="graph-results" aria-live="polite"></div>
                 <details class="record-note">
                   <summary>What the hash check verifies</summary>
-                  <p>The browser checks the manifest, index, and records file against pinned SHA-256 values before searching. It also checks a displayed statement against its recorded statement digest. The 4,262 rows concern the pinned 2<sup>15</sup>–2<sup>20</sup> shard set; the wording of the individual statements has not been independently reviewed.</p>
+                  <p>The browser checks the manifest, index, and records file against recorded SHA-256 values before searching. It also checks a displayed statement against its recorded statement digest. The 4,262 rows concern the 2<sup>15</sup>–2<sup>20</sup> shard set named in the record; the wording of the individual statements has not been independently reviewed.</p>
                 </details>
                 <a class="text-link" href="evidence/knowledge-graph/README.md">Read the data scope and excluded records <span aria-hidden="true">→</span></a>
-                <p class="file-location"><strong>Files:</strong> <code>evidence/knowledge-graph/public-slice-v1/</code> contains the manifest, index, and records. The full graph contains 4,294 records. Only the linked slice is public.</p>
+                <p class="file-location"><strong>Files:</strong> <code>evidence/knowledge-graph/public-slice-v1/</code> contains the manifest, index, and records. The full graph contains 4,294 records. Only this public sample is linked here.</p>
           </div></article>
 <details id="failures-archive"><summary>Failure history</summary><article id="failures" aria-label="Which calculations and build attempts failed?"><div id="failures-title">
           <ul>
