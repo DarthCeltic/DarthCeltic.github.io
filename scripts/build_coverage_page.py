@@ -12,10 +12,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAP_PATH = ROOT / "mathcase" / "coverage-map.json"
 PAGE_PATH = ROOT / "mathcase" / "coverage.html"
+ROOT_PAGE_PATH = ROOT / "index.html"
 START = "<!-- coverage:generated:start -->"
 END = "<!-- coverage:generated:end -->"
 SOURCE_START = "<!-- coverage-source:generated:start -->"
 SOURCE_END = "<!-- coverage-source:generated:end -->"
+ROOT_START = "<!-- mathcase-coverage:root-start -->"
+ROOT_END = "<!-- mathcase-coverage:root-end -->"
 
 STATE_LABELS = {
     "answers": "Ask in plain words",
@@ -115,6 +118,29 @@ def render(page: str, payload: dict) -> str:
     return before + source + after
 
 
+def _root_summary(payload: dict) -> str:
+    entries = payload["data"]["entries"]
+    counts = {state: sum(entry["state"] == state for entry in entries) for state in STATE_LABELS}
+    answers_verb = "answers" if counts["answers"] == 1 else "answer"
+    structured_verb = "checks" if counts["checked_structured_not_plain"] == 1 else "check"
+    recognised_verb = "is" if counts["recognised_not_yet_checkable"] == 1 else "are"
+    not_yet_verb = "is" if counts["not_yet"] == 1 else "are"
+    return (
+        f"{len(entries)} kinds of math: {counts['answers']} {answers_verb} questions in plain words, "
+        f"{counts['checked_structured_not_plain']} more {structured_verb} a set form through the connector, "
+        f"{counts['recognised_not_yet_checkable']} {recognised_verb} recognised but need more input, "
+        f"and {counts['not_yet']} {not_yet_verb} not checked yet"
+    )
+
+
+def render_root(page: str, payload: dict) -> str:
+    if ROOT_START not in page or ROOT_END not in page:
+        raise ValueError("index.html is missing generated coverage markers")
+    before, remainder = page.split(ROOT_START, 1)
+    _, after = remainder.split(ROOT_END, 1)
+    return before + ROOT_START + _root_summary(payload) + ROOT_END + after
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail if the page is not generated from the map")
@@ -122,11 +148,16 @@ def main() -> int:
     payload = _load()
     expected = render(PAGE_PATH.read_text(encoding="utf-8"), payload)
     current = PAGE_PATH.read_text(encoding="utf-8")
+    expected_root = render_root(ROOT_PAGE_PATH.read_text(encoding="utf-8"), payload)
+    current_root = ROOT_PAGE_PATH.read_text(encoding="utf-8")
     if args.check:
         if current != expected:
             raise SystemExit("coverage.html differs from the recorded engine coverage map; run this script after updating the map")
+        if current_root != expected_root:
+            raise SystemExit("index.html differs from the recorded engine coverage map; run this script after updating the map")
         return 0
     PAGE_PATH.write_text(expected, encoding="utf-8", newline="\n")
+    ROOT_PAGE_PATH.write_text(expected_root, encoding="utf-8", newline="\n")
     return 0
 
 
