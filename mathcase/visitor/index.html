@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#122b36">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js https://cdn.jsdelivr.net; connect-src 'self' http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js https://cdn.jsdelivr.net; connect-src 'self' http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send https://cdn.jsdelivr.net https://raw.githubusercontent.com https://mathcase-mcp.onrender.com; worker-src 'self' blob:; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
   <meta name="description" content="Check a fraction receipt, try a worked proof, or explore an arithmetic question on your MathCase board.">
   <meta property="og:title" content="Your MathCase board">
@@ -61,6 +61,29 @@
           <p id="fraction-cross-products"></p>
           <p>Receipt SHA-256 <code id="fraction-fingerprint"></code></p>
         </details>
+      </section>
+      <section class="host-ask" aria-labelledby="host-ask-heading">
+        <h2 id="host-ask-heading">Ask MathCase a question</h2>
+        <p>Type one exact question, such as <em>Is 97 prime?</em> or <em>What is 3/4 + 5/6?</em>. The public MathCase host checks it with a fixed program and returns the answer, how it was worked, what was not checked, and a receipt you can download and replay. No AI service is called.</p>
+        <label for="host-ask-question">Your question</label>
+        <textarea id="host-ask-question" rows="2" maxlength="200" placeholder="Is 97 prime?"></textarea>
+        <p class="host-ask-disclosure">Pressing the button sends this question to the public MathCase host (mathcase-mcp.onrender.com), which keeps no copy. Nothing else from this page is sent.</p>
+        <button id="host-ask-run" class="primary" type="button">Ask the MathCase host</button>
+        <p id="host-ask-status" class="feedback" role="status" aria-live="polite"></p>
+        <div id="host-ask-card" class="host-ask-card" hidden>
+          <p id="host-ask-answer" class="host-ask-answer"></p>
+          <p id="host-ask-state" class="host-ask-state"></p>
+          <h3>How it was worked</h3>
+          <ol id="host-ask-worked"></ol>
+          <p><strong>Not checked:</strong> <span id="host-ask-not-checked"></span></p>
+          <div id="host-ask-receipt" hidden>
+            <p>Receipt SHA-256 · <code id="host-ask-sha"></code></p>
+            <button id="host-ask-download" class="secondary" type="button">Download receipt</button>
+            <p>To replay it on your own computer, from a MathCase checkout:</p>
+            <pre id="host-ask-command"></pre>
+            <button id="host-ask-copy-command" class="secondary" type="button">Copy replay command</button>
+          </div>
+        </div>
       </section>
       <section class="pipeline-panel" id="pipeline-question" aria-labelledby="pipeline-heading">
         <details id="pipeline-entry" open>

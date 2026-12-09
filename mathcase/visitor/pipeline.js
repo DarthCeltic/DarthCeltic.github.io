@@ -2,7 +2,9 @@
 
 // The board is a client of the same Python pipeline used by source and host.
 // There is no JavaScript checker fallback: a failed Pyodide load is visible and
-// performs no mathematical check.
+// performs no mathematical check. askHost() is the one network call, made only when
+// a visitor presses "Ask the MathCase host"; it returns what the host's plain-question
+// door answered, unchanged.
 window.MathCasePipeline = (() => {
   const AI_GUIDANCE = {
     role: "Helper for the person, not a judge",
@@ -122,5 +124,67 @@ window.MathCasePipeline = (() => {
       return state;
     }
   }
-  return { start, digest, topicFromClaim };
+  const HOST_ENDPOINT = "https://mathcase-mcp.onrender.com/mcp";
+  const HOST_SCHEMA = "mathcase-plain-question-v1";
+  const REPLAY_COMMAND = "python scripts/mathcase_case_cli.py replay";
+
+  function hostFailure(code, message) {
+    const error = new Error(message);
+    error.code = code;
+    return error;
+  }
+
+  // Ask the public host one plain question. The answer, the working, the limit
+  // and the receipt are the host's own fields; nothing is added or reworded
+  // here. A host that does not answer, or answers in another shape, is an
+  // error, never an invented answer.
+  async function askHost(question, options = {}) {
+    const text = String(question || "").trim();
+    if (!text) throw hostFailure("QUESTION_EMPTY", "Write a question first.");
+    const fetchImpl = options.fetch || globalThis.fetch;
+    const endpoint = options.endpoint || HOST_ENDPOINT;
+    let response;
+    try {
+      response = await fetchImpl(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" },
+        body: JSON.stringify({
+          jsonrpc: "2.0", id: 1, method: "tools/call",
+          params: { name: "mathcase_plain_question", arguments: { claim: text } }
+        }),
+        signal: options.signal
+      });
+    } catch (error) {
+      if (error && error.name === "AbortError") throw hostFailure("HOST_TIMEOUT", "The host did not answer in time. A sleeping free host can take up to a minute; try again.");
+      throw hostFailure("HOST_UNREACHABLE", "The MathCase host could not be reached. Nothing was checked.");
+    }
+    if (!response.ok) throw hostFailure("HOST_HTTP_" + response.status, "The MathCase host answered with an error (" + response.status + "). Nothing was checked.");
+    let message;
+    try { message = await response.json(); } catch (error) { throw hostFailure("HOST_REPLY_UNREADABLE", "The host's reply could not be read. Nothing was checked."); }
+    if (message && message.error) throw hostFailure("HOST_REFUSED", "The host refused the request: " + String(message.error.message || "no reason given") + ".");
+    const result = message && message.result;
+    const data = result && result.structuredContent && result.structuredContent.data;
+    if (!data || data.schema !== HOST_SCHEMA || typeof data.answer_sentence !== "string") {
+      throw hostFailure("HOST_REPLY_UNEXPECTED", "The host replied in a form this page does not recognise. Nothing was checked.");
+    }
+    const receipt = data.receipt && typeof data.receipt === "object" ? data.receipt : null;
+    const sha = receipt && typeof data.receipt_sha256 === "string" ? data.receipt_sha256 : "";
+    const fileName = sha ? "mathcase-receipt-" + sha.slice(0, 12) + ".json" : "";
+    return {
+      question: text,
+      answerSentence: data.answer_sentence,
+      howWorked: Array.isArray(data.how_worked) ? data.how_worked.map(String) : [],
+      notChecked: typeof data.not_checked === "string" ? data.not_checked : "",
+      status: typeof data.status === "string" ? data.status : "",
+      questions: Array.isArray(data.questions) ? data.questions.map(String) : [],
+      receipt,
+      receiptText: receipt ? JSON.stringify(receipt, null, 2) + "\n" : "",
+      receiptSha256: sha,
+      receiptFileName: fileName,
+      replayCommand: receipt ? REPLAY_COMMAND + " " + fileName : ""
+    };
+  }
+
+
+  return { start, digest, topicFromClaim, askHost, HOST_ENDPOINT };
 })();

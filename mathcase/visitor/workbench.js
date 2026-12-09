@@ -1080,6 +1080,66 @@ elements["start-formalize"]?.addEventListener("click", () => {
   elements["copy-formalization"]?.click();
 });
 elements["pipeline-run"]?.addEventListener("click", startLocalPipeline);
+let hostAnswer = null;
+async function askTheHost() {
+  const status = elements["host-ask-status"];
+  const button = elements["host-ask-run"];
+  const card = elements["host-ask-card"];
+  card.hidden = true;
+  hostAnswer = null;
+  const question = elements["host-ask-question"].value.trim();
+  if (!question) {
+    status.textContent = "Write a question first.";
+    status.classList.add("error");
+    elements["host-ask-question"].focus();
+    return;
+  }
+  button.disabled = true;
+  status.classList.remove("error");
+  status.textContent = "Asking the MathCase host… a sleeping free host can take up to a minute.";
+  const timer = new AbortController();
+  const timeout = setTimeout(() => timer.abort(), 70000);
+  try {
+    hostAnswer = await window.MathCasePipeline.askHost(question, { signal: timer.signal });
+    elements["host-ask-answer"].textContent = hostAnswer.answerSentence;
+    elements["host-ask-state"].textContent = hostAnswer.receipt
+      ? "A checker ran and produced a receipt."
+      : "No checker ran, so there is no answer to trust here.";
+    const worked = elements["host-ask-worked"];
+    worked.replaceChildren(...hostAnswer.howWorked.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
+    elements["host-ask-not-checked"].textContent = hostAnswer.notChecked;
+    elements["host-ask-receipt"].hidden = !hostAnswer.receipt;
+    elements["host-ask-sha"].textContent = hostAnswer.receiptSha256;
+    elements["host-ask-command"].textContent = hostAnswer.replayCommand;
+    card.hidden = false;
+    status.textContent = "";
+  } catch (error) {
+    status.classList.add("error");
+    status.textContent = error?.message || "The MathCase host could not answer.";
+  } finally {
+    clearTimeout(timeout);
+    button.disabled = false;
+  }
+}
+elements["host-ask-run"].addEventListener("click", askTheHost);
+elements["host-ask-download"].addEventListener("click", () => {
+  if (!hostAnswer?.receipt) return;
+  const url = URL.createObjectURL(new Blob([hostAnswer.receiptText], { type: "application/json" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: hostAnswer.receiptFileName });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+elements["host-ask-copy-command"].addEventListener("click", async () => {
+  if (!hostAnswer?.replayCommand) return;
+  try {
+    await navigator.clipboard.writeText(hostAnswer.replayCommand);
+    elements["host-ask-status"].textContent = "Replay command copied.";
+  } catch {
+    elements["host-ask-status"].textContent = "Copy was unavailable; select the command above.";
+  }
+});
 elements["pipeline-claim"]?.addEventListener("input", () => {
   if (!elements["pipeline-result"].hidden) {
     elements["pipeline-result"].hidden = true;

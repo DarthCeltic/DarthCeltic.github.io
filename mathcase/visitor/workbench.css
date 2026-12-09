@@ -472,3 +472,10 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
   .board-files p { width: auto; }
   .fraction-result button { width: 100%; margin-top: .35rem; }
 }
+.host-ask { margin: 0 0 1.2rem; padding: 1rem 1.1rem; border: 1px solid var(--line, #cfc8b8); border-radius: 8px; }
+.host-ask > label { display: block; margin-top: .4rem; font-weight: 750; }
+#host-ask-question { width: 100%; min-height: 3.2rem; margin-top: .35rem; padding: .55rem .65rem; box-sizing: border-box; }
+.host-ask-disclosure { font-size: .92rem; }
+.host-ask-answer { font-size: 1.25rem; font-weight: 750; margin: .8rem 0 .2rem; }
+.host-ask-state { margin: 0 0 .6rem; }
+.host-ask-card pre { overflow-x: auto; }
