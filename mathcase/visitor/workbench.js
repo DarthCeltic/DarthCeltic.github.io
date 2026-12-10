@@ -1314,10 +1314,13 @@ async function openLinkedFractionReceipt() {
   const hash = location.hash;
   try {
     await openFractionReceipt(MathCaseFractionReceipt.fromFragment(hash), hash);
-  } catch {
+  } catch (error) {
     if (location.hash !== hash) return;
     elements["fraction-result"].hidden = true;
-    fractionStatus("This fraction receipt link could not be verified. Ask for the original receipt link.", true);
+    const detail = error instanceof Error && error.message
+      ? " " + error.message
+      : " Ask for the original receipt link.";
+    fractionStatus("This fraction receipt link could not be verified." + detail, true);
     elements["fraction-open-status"].scrollIntoView({ block: "center" });
   }
 }

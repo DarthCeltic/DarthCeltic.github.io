@@ -92,7 +92,7 @@ def render_page(page: str, links: dict[str, tuple[str, str]]) -> str:
 
     rendered = ANCHOR.sub(replace, page)
     rendered = re.sub(
-        r'(Receipt SHA-256:\s*<code>)[0-9a-f]{64}(</code>)',
+        r'(Receipt SHA-256:\s*<code>)[^<]*(</code>)',
         rf'\g<1>{genuine_digest()}\g<2>',
         rendered,
     )

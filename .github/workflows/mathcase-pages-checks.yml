@@ -38,6 +38,10 @@ jobs:
         run: python -B tests/engineering_work.py
       - name: Check the generated coverage map
         run: python -B scripts/build_coverage_page.py --check
+      - name: Check generated fraction receipt links
+        run: python -B scripts/generate_fraction_receipt_links.py --check
+      - name: Check the Why trust page
+        run: node test-why-trust.cjs
       - name: Run MathCase public-reading checks
         run: python -B tests/public_reading.py
       - name: Run MathCase Lean helper safety checks
