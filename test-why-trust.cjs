@@ -16,7 +16,7 @@ const changedFragment = [...html.matchAll(/href="visitor\/#fraction-receipt=([^\
 assert.ok(changedFragment, "changed receipt link is present");
 const changedReceipt = JSON.parse(Buffer.from(changedFragment, "base64url").toString("utf8"));
 assert.equal(changedReceipt.denominators.at(-1), "6575161");
-assert.equal(changedReceipt.receipt_sha256, "894e5a10a1ed9189bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02");
+assert.equal(changedReceipt.receipt_sha256, "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02");
 assert.match(html, /Goldbach/);
 assert.match(html, /bounded receipt is not a universal proof/);
 assert.match(html, /page-views\.js/);

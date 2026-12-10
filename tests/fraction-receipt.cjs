@@ -3,7 +3,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
-const { readFileSync } = require("node:fs");
+const { readFileSync, readdirSync, statSync } = require("node:fs");
 const path = require("node:path");
 const { calculate, fragment, fromFragment, verify } = require("../mathcase/visitor/fraction-receipt.js");
 
@@ -59,4 +59,35 @@ test("the work sample links replay its original and one-digit-changed fraction",
   assert.equal(original.receipt.verdict, "IDENTITY_VERIFIED");
   assert.equal(changed.receipt.verdict, "IDENTITY_FALSE");
   assert.equal(BigInt(changed.left) - BigInt(changed.right), 2n);
+});
+
+test("every fraction receipt link on every public MathCase page declares and meets its expectation", async () => {
+  const root = path.join(__dirname, "../mathcase");
+  const htmlFiles = [];
+  function walk(directory) {
+    for (const name of readdirSync(directory)) {
+      const file = path.join(directory, name);
+      if (statSync(file).isDirectory()) walk(file);
+      else if (name.endsWith(".html")) htmlFiles.push(file);
+    }
+  }
+  walk(root);
+  let found = 0;
+  for (const file of htmlFiles) {
+    const page = readFileSync(file, "utf8");
+    for (const match of page.matchAll(/<a\b[^>]*href="(?:[^\"]*\/)?#fraction-receipt=([^\"]+)"[^>]*>/g)) {
+      found += 1;
+      const tag = match[0];
+      const expected = tag.match(/\bdata-expect="(verified|refused|false)"/);
+      assert.ok(expected, `${file} receipt link must declare data-expect`);
+      const value = fromFragment("#fraction-receipt=" + match[1]);
+      if (expected[1] === "refused") {
+        await assert.rejects(verify(value));
+      } else {
+        const result = await verify(value);
+        assert.equal(result.receipt.verdict, expected[1] === "verified" ? "IDENTITY_VERIFIED" : "IDENTITY_FALSE");
+      }
+    }
+  }
+  assert.equal(found, 4);
 });
