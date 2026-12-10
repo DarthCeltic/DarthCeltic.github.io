@@ -32,6 +32,9 @@ test("board separates false inputs, damaged fingerprints, and unsupported receip
   await assert.rejects(verify(damaged), /fingerprint/);
   await assert.rejects(verify(makeReceipt(["40", "2094", "6575160\n"], "IDENTITY_VERIFIED")), /format/);
   assert.throws(() => fromFragment("#fraction-receipt=" + "A".repeat(2049)), /malformed/);
+  for (const token of ["AAAA", "bm90LWpzb24", ""]) {
+    assert.throws(() => fromFragment("#fraction-receipt=" + token), /malformed/);
+  }
 });
 
 test("activity creates portable MCP receipts and reduces unequal sums", async () => {
@@ -91,7 +94,7 @@ test("every fraction receipt link on every public MathCase page declares and mee
       assert.ok(expected, `${file} receipt link must declare data-expect`);
       const value = fromFragment("#fraction-receipt=" + match[1]);
       if (expected[1] === "refused") {
-        await assert.rejects(verify(value));
+        await assert.rejects(verify(value), /fingerprint does not match/);
       } else {
         const result = await verify(value);
         assert.equal(result.receipt.verdict, expected[1] === "verified" ? "IDENTITY_VERIFIED" : "IDENTITY_FALSE");

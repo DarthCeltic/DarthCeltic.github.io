@@ -1317,9 +1317,9 @@ async function openLinkedFractionReceipt() {
   } catch (error) {
     if (location.hash !== hash) return;
     elements["fraction-result"].hidden = true;
-    const detail = error instanceof Error && error.message
+    const detail = error instanceof Error && error.userMessage && error.message
       ? " " + error.message
-      : " Ask for the original receipt link.";
+      : " The receipt link is damaged and cannot be read.";
     fractionStatus("This fraction receipt link could not be verified." + detail, true);
     elements["fraction-open-status"].scrollIntoView({ block: "center" });
   }
