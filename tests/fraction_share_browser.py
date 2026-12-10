@@ -93,6 +93,9 @@ def run(browser, origin, width, height):
         expect(board.locator("#fraction-result")).to_be_hidden()
         guest.close()
         receipts.append(digest)
+    page.goto(origin + "/mathcase/visitor/#fraction-receipt=AAAA")
+    expect(page.locator("#fraction-open-status")).to_contain_text("The fraction receipt link is malformed.")
+    expect(page.locator("#fraction-result")).to_be_hidden()
     page.goto(origin + "/mathcase/visitor/")
     for question, answer in [
         ("Is 91 prime?", "91 is not prime"),

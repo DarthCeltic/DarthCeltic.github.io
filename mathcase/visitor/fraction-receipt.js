@@ -4,13 +4,22 @@
   const schema = "mathcase-fraction-identity-v1";
   const prefix = "#fraction-receipt=";
   const decimal = (value) => typeof value === "string" && value === value.trim() && /^[1-9][0-9]{0,79}$/.test(value);
+  const receiptError = (message) => {
+    const error = new Error(message);
+    error.userMessage = true;
+    return error;
+  };
 
   function fromFragment(hash) {
     if (!hash.startsWith(prefix)) return null;
     const token = hash.slice(prefix.length);
-    if (!/^[A-Za-z0-9_-]{1,2048}$/.test(token)) throw new Error("The fraction receipt link is malformed.");
-    const bytes = Uint8Array.from(atob(token.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (!/^[A-Za-z0-9_-]{1,2048}$/.test(token)) throw receiptError("The fraction receipt link is malformed.");
+    try {
+      const bytes = Uint8Array.from(atob(token.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
+      return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    } catch {
+      throw receiptError("The fraction receipt link is malformed.");
+    }
   }
 
   function reduced(numerator, denominator) {
@@ -27,12 +36,12 @@
   }
 
   async function calculate(nText, denominators) {
-    if (!decimal(nText) || BigInt(nText) < 2n) throw new Error("Use a whole number of at least 2 for n (up to 80 digits).");
+    if (!decimal(nText) || BigInt(nText) < 2n) throw receiptError("Use a whole number of at least 2 for n (up to 80 digits).");
     if (!Array.isArray(denominators) || denominators.length !== 3 || !denominators.every(decimal)) {
-      throw new Error("Enter three positive whole denominators (up to 80 digits each, without leading zeros).");
+      throw receiptError("Enter three positive whole denominators (up to 80 digits each, without leading zeros).");
     }
     const [x, y, z] = denominators.map(BigInt).sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
-    if (x === y || y === z) throw new Error("The three denominators must be different.");
+    if (x === y || y === z) throw receiptError("The three denominators must be different.");
     const n = BigInt(nText), product = x * y * z, sumTop = x * y + x * z + y * z;
     const left = 4n * product, right = n * sumTop;
     const verdict = left === right ? "IDENTITY_VERIFIED" : "IDENTITY_FALSE";
@@ -55,14 +64,14 @@
         !value.denominators.every(decimal) ||
         !["IDENTITY_VERIFIED", "IDENTITY_FALSE"].includes(value.verdict) ||
         typeof value.receipt_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(value.receipt_sha256)) {
-      throw new Error("The fraction receipt has an unsupported format.");
+      throw receiptError("The fraction receipt has an unsupported format.");
     }
     const [x, y, z] = value.denominators.map(BigInt);
-    if (!(x < y && y < z)) throw new Error("The fraction receipt has invalid denominators.");
+    if (!(x < y && y < z)) throw receiptError("The fraction receipt has invalid denominators.");
     const core = { schema, n: value.n, denominators: value.denominators, verdict: value.verdict };
-    if (await fingerprint(core) !== value.receipt_sha256) throw new Error("The fraction receipt fingerprint does not match.");
+    if (await fingerprint(core) !== value.receipt_sha256) throw receiptError("The fraction receipt fingerprint does not match.");
     const result = await calculate(value.n, value.denominators);
-    if (result.receipt.verdict !== value.verdict) throw new Error("The fraction receipt verdict does not match the calculation.");
+    if (result.receipt.verdict !== value.verdict) throw receiptError("The fraction receipt verdict does not match the calculation.");
     return result;
   }
 
