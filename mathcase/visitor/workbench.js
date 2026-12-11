@@ -155,6 +155,9 @@ const claimReviewSentences = {
   empty: "Write your claim in plain words first. It stays a draft until Lean has checked it.",
   written: "This is your claim as written. MathCase has not translated or proved it.",
   answered: "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet.",
+  checked: "MathCase checked this by exact computation. No Lean statement was written for it, so Lean has not checked it.",
+  cited: "MathCase answered this using a cited result, named in the answer. No Lean statement was written for it, so Lean has not checked it.",
+  assumed: "MathCase answered this under an assumption stated in the answer. No Lean statement was written for it, so Lean has not checked it.",
   accepted: "Lean accepted a proof of this statement.",
   ownTarget: "This is your claim and your Lean statement. No Lean checker has accepted that statement yet, and MathCase has not checked that the two say the same thing.",
   targetRejected: "Lean checked the proof given for this statement and did not accept it. That does not show the statement is false.",
@@ -179,10 +182,39 @@ function pipelineTargetMatches(item) {
   return Boolean(run && run.formalTarget && run.formalTarget === item.formalTarget);
 }
 
+function exactCheckerReceipt(run) {
+  return Boolean(run && (run.nativeReceipt || run.receipt || run.deterministicVerdict === "NATIVE_CHECKED"));
+}
+
 function answeredByExactArithmetic(item) {
+  return pipelineTargetMatches(item) && exactCheckerReceipt(item.pipeline);
+}
+
+// What an exact-checked answer rests on: the engine writes it into the receipt's evidence
+// (number_theory.py: "exact computation", "proved theorem", "certified Riemann proof",
+// "stated assumption"). Answers from the simpler checkers carry no such field.
+const restsOnStates = {
+  "exact computation": "checked",
+  "proved theorem": "cited",
+  "certified Riemann proof": "cited",
+  "stated assumption": "assumed"
+};
+
+function restsOn(run) {
+  return run?.nativeReceipt?.evidence?.rests_on ?? run?.formalization?.native_receipt?.evidence?.rests_on ?? null;
+}
+
+// An exact checker answered the question as typed and wrote no Lean statement.
+function checkedWithoutLeanStatement(item) {
   const run = item.pipeline;
-  return pipelineTargetMatches(item)
-    && Boolean(run.nativeReceipt || run.receipt || run.deterministicVerdict === "NATIVE_CHECKED");
+  if (!(exactCheckerReceipt(run) && !run.formalTarget && !item.formalTarget.trim()
+    && typeof run.claim === "string" && run.claim.trim() === item.statement.trim())) return null;
+  const rests = restsOn(run);
+  if (rests !== null) return Object.hasOwn(restsOnStates, rests) ? restsOnStates[rests] : null;
+  // No rests_on: it counts as exact computation only when a named checker gave a checked verdict.
+  const checker = run.checkedBy || run.formalization?.statement_check?.checker || "";
+  const verdict = run.deterministicVerdict || "";
+  return checker && verdict && !/^(NOT_INTERPRETED|NOT_CHECKED)$/.test(verdict) ? "checked" : null;
 }
 
 // The receipt that compareReceipt has confirmed against the current case.
@@ -214,7 +246,7 @@ function claimReviewState(item, confirmed = confirmedReceipt) {
   const fromReceipt = receiptStillMatches(item, confirmed) ? receiptStateKeys[item.receipt.status] : null;
   // A target verdict needs a target; a compiler or toolchain outcome does not.
   if (fromReceipt && (bound || !/^(accepted|targetRejected)$/.test(fromReceipt))) return fromReceipt;
-  if (!bound) return "written";
+  if (!bound) return checkedWithoutLeanStatement(item) || "written";
   if (answeredByExactArithmetic(item)) return "answered";
   if (pipelineTargetMatches(item) && item.pipeline.deterministicVerdict === "NOT_INTERPRETED") return "aiDraft";
   return "ownTarget";
@@ -236,6 +268,8 @@ function claimReviewView(item, confirmed = confirmedReceipt) {
       checks.push("A saved receipt says Lean accepted the named theorem for the exact formal target. Compare that target with the sentence above.");
     } else if (targetBindingReady(item)) {
       checks.push("An exact Lean target is present, but it is not recorded as Lean-accepted yet.");
+    } else if (state === "checked" || state === "cited" || state === "assumed") {
+      checks.push("No Lean statement has been written for this answer. An AI draft can propose one, but it is not a checked translation.");
     } else {
       checks.push("No exact Lean target has been supplied yet. An AI draft can propose one, but it is not a checked translation.");
     }
