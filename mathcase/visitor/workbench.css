@@ -183,14 +183,15 @@ h1, h2, h3, p { margin: 0; }
 .lean-check-steps { margin: 12px 0 6px; padding-left: 1.35rem; color: var(--muted); font-size: .9rem; line-height: 1.48; }
 .lean-check-steps li + li { margin-top: 5px; }
 .check-row { flex-wrap: wrap; }
-.check-row > div:first-child { flex: 1 1 16rem; min-width: 0; }
+.check-row > div:first-child { flex: 1 1 100%; min-width: 0; max-width: 70ch; }
 .primary { flex-shrink: 0; background: var(--accent); color: white; border: 1px solid var(--accent); border-radius: 4px; padding: 10px 14px; font-weight: 650; font-size: .92rem; }
 .primary:hover { background: #10464d; }
 .run-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .editor-popout > summary { color: var(--muted); font-size: .82rem; font-weight: 500; }
 .editor-popout .text-action { display: block; }
 .live-panel { margin-top: 16px; }
-.live-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.live-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.live-head > div:first-child { flex: 1 1 28rem; min-width: 0; }
 .live-head button { flex-shrink: 0; }
 .live-panel iframe { display: block; width: 100%; height: clamp(380px, 68vh, 800px); border: 1px solid var(--line); background: white; }
 button:disabled { opacity: .6; cursor: default; }

@@ -53,3 +53,71 @@ test("the error advice offers recovery without claiming to read the hosted edito
   assert.match(html, /try the fixed local check below/);
   assert.doesNotMatch(js, /contentWindow\.document/);
 });
+
+function loadClaimReview() {
+  const vm = require("node:vm");
+  const pick = (start, end) => {
+    const from = js.indexOf(start);
+    const to = js.indexOf(end, from);
+    assert.ok(from >= 0 && to > from, `missing ${start}`);
+    return js.slice(from, to);
+  };
+  const code = [
+    pick("function validLeanName(", "function updateClaimReview("),
+    "({ claimReviewView, claimReviewState })"
+  ].join("\n");
+  return vm.runInNewContext(code, {});
+}
+
+const typedClaim = { statement: "If a prime divides n², it divides n.", formalTarget: "", theoremName: "", receipt: null, pipeline: null };
+const answeredClaim = {
+  statement: "What is 60 * (6/5) + 40 * (6/5)?",
+  formalTarget: "(60 : ℚ) * (6 / 5) + 40 * (6 / 5) = 120",
+  theoremName: "mathcase_pipeline_claim",
+  receipt: null,
+  pipeline: { formalTarget: "(60 : ℚ) * (6 / 5) + 40 * (6 / 5) = 120", deterministicVerdict: "NATIVE_CHECKED" }
+};
+const acceptedClaim = { ...answeredClaim, receipt: { status: "target_accepted" } };
+
+test("the board's state card says what happened: typed claim, answered by exact arithmetic, accepted by Lean", () => {
+  const { claimReviewView } = loadClaimReview();
+
+  const typed = claimReviewView(typedClaim);
+  assert.equal(typed.state, "written");
+  assert.equal(typed.sentence, "This is your claim as written. MathCase has not translated or proved it.");
+  assert.ok(typed.checks.some(line => /No exact Lean target has been supplied yet/.test(line)));
+  assert.ok(!typed.checks.some(line => /target is present|Lean accepted/.test(line)));
+
+  const answered = claimReviewView(answeredClaim);
+  assert.equal(answered.state, "answered");
+  assert.equal(answered.sentence, "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet.");
+  assert.ok(answered.checks.some(line => /An exact Lean target is present, but it is not recorded as Lean-accepted yet/.test(line)));
+  assert.ok(!answered.checks.some(line => /No exact Lean target has been supplied|saved receipt says Lean accepted/.test(line)));
+  assert.ok(!/has not translated or proved/.test(answered.sentence));
+
+  const accepted = claimReviewView(acceptedClaim);
+  assert.equal(accepted.state, "accepted");
+  assert.equal(accepted.sentence, "Lean accepted this statement.");
+  assert.ok(accepted.checks.some(line => /A saved receipt says Lean accepted the named theorem/.test(line)));
+  assert.ok(!accepted.checks.some(line => /not recorded as Lean-accepted|No exact Lean target/.test(line)));
+});
+
+test("the state card keeps the empty-claim sentence and never calls an unanswered claim answered", () => {
+  const { claimReviewView } = loadClaimReview();
+  const empty = claimReviewView({ ...typedClaim, statement: "  " });
+  assert.equal(empty.state, "empty");
+  assert.equal(empty.sentence, "Write your claim in plain words first. It stays a draft until Lean has checked it.");
+  const ownTarget = claimReviewView({ ...typedClaim, formalTarget: "(2 : Nat) + 2 = 4", theoremName: "two_plus_two" });
+  assert.notEqual(ownTarget.state, "answered");
+  const mismatched = claimReviewView({ ...answeredClaim, formalTarget: "(1 : Nat) = 1" });
+  assert.notEqual(mismatched.state, "answered");
+});
+
+test("one Lean button and one editor sit by a board answer; the rest is under the technical details", () => {
+  const technical = html.slice(html.indexOf('<details id="pipeline-technical-details"'), html.indexOf('<details id="pipeline-continue-details"'));
+  assert.ok(technical.includes('id="pipeline-lean-details"'), "Lean instructions belong under the technical details");
+  const before = html.slice(0, html.indexOf('<details id="pipeline-technical-details"'));
+  assert.ok(!before.includes('id="pipeline-lean-details"'));
+  assert.equal((before.match(/Check this answer with Lean/g) || []).length, 1);
+  assert.equal((html.match(/id="pipeline-lean-frame"/g) || []).length, 1);
+});

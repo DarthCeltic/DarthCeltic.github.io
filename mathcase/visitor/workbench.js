@@ -150,32 +150,56 @@ function targetBindingReady(item) {
   return Boolean(item.formalTarget.trim() && validLeanName(item.theoremName || ""));
 }
 
-function updateClaimReview() {
-  const item = active();
-  if (!item || !elements["claim-review-status"]) return;
+const claimReviewSentences = {
+  empty: "Write your claim in plain words first. It stays a draft until Lean has checked it.",
+  written: "This is your claim as written. MathCase has not translated or proved it.",
+  answered: "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet.",
+  accepted: "Lean accepted this statement."
+};
+
+function answeredByExactArithmetic(item) {
+  const run = item.pipeline;
+  return Boolean(run && run.formalTarget && run.formalTarget === item.formalTarget
+    && (run.nativeReceipt || run.receipt || run.deterministicVerdict === "NATIVE_CHECKED"));
+}
+
+function claimReviewState(item) {
+  if (!item.statement.trim()) return "empty";
+  if (targetBindingReady(item) && item.receipt?.status === "target_accepted") return "accepted";
+  if (targetBindingReady(item) && answeredByExactArithmetic(item)) return "answered";
+  return "written";
+}
+
+function claimReviewView(item) {
+  const state = claimReviewState(item);
   const statement = item.statement.trim();
-  elements["claim-review-text"].textContent = statement || "Nothing written yet.";
   const checks = [];
-  if (!statement) {
-    elements["claim-review-status"].textContent = "Write your claim in plain words first. It stays a draft until Lean has checked it.";
+  if (state === "empty") {
     checks.push("Write the objects, conditions, and result in your own words.");
   } else {
-    const hasAssumptionCue = /\b(if|given|assume|suppose|for every|for all|whenever|provided)\b|[∀→]/i.test(statement);
+    const hasAssumptionCue = /(if|given|assume|suppose|for every|for all|whenever|provided)|[∀→]/i.test(statement);
     checks.push(hasAssumptionCue
       ? "Possible assumptions are present; check that none are missing."
       : "Add the conditions that must be true before the conclusion follows (for example, “if …” or “for every …”).");
     checks.push("Check that the sentence says exactly what you want to prove, including the quantities and result.");
     if (targetBindingReady(item)) {
-      checks.push(item.receipt?.status === "target_accepted"
+      checks.push(state === "accepted"
         ? "A saved receipt says Lean accepted the named theorem for the exact formal target. Compare that target with the sentence above."
         : "An exact Lean target is present, but it is not recorded as Lean-accepted yet.");
     } else {
       checks.push("No exact Lean target has been supplied yet. An AI draft can propose one, but it is not a checked translation.");
     }
-    elements["claim-review-status"].textContent = "This is your claim as written. MathCase has not translated or proved it.";
   }
-  const list = elements["claim-review-checks"];
-  list.replaceChildren(...checks.map(text => { const li = document.createElement("li"); li.textContent = text; return li; }));
+  return { state, sentence: claimReviewSentences[state], checks };
+}
+
+function updateClaimReview() {
+  const item = active();
+  if (!item || !elements["claim-review-status"]) return;
+  const view = claimReviewView(item);
+  elements["claim-review-text"].textContent = item.statement.trim() || "Nothing written yet.";
+  elements["claim-review-status"].textContent = view.sentence;
+  elements["claim-review-checks"].replaceChildren(...view.checks.map(text => { const li = document.createElement("li"); li.textContent = text; return li; }));
 }
 
 function updateActions() {
