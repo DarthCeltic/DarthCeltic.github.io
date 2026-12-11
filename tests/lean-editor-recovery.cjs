@@ -111,13 +111,23 @@ const checkedClaim = (claim, verdict) => ({
   id: "c1", source: "", statement: claim, formalTarget: "", theoremName: "", receipt: null,
   pipeline: { claim, nativeReceipt: { receipt_sha256: "ab".repeat(32) }, receipt: false, deterministicVerdict: verdict, formalTarget: "" }
 });
+const CHECKED_SENTENCE = "MathCase checked this by exact computation. No Lean statement was written for it, so Lean has not checked it.";
+// No field in the pinned engine's result names a cited result today; this is the shape the card looks for.
+const citedClaim = (claim) => {
+  const item = checkedClaim(claim, "CONCRETE_COMPUTED");
+  return { ...item, pipeline: { ...item.pipeline, nativeReceipt: { ...item.pipeline.nativeReceipt, rests_on: ["Fermat's little theorem"] } } };
+};
 const declinedRun = { claim: "Goldbach from 4 to 100", nativeReceipt: null, receipt: false, deterministicVerdict: "NOT_INTERPRETED", formalTarget: "" };
 
 const states = [
   ["empty", { ...typedClaim, statement: "  " }, "Write your claim in plain words first. It stays a draft until Lean has checked it."],
   ["written", typedClaim, "This is your claim as written. MathCase has not translated or proved it."],
-  ["checked", checkedClaim("Is 91 prime?", "CONCRETE_COMPUTED"), "MathCase checked this answer with exact arithmetic. No Lean statement was written for it, so no Lean checker has checked it."],
-  ["checked", checkedClaim("What is 3/4 + 1/6?", "DETERMINISTIC_CHECKED_TRUE"), "MathCase checked this answer with exact arithmetic. No Lean statement was written for it, so no Lean checker has checked it."],
+  ["checked", checkedClaim("Is 91 prime?", "CONCRETE_COMPUTED"), "MathCase checked this by exact computation. No Lean statement was written for it, so Lean has not checked it."],
+  ["checked", checkedClaim("What is 15% of 80?", "CONCRETE_COMPUTED"), CHECKED_SENTENCE],
+  ["checked", checkedClaim("Solve 2x + 3 = 11", "EXACT_RATIONAL_SOLUTIONS"), CHECKED_SENTENCE],
+  ["checked", checkedClaim("What is the area of a circle with radius 3?", "CONCRETE_COMPUTED"), CHECKED_SENTENCE],
+  ["cited", citedClaim("Is 91 prime?"), "MathCase answered this using a cited result, named in the answer. No Lean statement was written for it, so Lean has not checked it."],
+  ["checked", checkedClaim("What is 3/4 + 1/6?", "DETERMINISTIC_CHECKED_TRUE"), "MathCase checked this by exact computation. No Lean statement was written for it, so Lean has not checked it."],
   ["answered", answeredClaim, "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet."],
   ["accepted", acceptedClaim, "Lean accepted a proof of this statement."],
   ["ownTarget", own, "This is your claim and your Lean statement. No Lean checker has accepted that statement yet, and MathCase has not checked that the two say the same thing."],
@@ -210,6 +220,7 @@ test("the checked state needs an exact-checker receipt, no Lean statement and th
   const edited = { ...checkedClaim("Is 91 prime?", "CONCRETE_COMPUTED"), statement: "Is 97 prime?" };
   assert.equal(claimReviewView(edited).sentence, written);
   // The checked card's bullets do not claim a Lean statement exists or that Lean accepted anything.
-  const view = claimReviewView(checkedClaim("Is 91 prime?", "CONCRETE_COMPUTED"));
-  for (const line of view.checks) assert.doesNotMatch(line, /target is present|Lean-accepted yet|Lean accepted the named|No exact Lean target has been supplied/);
+  for (const item of [checkedClaim("Is 91 prime?", "CONCRETE_COMPUTED"), citedClaim("Is 91 prime?")]) {
+    for (const line of claimReviewView(item).checks) assert.doesNotMatch(line, /target is present|Lean-accepted yet|Lean accepted the named|No exact Lean target has been supplied/);
+  }
 });
