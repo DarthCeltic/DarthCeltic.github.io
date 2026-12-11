@@ -630,7 +630,7 @@ function renderPipeline(state) {
   elements["pipeline-answer-headline"].textContent = answerHeadline;
   if (elements["pipeline-answer-note"]) {
     const answerNote = hasReceipt
-      ? `Checked: ${state.checkedBy}. Not checked: a Lean kernel proof for this statement yet.`
+      ? `Checked: ${window.MathCasePipeline.checkerLabel(state.checkedBy)}. Not checked: a Lean kernel proof for this statement yet.`
       : state.status === "ENGINE_UNAVAILABLE"
         ? "Nothing was checked because the browser engine is unavailable."
         : unmatchedQuestion

@@ -42,10 +42,12 @@ function renderHarness() {
   ];
   const elements = Object.fromEntries(ids.map((id) => [id, makeNode()]));
   const document = { createElement: makeNode, activeElement: null };
-  const window = {
-    __MATHCASE_LAST_PIPELINE: null,
-    MathCasePipeline: { topicFromClaim: () => ({}), checkerLabel: () => "exact computation" },
-  };
+  const window = { __MATHCASE_LAST_PIPELINE: null };
+  vm.runInNewContext(pipelineSource, {
+    window,
+    TextEncoder,
+    crypto: require("node:crypto").webcrypto,
+  });
   const context = {
     elements,
     document,
@@ -138,6 +140,32 @@ test("checked note uses plain visitor wording for checker names", () => {
   assert.equal(elements["pipeline-answer-note"].textContent, "Checked: exact fraction arithmetic. Not checked: a Lean kernel proof for this statement yet.");
 });
 
+test("saved raw checker identifiers render as plain checked labels", () => {
+  const { context, elements } = renderHarness();
+  const cases = [
+    ["What is 2 + 2?", "bounded-concrete-math", "exact computation", "mathcase-bounded-concrete-math-v1"],
+    ["What is 3/4 + 1/6?", "rational-arithmetic", "exact fraction arithmetic", "mathcase-rational-arithmetic-v1"],
+  ];
+  for (const [claim, checkedBy, label, schema] of cases) {
+    context.renderPipeline({
+      claim,
+      status: "NATIVE_CHECKED",
+      deterministicVerdict: "NATIVE_CHECKED",
+      nativeReceipt: { schema, receipt_sha256: "c".repeat(64) },
+      checkedBy,
+      answer: { headline: "Checked answer", rows: [] },
+      questions: [],
+      breakdown: ["Checked the saved result"],
+      problemCategory: "Arithmetic",
+      browserEngine: { status: "READY", check_ms: 2 },
+    });
+    assert.equal(
+      elements["pipeline-answer-note"].textContent,
+      `Checked: ${label}. Not checked: a Lean kernel proof for this statement yet.`,
+    );
+  }
+});
+
 test("pipeline maps checker identifiers to plain labels and details", async () => {
   const cases = [
     ["bounded-concrete-math", "mathcase-bounded-concrete-math-v1", "exact computation"],
@@ -162,19 +190,28 @@ test("pipeline maps checker identifiers to plain labels and details", async () =
 test("visitor checker label map covers known and unknown identifier forms", () => {
   const window = {};
   vm.runInNewContext(pipelineSource, { window, TextEncoder, crypto: require("node:crypto").webcrypto });
-  const examples = [
+  const examples = [];
+  const known = [
     ["bounded-concrete-math", "exact computation"],
-    ["mathcase-bounded-concrete-math-v1", "exact computation"],
     ["rational-arithmetic", "exact fraction arithmetic"],
-    ["mathcase-rational-arithmetic-v1", "exact fraction arithmetic"],
     ["polynomial-derivative", "exact polynomial computation"],
-    ["mathcase-polynomial-derivative-v1", "exact polynomial computation"],
     ["two-traveler-motion", "exact motion calculation"],
+  ];
+  for (const [identifier, label] of known) {
+    examples.push(
+      [identifier, label],
+      [`${identifier}-v2`, label],
+      [`mathcase-${identifier}`, label],
+      [`mathcase-${identifier}-v2`, label],
+      [label, label],
+    );
+  }
+  examples.push(
     ["future-checker", "exact computation"],
     ["mathcase-future-checker-v3", "exact computation"],
     ["typed connector", "exact computation"],
     ["", "exact computation"],
-  ];
+  );
   for (const [identifier, label] of examples) {
     assert.equal(window.MathCasePipeline.checkerLabel(identifier), label);
     assert.doesNotMatch(label, /\b[a-z]+-[a-z-]+\b/u);

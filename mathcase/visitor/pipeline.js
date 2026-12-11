@@ -60,7 +60,9 @@ window.MathCasePipeline = (() => {
     };
   }
   function checkerLabel(identifier) {
-    const normalized = String(identifier || "").replace(/-v\d+$/u, "").replace(/^mathcase-/u, "");
+    const value = String(identifier || "");
+    if (Object.values(CHECKER_LABELS).includes(value)) return value;
+    const normalized = value.replace(/-v\d+$/u, "").replace(/^mathcase-/u, "");
     return CHECKER_LABELS[normalized] || "exact computation";
   }
   function receiptCheckerLabel(receipt, formalization) {
