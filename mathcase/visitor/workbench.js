@@ -157,6 +157,7 @@ const claimReviewSentences = {
   answered: "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet.",
   checked: "MathCase checked this by exact computation. No Lean statement was written for it, so Lean has not checked it.",
   cited: "MathCase answered this using a cited result, named in the answer. No Lean statement was written for it, so Lean has not checked it.",
+  assumed: "MathCase answered this under an assumption stated in the answer. No Lean statement was written for it, so Lean has not checked it.",
   accepted: "Lean accepted a proof of this statement.",
   ownTarget: "This is your claim and your Lean statement. No Lean checker has accepted that statement yet, and MathCase has not checked that the two say the same thing.",
   targetRejected: "Lean checked the proof given for this statement and did not accept it. That does not show the statement is false.",
@@ -189,12 +190,18 @@ function answeredByExactArithmetic(item) {
   return pipelineTargetMatches(item) && exactCheckerReceipt(item.pipeline);
 }
 
-// A result the engine says it rests on (a named theorem or an upstream proof). The pinned engine
-// does not return one today, so every exact-checked answer is "checked"; if it starts to, the
-// answer is "cited". Looked for where a receipt or a formalization would carry it.
-function citedResult(run) {
-  const found = [run?.nativeReceipt?.rests_on, run?.formalization?.rests_on, run?.rests_on];
-  return found.some(value => Array.isArray(value) ? value.length > 0 : Boolean(value));
+// What an exact-checked answer rests on: the engine writes it into the receipt's evidence
+// (number_theory.py: "exact computation", "proved theorem", "certified Riemann proof",
+// "stated assumption"). Answers from the simpler checkers carry no such field.
+const restsOnStates = {
+  "exact computation": "checked",
+  "proved theorem": "cited",
+  "certified Riemann proof": "cited",
+  "stated assumption": "assumed"
+};
+
+function restsOn(run) {
+  return run?.nativeReceipt?.evidence?.rests_on ?? run?.formalization?.native_receipt?.evidence?.rests_on ?? null;
 }
 
 // An exact checker answered the question as typed and wrote no Lean statement.
@@ -202,7 +209,12 @@ function checkedWithoutLeanStatement(item) {
   const run = item.pipeline;
   if (!(exactCheckerReceipt(run) && !run.formalTarget && !item.formalTarget.trim()
     && typeof run.claim === "string" && run.claim.trim() === item.statement.trim())) return null;
-  return citedResult(run) ? "cited" : "checked";
+  const rests = restsOn(run);
+  if (rests !== null) return Object.hasOwn(restsOnStates, rests) ? restsOnStates[rests] : null;
+  // No rests_on: it counts as exact computation only when a named checker gave a checked verdict.
+  const checker = run.checkedBy || run.formalization?.statement_check?.checker || "";
+  const verdict = run.deterministicVerdict || "";
+  return checker && verdict && !/^(NOT_INTERPRETED|NOT_CHECKED)$/.test(verdict) ? "checked" : null;
 }
 
 // The receipt that compareReceipt has confirmed against the current case.
@@ -256,7 +268,7 @@ function claimReviewView(item, confirmed = confirmedReceipt) {
       checks.push("A saved receipt says Lean accepted the named theorem for the exact formal target. Compare that target with the sentence above.");
     } else if (targetBindingReady(item)) {
       checks.push("An exact Lean target is present, but it is not recorded as Lean-accepted yet.");
-    } else if (state === "checked" || state === "cited") {
+    } else if (state === "checked" || state === "cited" || state === "assumed") {
       checks.push("No Lean statement has been written for this answer. An AI draft can propose one, but it is not a checked translation.");
     } else {
       checks.push("No exact Lean target has been supplied yet. An AI draft can propose one, but it is not a checked translation.");
