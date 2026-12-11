@@ -73,7 +73,7 @@ test("workbench renderPipeline handles checked and declined states without throw
     status: "NATIVE_CHECKED",
     deterministicVerdict: "NATIVE_CHECKED",
     nativeReceipt: { schema: "mathcase-bounded-concrete-math-v1", receipt_sha256: "a".repeat(64) },
-    checkedBy: "bounded-concrete-math",
+    checkedBy: "exact computation",
     answer: { headline: "2 + 2 = 4", rows: [["Result", "4"]] },
     questions: [],
     breakdown: ["Read the exact arithmetic", "Replayed the receipt"],
@@ -113,15 +113,29 @@ test("checked note uses plain visitor wording for checker names", () => {
     status: "NATIVE_CHECKED",
     deterministicVerdict: "SYMBOLIC_DERIVATIVE_VERIFIED",
     nativeReceipt: { schema: "mathcase-polynomial-symbolic-derivative-v1", receipt_sha256: "a".repeat(64) },
-    checkedBy: "polynomial-derivative",
+    checkedBy: "exact polynomial computation",
     answer: { headline: "Derivative of x^3 = 3x^2", rows: [] },
     questions: [],
     breakdown: ["Read the polynomial", "Differentiated exact coefficients"],
     problemCategory: "Calculus",
     browserEngine: { status: "READY", check_ms: 2 },
   }));
-  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: exact computation. Not checked: a Lean kernel proof for this statement yet.");
+  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: exact polynomial computation. Not checked: a Lean kernel proof for this statement yet.");
   assert.doesNotMatch(elements["pipeline-answer-note"].textContent, /\b[a-z]+-[a-z-]+\b/u);
+
+  context.renderPipeline({
+    claim: "What is 3/4 + 1/6?",
+    status: "NATIVE_CHECKED",
+    deterministicVerdict: "FRACTION_VERIFIED",
+    nativeReceipt: { schema: "mathcase-rational-arithmetic-v1", receipt_sha256: "b".repeat(64) },
+    checkedBy: "exact fraction arithmetic",
+    answer: { headline: "3/4 + 1/6 = 11/12", rows: [] },
+    questions: [],
+    breakdown: ["Found a common denominator", "Added exact fractions"],
+    problemCategory: "Arithmetic",
+    browserEngine: { status: "READY", check_ms: 2 },
+  });
+  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: exact fraction arithmetic. Not checked: a Lean kernel proof for this statement yet.");
 });
 
 test("pipeline maps checker identifiers to plain labels and details", async () => {
@@ -129,6 +143,7 @@ test("pipeline maps checker identifiers to plain labels and details", async () =
     ["bounded-concrete-math", "mathcase-bounded-concrete-math-v1", "exact computation"],
     ["rational-arithmetic", "mathcase-rational-arithmetic-v1", "exact fraction arithmetic"],
     ["polynomial-derivative", "mathcase-polynomial-derivative-v1", "exact polynomial computation"],
+    ["two-traveler-motion", "mathcase-two-traveler-motion-v1", "exact motion calculation"],
   ];
   for (const [caseId, schema, label] of cases) {
     const window = { MathCasePyodide: { startPipeline: async () => ({
@@ -154,6 +169,7 @@ test("visitor checker label map covers known and unknown identifier forms", () =
     ["mathcase-rational-arithmetic-v1", "exact fraction arithmetic"],
     ["polynomial-derivative", "exact polynomial computation"],
     ["mathcase-polynomial-derivative-v1", "exact polynomial computation"],
+    ["two-traveler-motion", "exact motion calculation"],
     ["future-checker", "exact computation"],
     ["mathcase-future-checker-v3", "exact computation"],
     ["typed connector", "exact computation"],

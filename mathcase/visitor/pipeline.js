@@ -13,7 +13,8 @@ window.MathCasePipeline = (() => {
   const CHECKER_LABELS = {
     "bounded-concrete-math": "exact computation",
     "rational-arithmetic": "exact fraction arithmetic",
-    "polynomial-derivative": "exact polynomial computation"
+    "polynomial-derivative": "exact polynomial computation",
+    "two-traveler-motion": "exact motion calculation"
   };
   async function digest(value) {
     const bytes = new TextEncoder().encode(String(value));
