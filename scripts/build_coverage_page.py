@@ -147,20 +147,33 @@ def render_root(page: str, payload: dict) -> str:
 def _render_coverage_pitch(payload: dict) -> str:
     entries = payload["data"]["entries"]
     answer_rows = []
-    needs_rows = []
+    not_yet_rows = []
+    structured_count = 0
     for entry in entries:
         example = _visitor_text(entry["examples"][0]) if entry.get("examples") else ""
         row = f"<li><strong>{html.escape(str(entry['kind']))}</strong> — {html.escape(example)}</li>"
-        (answer_rows if entry["state"] == "answers" else needs_rows).append(row)
+        if entry["state"] == "answers":
+            answer_rows.append(row)
+        elif entry["state"] == "checked_structured_not_plain":
+            structured_count += 1
+        else:
+            reason = html.escape(str(entry.get("boundary", "This kind needs more input before a check can run.")))
+            not_yet_rows.append(
+                f"<li><strong>{html.escape(str(entry['kind']))}</strong> — {reason}</li>"
+            )
     answer_html = "\n".join(answer_rows)
-    needs_html = "\n".join(needs_rows)
+    not_yet_html = "\n".join(not_yet_rows)
+    declines = (
+        f"<li><strong>{structured_count} kinds</strong> are available through a set form or connector. "
+        f"<a href=\"coverage.html\">See the full coverage map</a>.</li>\n{not_yet_html}"
+    )
     block = (
         f"{ROOT_COVERAGE_START}\n"
         f"    <section class=\"home-section sc-coverage-pitch\" aria-labelledby=\"coverage-pitch-heading\">\n"
         f"      <h2 id=\"coverage-pitch-heading\">What it can do today / what it declines</h2>\n"
         f"      <div class=\"sc-coverage-pitch-columns\">\n"
-        f"        <div><h3>Answers in plain words</h3><ul>\n{answer_html}\n        </ul></div>\n"
-        f"        <div><h3>Needs a set form or more input</h3><ul>\n{needs_html}\n        </ul></div>\n"
+        f"        <div><h3>Can do</h3><ul>\n{answer_html}\n        </ul></div>\n"
+        f"        <div><h3>Declines or needs more input</h3><ul>\n{declines}\n        </ul></div>\n"
         f"      </div>\n"
         f"    </section>\n"
         f"    {ROOT_COVERAGE_END}"

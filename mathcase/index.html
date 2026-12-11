@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
+  <meta name="description" content="Ask a math question in plain words. MathCase gives an exact answer, shows the steps, and saves a receipt you can check again.">
   <meta name="theme-color" content="#0b1823">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>MathCase | Put a problem on the board</title>
   <link rel="canonical" href="https://darthceltic.github.io/mathcase/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="MathCase | Put a problem on the board">
-  <meta property="og:description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
+  <meta property="og:description" content="Ask a math question in plain words. MathCase gives an exact answer, shows the steps, and saves a receipt you can check again.">
   <meta property="og:url" content="https://darthceltic.github.io/mathcase/">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta property="og:image:alt" content="MathCase wordmark">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MathCase | Put a problem on the board">
-  <meta name="twitter:description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
+  <meta name="twitter:description" content="Ask a math question in plain words. MathCase gives an exact answer, shows the steps, and saves a receipt you can check again.">
   <meta name="twitter:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta name="twitter:image:alt" content="MathCase wordmark">
   <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
@@ -44,7 +44,7 @@
       <div class="sc-hero-copy">
         <p class="home-kicker">MathCase · Interactive math board</p>
         <h1 id="hero-heading">Check a math claim. <em>See why it holds.</em></h1>
-        <p class="sc-lede">Ask a maths question in plain words; MathCase gives you the answer and shows how it was worked out.</p>
+        <p class="sc-lede">Ask a math question in plain words; MathCase gives you the answer and shows how it was worked out.</p>
         <form class="sc-front-door" action="visitor/" method="get">
           <label for="home-question">Your question</label>
           <div class="sc-front-door-row">
@@ -96,7 +96,7 @@
     <section class="home-section sc-coverage-pitch" aria-labelledby="coverage-pitch-heading">
       <h2 id="coverage-pitch-heading">What it can do today / what it declines</h2>
       <div class="sc-coverage-pitch-columns">
-        <div><h3>Answers in plain words</h3><ul>
+        <div><h3>Can do</h3><ul>
 <li><strong>exact arithmetic</strong> — What is 2 + 2?</li>
 <li><strong>Mersenne numbers</strong> — Is 2^127 - 1 prime?</li>
 <li><strong>plain exact powers</strong> — What is 12 squared?</li>
@@ -111,53 +111,11 @@
 <li><strong>probability</strong> — What is the probability of exactly two heads in three coin flips?</li>
 <li><strong>symbolic polynomial calculus</strong> — What is the derivative of x^3?</li>
         </ul></div>
-        <div><h3>Needs a set form or more input</h3><ul>
-<li><strong>formal rational expressions</strong> — evaluate: 1/2 + 1/3 → 5/6</li>
-<li><strong>polynomial roots</strong> — roots: x^2 - 5*x + 6 → 2, 3</li>
-<li><strong>factorization</strong> — factorization: x^2 - 5*x + 6 → (x - 2)*(x - 3)</li>
-<li><strong>linear systems</strong> — linear_system: x+y=5; x-y=1 → x=3; y=2</li>
-<li><strong>linear inequalities</strong> — inequality: 2*x+3 &lt; 11 → x &lt; 4</li>
-<li><strong>finite claims</strong> — finite_claim: n in range(0, 40) → (n*n + n + 41) % 2 == 1</li>
-<li><strong>gcd and lcm certificates</strong> — gcd: 84,30 → 6</li>
-<li><strong>modular arithmetic</strong> — modular: 14 mod 5 → 4</li>
-<li><strong>simultaneous congruences</strong> — congruences: x ≡ 2 (mod 3); x ≡ 3 (mod 5) → 8</li>
-<li><strong>divisibility</strong> — divisibility: 6|42 → true</li>
-<li><strong>bounded primality</strong> — primality: 97 → prime</li>
-<li><strong>integer factorization</strong> — integer_factorization: 360 → 2^3 * 3^2 * 5</li>
-<li><strong>base conversion</strong> — base_conversion: value=255; from=10; to=16 → FF</li>
-<li><strong>factorials</strong> — factorial: 5 → 120</li>
-<li><strong>combinations and permutations</strong> — choose: n=8; k=3 → 56</li>
-<li><strong>arithmetic and geometric sequences</strong> — sequence_sum: type=arithmetic; first=1; difference=2; terms=5 → 25</li>
-<li><strong>sequence terms</strong> — sequence_term: type=geometric; first=3; ratio=2; index=4 → 48</li>
-<li><strong>finite affine recurrence terms</strong> — recurrence_term: first=2; multiplier=3; increment=1; index=4 → 202</li>
-<li><strong>finite recurrence series</strong> — recurrence_sum: first=1; multiplier=2; increment=0; terms=5 → 31</li>
-<li><strong>calculus derivatives</strong> — derivative: x^3 + 2*x → 3*x^2 + 2</li>
-<li><strong>polynomial antiderivatives</strong> — antiderivative: 3*x^2 + 2 → x^3 + 2*x</li>
-<li><strong>exact integrals and limits</strong> — definite_integral: x^2; a=0; b=3 → 9</li>
-<li><strong>tangent lines</strong> — tangent_line: x^2; at=2 → 4*x - 4</li>
-<li><strong>rational matrix sums and products</strong> — matrix_sum: {&quot;A&quot;: [[1,2]], &quot;B&quot;: [[3,4]]} → [[4,6]]</li>
-<li><strong>determinants, inverses and rank</strong> — determinant: [[1,2],[3,4]] → -2</li>
-<li><strong>linear systems and rational eigenpairs</strong> — linear_system: {&quot;A&quot;: [[2,0],[0,3]], &quot;b&quot;: [4,9]} → [2,3]</li>
-<li><strong>exact 2x2 and 3x3 linear systems</strong> — linear_system: {&quot;matrix&quot;:[[2,1],[1,-1]],&quot;rhs&quot;:[5,1],&quot;variables&quot;:[&quot;x&quot;,&quot;y&quot;]} → {&quot;x&quot;:&quot;2&quot;,&quot;y&quot;:&quot;1&quot;}</li>
-<li><strong>descriptive statistics</strong> — mean: [1,2,4] → 7/3</li>
-<li><strong>binomial probability</strong> — binomial_probability: {&quot;n&quot;:3,&quot;k&quot;:2,&quot;p&quot;:&quot;1/2&quot;} → 3/8</li>
-<li><strong>formal ratios, proportions and rates</strong> — ratio_simplify: {&quot;left&quot;:12,&quot;right&quot;:18} → 2:3</li>
-<li><strong>geometry areas, perimeters and volume</strong> — circle_area: {&quot;radius&quot;:&quot;3&quot;} → 9*pi</li>
-<li><strong>coordinate geometry</strong> — pythagoras: {&quot;a&quot;:3,&quot;b&quot;:4} → 5</li>
-<li><strong>lines through two points</strong> — slope: {&quot;x1&quot;:0,&quot;y1&quot;:1,&quot;x2&quot;:2,&quot;y2&quot;:5} → 2</li>
-<li><strong>exact unit conversion</strong> — unit_conversion: {&quot;value&quot;:12,&quot;from&quot;:&quot;miles&quot;,&quot;to&quot;:&quot;kilometers&quot;} → 301752/15625</li>
-<li><strong>exact powers</strong> — power: {&quot;base&quot;:&quot;2&quot;,&quot;exponent&quot;:10} → 1024</li>
-<li><strong>exact roots</strong> — root: {&quot;radicand&quot;:&quot;144&quot;,&quot;index&quot;:2} → 12</li>
-<li><strong>integral logarithms</strong> — log: {&quot;base&quot;:&quot;2&quot;,&quot;argument&quot;:&quot;8&quot;} → 3</li>
-<li><strong>power identities</strong> — power_identity: {&quot;base&quot;:&quot;2&quot;,&quot;left_exponent&quot;:3,&quot;right_exponent&quot;:5,&quot;operator&quot;:&quot;+&quot;} → true</li>
-<li><strong>exact trigonometric values</strong> — sin: {&quot;angle&quot;:&quot;30&quot;,&quot;unit&quot;:&quot;degrees&quot;} → 1/2</li>
-<li><strong>exact complex arithmetic</strong> — complex_add: {&quot;left&quot;:{&quot;real&quot;:&quot;1&quot;,&quot;imag&quot;:&quot;2&quot;},&quot;right&quot;:{&quot;real&quot;:&quot;3&quot;,&quot;imag&quot;:&quot;-1&quot;}} → {&quot;real&quot;:&quot;4&quot;,&quot;imag&quot;:&quot;1&quot;}</li>
-<li><strong>prime counting, typed claim</strong> — prime_count: 1000 → 168</li>
-<li><strong>idoneal numbers, typed claim</strong> — idoneal: 1848 → idoneal</li>
-<li><strong>Robin&#x27;s inequality, typed claim</strong> — robin: 5040 → fails</li>
-<li><strong>triangle midpoint</strong> — Check a right-triangle midpoint</li>
-<li><strong>research and open problems</strong> — Is every even number greater than 2 the sum of two primes?</li>
-<li><strong>guided proof and revision</strong> — Odd numbers build squares (TS01)</li>
+        <div><h3>Declines or needs more input</h3><ul>
+<li><strong>43 kinds</strong> are available through a set form or connector. <a href="coverage.html">See the full coverage map</a>.</li>
+<li><strong>triangle midpoint</strong> — plain-language route needs the three integer-coordinate points before checking</li>
+<li><strong>research and open problems</strong> — open claims decline or point to scoped evidence up to N</li>
+<li><strong>guided proof and revision</strong> — the caller supplies wording and methods; the first slice is limited to TS01, TS12 and TS14</li>
         </ul></div>
       </div>
     </section>

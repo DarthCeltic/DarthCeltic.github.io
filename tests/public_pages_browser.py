@@ -57,7 +57,7 @@ def front_door(browser, origin, width, height):
     page.goto(origin + "/mathcase/", wait_until="load")
     expect(page.locator("#home-question")).to_be_visible()
     expect(page.get_by_role("button", name="Check this question", exact=False)).to_be_visible()
-    expect(page.locator(".sc-lede")).to_contain_text("Ask a maths question in plain words")
+    expect(page.locator(".sc-lede")).to_contain_text("Ask a math question in plain words")
     examples = page.locator(".sc-front-door-examples a")
     expect(examples).to_have_count(3)
     first_view = page.evaluate("""() => {
@@ -75,6 +75,11 @@ def front_door(browser, origin, width, height):
     expect(form).to_have_attribute("action", "visitor/")
     expect(form).to_have_attribute("method", "get")
     expect(examples.first).to_have_attribute("href", re.compile(r"question=Is%2091%20prime"))
+    form.locator("#home-question").fill("What is 2 + 2?")
+    form.locator("button[type=submit]").click(no_wait_after=True)
+    page.wait_for_url(re.compile(r"/mathcase/visitor/\?question="))
+    expect(page.locator("#pipeline-result")).to_be_visible(timeout=30000)
+    expect(page.locator("#pipeline-answer-headline")).to_have_text("2 + 2 = 4")
     assert not errors, errors
     context.close()
 

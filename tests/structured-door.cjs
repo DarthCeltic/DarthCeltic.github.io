@@ -89,7 +89,7 @@ test("structured door separates kinds from visitor labels and restores the priva
 test("first screen has one plain description and two primary actions", () => {
   const hero = home.split('<section class="sc-hero"', 2)[1].split("</section>", 1)[0];
   const actions = hero.split('<div class="sc-actions">', 2)[1].split("</div>", 1)[0];
-  assert.match(hero, /Ask a maths question in plain words; MathCase gives you the answer and shows how it was worked out/);
+  assert.match(hero, /Ask a math question in plain words; MathCase gives you the answer and shows how it was worked out/);
   assert.match(actions, /href="visitor\/\#board"/);
   assert.match(actions, /href="connect\/"/);
   assert.doesNotMatch(actions, /href="results-index\.html/);

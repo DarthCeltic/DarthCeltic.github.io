@@ -1360,6 +1360,7 @@ function restore() {
     elements["pipeline-entry"]?.setAttribute("open", "");
     elements["pipeline-claim"].scrollIntoView({ block: "center" });
     elements["pipeline-claim"].focus({ preventScroll: true });
+    void startLocalPipeline();
     return;
   }
   const starterID = params.get("starter");
