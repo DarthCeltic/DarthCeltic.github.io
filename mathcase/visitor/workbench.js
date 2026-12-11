@@ -185,10 +185,33 @@ function answeredByExactArithmetic(item) {
     && Boolean(run.nativeReceipt || run.receipt || run.deterministicVerdict === "NATIVE_CHECKED");
 }
 
-function claimReviewState(item) {
+// The receipt that compareReceipt has confirmed against the current case.
+// It is a snapshot of what was compared, so any later edit makes it stale at once.
+let confirmedReceipt = null;
+
+function receiptSnapshot(item) {
+  const receipt = item.receipt;
+  if (!receipt) return null;
+  return {
+    id: item.id, status: receipt.status, receiptSourceSha: receipt.source_sha256 || "", scope: receipt.scope || "",
+    source: item.source, formalTarget: item.formalTarget || "", statement: item.statement || "", theoremName: item.theoremName || ""
+  };
+}
+
+function receiptStillMatches(item, confirmed) {
+  const now = receiptSnapshot(item);
+  if (!now || !confirmed) return false;
+  if (now.id !== confirmed.id || now.status !== confirmed.status || now.receiptSourceSha !== confirmed.receiptSourceSha
+      || now.source !== confirmed.source) return false;
+  return now.scope !== "target_and_axioms"
+    || (now.formalTarget === confirmed.formalTarget && now.statement === confirmed.statement && now.theoremName === confirmed.theoremName);
+}
+
+function claimReviewState(item, confirmed = confirmedReceipt) {
   if (!item.statement.trim()) return "empty";
   const bound = targetBindingReady(item);
-  const fromReceipt = receiptStateKeys[item.receipt?.status];
+  // A receipt speaks for the case only while it still matches it (compareReceipt's test).
+  const fromReceipt = receiptStillMatches(item, confirmed) ? receiptStateKeys[item.receipt.status] : null;
   // A target verdict needs a target; a compiler or toolchain outcome does not.
   if (fromReceipt && (bound || !/^(accepted|targetRejected)$/.test(fromReceipt))) return fromReceipt;
   if (!bound) return "written";
@@ -197,8 +220,8 @@ function claimReviewState(item) {
   return "ownTarget";
 }
 
-function claimReviewView(item) {
-  const state = claimReviewState(item);
+function claimReviewView(item, confirmed = confirmedReceipt) {
+  const state = claimReviewState(item, confirmed);
   const statement = item.statement.trim();
   const checks = [];
   if (state === "empty") {
@@ -1018,6 +1041,8 @@ async function compareReceipt() {
   const revision = ++comparison;
   const item = active();
   const receipt = item.receipt;
+  confirmedReceipt = null;
+  updateClaimReview();
   elements["receipt-panel"].hidden = !receipt;
   if (!receipt) return;
   elements.diagnostics.textContent = receipt.diagnostics || "";
@@ -1047,6 +1072,10 @@ async function compareReceipt() {
     const targetMatches = receipt.scope !== "target_and_axioms" || targetHash === receipt.formal_target_sha256;
     const statementMatches = receipt.scope !== "target_and_axioms" || statementHash === receipt.statement_sha256;
     const nameMatches = receipt.scope !== "target_and_axioms" || (item.theoremName || "") === receipt.theorem_name;
+    if (sourceMatches && targetMatches && statementMatches && nameMatches) {
+      confirmedReceipt = receiptSnapshot(item);
+      updateClaimReview();
+    }
     if (!sourceMatches || !targetMatches || !statementMatches || !nameMatches) {
       const changed = [];
       if (!sourceMatches) changed.push("proof source");
