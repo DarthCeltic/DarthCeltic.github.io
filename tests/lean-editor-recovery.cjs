@@ -131,6 +131,7 @@ const states = [
   ["checked", checkedClaim("Solve 2x + 3 = 11", "EXACT_RATIONAL_SOLUTIONS", "quadratic-rational-roots"), CHECKED_SENTENCE],
   ["checked", checkedClaim("What is the area of a circle with radius 3?"), CHECKED_SENTENCE],
   // rests_on as the engine writes it (checked in the board: 2^127 - 1, primes below 1000, 10^100 + 1).
+  ["checked", checkedClaim("How many primes are below 100?", "CONCRETE_COMPUTED", "bounded-concrete-math", "exact computation"), CHECKED_SENTENCE],
   ["checked", checkedClaim("Is 2^127 - 1 prime?", "CONCRETE_COMPUTED", "bounded-concrete-math", "exact computation"), CHECKED_SENTENCE],
   // Is 100000000000000000039 prime? rests on a proved theorem; Is 1000000000000000000000000000057 prime? on a certified Riemann proof.
   ["cited", checkedClaim("Is 100000000000000000039 prime?", "CONCRETE_COMPUTED", "bounded-concrete-math", "proved theorem"), CITED_SENTENCE],
