@@ -151,3 +151,14 @@ test("one Lean button and one editor sit by a board answer; the rest is under th
   assert.equal((before.match(/Check this answer with Lean/g) || []).length, 1);
   assert.equal((html.match(/id="pipeline-lean-frame"/g) || []).length, 1);
 });
+
+test("the assumption cue matches whole words only", () => {
+  const { claimReviewView } = loadClaimReview();
+  const cue = /Possible assumptions are present/;
+  for (const text of ["What is the difference of 9 and 4?", "A shift of 3 and a gift of 2.", "What is 2 + 2?"]) {
+    assert.ok(!claimReviewView({ ...typedClaim, statement: text }).checks.some(line => cue.test(line)), text);
+  }
+  for (const text of ["If a prime divides n², it divides n.", "Assume n is even.", "For every n, n + 0 = n."]) {
+    assert.ok(claimReviewView({ ...typedClaim, statement: text }).checks.some(line => cue.test(line)), text);
+  }
+});

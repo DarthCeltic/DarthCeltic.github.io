@@ -204,7 +204,7 @@ function claimReviewView(item) {
   if (state === "empty") {
     checks.push("Write the objects, conditions, and result in your own words.");
   } else {
-    const hasAssumptionCue = /(if|given|assume|suppose|for every|for all|whenever|provided)|[∀→]/i.test(statement);
+    const hasAssumptionCue = /\b(if|given|assume|suppose|for every|for all|whenever|provided)\b|[∀→]/i.test(statement);
     checks.push(hasAssumptionCue
       ? "Possible assumptions are present; check that none are missing."
       : "Add the conditions that must be true before the conclusion follows (for example, “if …” or “for every …”).");
