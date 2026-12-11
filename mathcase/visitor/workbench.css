@@ -399,6 +399,8 @@ dd { font: .84rem/1.55 var(--mono); overflow-wrap: anywhere; margin: 2px 0 9px; 
 .visitor-support { width: min(calc(100% - 2rem), 72rem); margin: 0 auto 1rem; color: var(--muted); font-size: .82rem; }
 .visitor-support summary { width: fit-content; cursor: pointer; color: var(--muted); }
 .visitor-support p { max-width: 62ch; margin: .4rem 0; }
+.board-footer { width: min(calc(100% - 2rem), 72rem); margin: 0 auto 1.5rem; padding-top: .35rem; border-top: 1px solid var(--line); font-size: .85rem; }
+.board-footer a { display: inline-block; padding: 12px 0; color: var(--muted); }
 .pipeline-answer-details { margin-top: 10px; border-top: 1px solid #dfe5dc; }
 .pipeline-answer-details summary { padding: 8px 0; color: var(--accent); cursor: pointer; font-size: .84rem; font-weight: 750; }
 .pipeline-case-meta { margin: 0 0 11px; color: var(--muted); font-size: .84rem; line-height: 1.45; }

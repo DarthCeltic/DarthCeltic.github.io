@@ -184,7 +184,7 @@
   .table-wrap table, .table-wrap thead, .table-wrap tbody, .table-wrap tr, .table-wrap th, .table-wrap td { display: block; }
   .table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .table-wrap tr { margin: 0 0 1rem; padding: .8rem; border: 1px solid #4f675e; border-radius: .45rem; background: #172a2b; }
-  .table-wrap th, .table-wrap td { padding: .25rem 0; border: 0; }
+  .table-wrap th, .table-wrap td { padding: .25rem 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
   .table-wrap th[scope="row"] { color: #fcf2df; font-size: 1.05rem; }
   .table-wrap td::before { display: block; margin-top: .45rem; color: #a9bcb1; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
   .table-wrap td:nth-child(2)::before { content: "State"; }
