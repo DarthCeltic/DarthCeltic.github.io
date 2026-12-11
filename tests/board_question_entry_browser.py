@@ -22,14 +22,14 @@ def run(browser, origin, width, height):
         assert question.bounding_box()["height"] >= 100
     page.clock.install()
     page.keyboard.type("What is 20 +")
-    case_count = page.locator("#cases button").count()
+    case_count = page.locator("#cases button[data-case-id]").count()
     scroll = page.evaluate("window.scrollY")
     # Pause longer than the former 1.4-second submission timer.
     page.clock.fast_forward(2500)
     expect(question).to_be_focused()
     expect(page.locator("#pipeline-result")).to_be_hidden()
     assert page.evaluate("window.scrollY") == scroll
-    assert page.locator("#cases button").count() == case_count
+    assert page.locator("#cases button[data-case-id]").count() == case_count
     page.keyboard.type(" 2?")
     page.keyboard.press("ArrowLeft")
     page.keyboard.press("ArrowLeft")

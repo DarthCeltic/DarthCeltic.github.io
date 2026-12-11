@@ -64,7 +64,7 @@ function loadClaimReview() {
   };
   const code = [
     pick("function validLeanName(", "function updateClaimReview("),
-    "({ claimReviewView, claimReviewState, receiptSnapshot })"
+    "({ claimReviewView, claimReviewState, receiptSnapshot, sidebarGroups, sidebarChip, savedByEarlierVersion, earlierVersionNote })"
   ].join("\n");
   return vm.runInNewContext(code, {});
 }
@@ -249,4 +249,54 @@ test("without rests_on, checked needs a named checker with a checked verdict; an
   // A decline (the board's answer to 10^100 + 267: no receipt, not interpreted) never reaches a checked state.
   const declined = { ...typedClaim, statement: "Is 10^100 + 267 prime?", pipeline: { claim: "Is 10^100 + 267 prime?", nativeReceipt: null, receipt: false, deterministicVerdict: "NOT_INTERPRETED", formalTarget: "" } };
   assert.equal(claimReviewView(declined).sentence, written);
+});
+
+test("the saved-questions list groups by classification, newest first, and gives each entry one chip", () => {
+  const { sidebarGroups, sidebarChip, receiptSnapshot } = loadClaimReview();
+  const REV = "265f836c";
+  const run = (category, extra = {}) => ({ claim: "q", problemCategory: category, browserEngine: { source_revision: REV }, formalTarget: "", ...extra });
+  const checked = (category, extra = {}) => run(category, { deterministicVerdict: "NATIVE_CHECKED", nativeReceipt: { evidence: { rests_on: "exact computation" } }, checkedBy: "exact", ...extra });
+  const item = (id, pipeline, savedAt, extra = {}) => ({ ...typedClaim, id, title: id, statement: "q", pipeline, savedAt, ...extra });
+  const items = [
+    item("old", checked("arithmetic"), "2026-12-01T12:00:00Z"),
+    item("none", checked("arithmetic"), undefined),
+    item("new", checked("arithmetic"), "2026-12-10T12:00:00Z"),
+    item("prime", checked("everyday exact mathematics"), "2026-12-09T12:00:00Z"),
+    item("mine", null, "2026-12-10T12:00:00Z"),
+    item("cannot", run("unmatched question", { deterministicVerdict: "NOT_INTERPRETED" }), "2026-12-08T12:00:00Z")
+  ];
+  const groups = sidebarGroups(items);
+  assert.deepEqual(JSON.parse(JSON.stringify(groups.map((g) => [g.label, g.items.map((i) => i.id)]))), [
+    ["Arithmetic", ["new", "old", "none"]],
+    ["Everyday exact mathematics", ["prime"]],
+    ["Not checkable yet", ["cannot"]],
+    ["My claims", ["mine"]]
+  ]);
+  // The chip comes from the state card's own function.
+  assert.deepEqual(sidebarChip(items[2], null, REV).key, "answered");
+  assert.equal(sidebarChip(items[5], null, REV).key, "declined");
+  assert.equal(sidebarChip(items[4], null, REV).key, "draft");
+  assert.equal(sidebarChip({ ...items[2], statement: "" }, null, REV).key, "draft");
+  const accepted = { ...answeredClaim, receipt: R("target_accepted"), pipeline: { ...answeredClaim.pipeline, browserEngine: { source_revision: REV } } };
+  assert.equal(sidebarChip(accepted, receiptSnapshot(accepted), REV).text, "Lean accepted");
+  assert.notEqual(sidebarChip(accepted, null, REV).text, "Lean accepted");
+});
+
+test("an answer saved by another engine revision, or none recorded, is labelled and never shown as answered", () => {
+  const { sidebarChip, savedByEarlierVersion, earlierVersionNote } = loadClaimReview();
+  const REV = "265f836c";
+  const base = { ...typedClaim, id: "x", title: "x", statement: "q", savedAt: "2026-12-02T12:00:00Z" };
+  const pipeline = (browserEngine) => ({ claim: "q", problemCategory: "arithmetic", deterministicVerdict: "NATIVE_CHECKED", nativeReceipt: { evidence: { rests_on: "exact computation" } }, checkedBy: "exact", formalTarget: "", browserEngine });
+  assert.equal(savedByEarlierVersion({ ...base, pipeline: pipeline({ source_revision: REV }) }, REV), false);
+  assert.equal(savedByEarlierVersion({ ...base, pipeline: pipeline({ source_revision: "8bc67c5a" }) }, REV), true);
+  assert.equal(savedByEarlierVersion({ ...base, pipeline: pipeline({}) }, REV), true);
+  assert.equal(savedByEarlierVersion({ ...base, pipeline: pipeline(undefined) }, REV), true);
+  // No revision known yet (engine script not loaded), no pipeline, or a shared link: never labelled.
+  assert.equal(savedByEarlierVersion({ ...base, pipeline: pipeline({}) }, ""), false);
+  assert.equal(savedByEarlierVersion({ ...base, pipeline: null }, REV), false);
+  assert.equal(savedByEarlierVersion({ ...base, pipeline: { ...pipeline({}), events: [{ type: "shared_link_opened" }] } }, REV), false);
+  const stale = { ...base, pipeline: pipeline({ source_revision: "8bc67c5a" }) };
+  assert.equal(sidebarChip(stale, null, REV).key, "stale");
+  assert.match(earlierVersionNote(stale), /^Saved on [A-Z][a-z]{2} \d{1,2}, 2026 by an earlier version; not rechecked$/);
+  assert.equal(earlierVersionNote({ ...stale, savedAt: undefined }), "Saved by an earlier version; not rechecked");
 });

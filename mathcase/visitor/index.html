@@ -75,7 +75,8 @@
         </details>
         <div id="pipeline-result" class="pipeline-result" hidden>
           <section class="pipeline-answer" aria-labelledby="pipeline-answer-headline">
-            <p class="pipeline-answer-label">Answer</p>
+            <p class="pipeline-answer-label" id="pipeline-answer-label">Answer</p>
+            <p id="pipeline-earlier-note" class="pipeline-earlier-note" role="status" hidden></p>
             <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
             <p id="pipeline-answer-note" class="pipeline-answer-note" role="status"></p>
             <p id="pipeline-case-meta" class="pipeline-case-meta"></p>
@@ -201,7 +202,7 @@
         <button class="secondary" id="export-case" type="button">Save the whole claim</button>
         <button class="secondary" id="import-case" type="button">Open a saved claim</button>
         <button class="secondary" id="import-fraction" type="button">Open a fraction receipt</button>
-        <a href="#library-heading">Saved claims</a>
+        <a href="#library-heading">My questions</a>
         <input type="file" accept=".json,application/json" id="case-file" hidden>
         <input type="file" accept=".json,application/json" id="fraction-file" hidden>
         <p id="case-export-status" role="status"></p>
@@ -335,9 +336,12 @@
         </section>
       </details>
     </article>
-    <aside class="library" aria-labelledby="library-heading">
-      <h2 id="library-heading" tabindex="-1">Saved claims</h2>
-      <nav aria-label="Your cases" class="cases" id="cases"></nav>
+    <aside class="library" id="library" aria-labelledby="library-heading">
+      <h2 id="library-heading" tabindex="-1">My questions</h2>
+      <button type="button" class="cases-toggle" id="cases-toggle" aria-expanded="false" aria-controls="cases">My questions (0)</button>
+      <nav aria-label="Your saved questions" class="cases" id="cases"></nav>
+    </aside>
+    <div class="board-help">
       <details class="desk-welcome" id="board-examples">
         <summary>Examples and help</summary>
         <p class="welcome-actions"><a class="welcome-action" href="?starter=counterexample#case-title">Try the 4 and 2 example</a> <a href="lesson.html">Walk through the lesson</a></p>
@@ -360,7 +364,7 @@
           </div>
         </details>
       </details>
-    </aside>
+    </div>
   </main>
 <details class="visitor-support">
   <summary>Support</summary>
