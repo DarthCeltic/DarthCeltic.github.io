@@ -13,12 +13,15 @@ ROOT = Path(__file__).resolve().parents[1]
 MAP_PATH = ROOT / "mathcase" / "coverage-map.json"
 PAGE_PATH = ROOT / "mathcase" / "coverage.html"
 ROOT_PAGE_PATH = ROOT / "index.html"
+HOME_PAGE_PATH = ROOT / "mathcase" / "index.html"
 START = "<!-- coverage:generated:start -->"
 END = "<!-- coverage:generated:end -->"
 SOURCE_START = "<!-- coverage-source:generated:start -->"
 SOURCE_END = "<!-- coverage-source:generated:end -->"
 ROOT_START = "<!-- mathcase-coverage:root-start -->"
 ROOT_END = "<!-- mathcase-coverage:root-end -->"
+ROOT_COVERAGE_START = "<!-- mathcase-coverage:home-start -->"
+ROOT_COVERAGE_END = "<!-- mathcase-coverage:home-end -->"
 
 STATE_LABELS = {
     "answers": "Ask in plain words",
@@ -141,6 +144,38 @@ def render_root(page: str, payload: dict) -> str:
     return before + ROOT_START + _root_summary(payload) + ROOT_END + after
 
 
+def _render_coverage_pitch(payload: dict) -> str:
+    entries = payload["data"]["entries"]
+    answer_rows = []
+    needs_rows = []
+    for entry in entries:
+        example = _visitor_text(entry["examples"][0]) if entry.get("examples") else ""
+        row = f"<li><strong>{html.escape(str(entry['kind']))}</strong> — {html.escape(example)}</li>"
+        (answer_rows if entry["state"] == "answers" else needs_rows).append(row)
+    answer_html = "\n".join(answer_rows)
+    needs_html = "\n".join(needs_rows)
+    block = (
+        f"{ROOT_COVERAGE_START}\n"
+        f"    <section class=\"home-section sc-coverage-pitch\" aria-labelledby=\"coverage-pitch-heading\">\n"
+        f"      <h2 id=\"coverage-pitch-heading\">What it can do today / what it declines</h2>\n"
+        f"      <div class=\"sc-coverage-pitch-columns\">\n"
+        f"        <div><h3>Answers in plain words</h3><ul>\n{answer_html}\n        </ul></div>\n"
+        f"        <div><h3>Needs a set form or more input</h3><ul>\n{needs_html}\n        </ul></div>\n"
+        f"      </div>\n"
+        f"    </section>\n"
+        f"    {ROOT_COVERAGE_END}"
+    )
+    return block
+
+
+def render_home(page: str, payload: dict) -> str:
+    if ROOT_COVERAGE_START not in page or ROOT_COVERAGE_END not in page:
+        raise ValueError("mathcase/index.html is missing generated coverage pitch markers")
+    before, remainder = page.split(ROOT_COVERAGE_START, 1)
+    _, after = remainder.split(ROOT_COVERAGE_END, 1)
+    return before + _render_coverage_pitch(payload) + after
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail if the page is not generated from the map")
@@ -150,14 +185,19 @@ def main() -> int:
     current = PAGE_PATH.read_text(encoding="utf-8")
     expected_root = render_root(ROOT_PAGE_PATH.read_text(encoding="utf-8"), payload)
     current_root = ROOT_PAGE_PATH.read_text(encoding="utf-8")
+    expected_home = render_home(HOME_PAGE_PATH.read_text(encoding="utf-8"), payload)
+    current_home = HOME_PAGE_PATH.read_text(encoding="utf-8")
     if args.check:
         if current != expected:
             raise SystemExit("coverage.html differs from the recorded engine coverage map; run this script after updating the map")
         if current_root != expected_root:
             raise SystemExit("index.html differs from the recorded engine coverage map; run this script after updating the map")
+        if current_home != expected_home:
+            raise SystemExit("mathcase/index.html differs from the recorded engine coverage map; run this script after updating the map")
         return 0
     PAGE_PATH.write_text(expected, encoding="utf-8", newline="\n")
     ROOT_PAGE_PATH.write_text(expected_root, encoding="utf-8", newline="\n")
+    HOME_PAGE_PATH.write_text(expected_home, encoding="utf-8", newline="\n")
     return 0
 
 

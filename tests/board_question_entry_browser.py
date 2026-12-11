@@ -52,7 +52,7 @@ def run(browser, origin, width, height):
     check = page.locator("#pipeline-run")
     check.tap() if mobile else check.click()
     headline = page.locator("#pipeline-answer-headline")
-    expect(headline).to_have_text("24")
+    expect(headline).to_have_text("20 + 4 = 24")
     expect(headline).to_be_focused()
     # Editing a checked question must immediately disassociate the old answer.
     question.fill("What is 2 + 2?")
@@ -60,10 +60,10 @@ def run(browser, origin, width, height):
     expect(question).to_be_focused()
     expect(page.locator("#pipeline-result")).to_be_hidden()
     page.keyboard.press("Control+Enter")
-    expect(headline).to_have_text("4")
+    expect(headline).to_have_text("2 + 2 = 4")
     question.fill("What is 3 + 2?")
     page.keyboard.press("Meta+Enter")
-    expect(headline).to_have_text("5")
+    expect(headline).to_have_text("3 + 2 = 5")
     context.close()
     print(f"{width}x{height}: pause, caret, continued edits, newline, button, Ctrl/Command+Enter PASS")
 

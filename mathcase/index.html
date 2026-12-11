@@ -36,7 +36,7 @@
   <a class="home-skip" href="#exchange">Skip to the proof exchange</a>
   <header class="home-header home-width">
     <a class="brand" href="/mathcase/" aria-label="MathCase home"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
-    <nav aria-label="Main navigation"><a href="/mathcase/" aria-current="page">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/tools.html">Activities</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a><a href="/mathcase/connect/">Add to chat</a></nav>
+    <nav aria-label="Main navigation"><a href="/mathcase/" aria-current="page">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a><a href="/mathcase/connect/">Add to chat</a></nav>
   </header>
 
   <main class="home-width">
@@ -44,7 +44,15 @@
       <div class="sc-hero-copy">
         <p class="home-kicker">MathCase · Interactive math board</p>
         <h1 id="hero-heading">Check a math claim. <em>See why it holds.</em></h1>
-        <p class="sc-lede">MathCase checks a math question with exact arithmetic or a saved proof and gives you a receipt someone else can check again.</p>
+        <p class="sc-lede">Ask a maths question in plain words; MathCase gives you the answer and shows how it was worked out.</p>
+        <form class="sc-front-door" action="visitor/" method="get">
+          <label for="home-question">Your question</label>
+          <div class="sc-front-door-row">
+            <input id="home-question" name="question" type="text" placeholder="Try “What is 2 + 2?”" autocomplete="off">
+            <button class="sc-button sc-button-primary" type="submit">Check this question <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="sc-front-door-examples">Try: <a href="visitor/?question=Is%2091%20prime%3F#pipeline-entry">Is 91 prime?</a> · <a href="visitor/?question=What%20is%202%20%2B%202%3F#pipeline-entry">What is 2 + 2?</a> · <a href="visitor/?question=What%20is%2015%25%20of%2080%3F#pipeline-entry">What is 15% of 80?</a></p>
+        </form>
         <div class="sc-actions">
           <a class="sc-button sc-button-primary" href="visitor/#board">Try the board <span aria-hidden="true">→</span></a>
           <a class="sc-button" href="connect/">Add MathCase to your chat</a>
@@ -63,6 +71,8 @@
         </details>
       </div>
 
+      <details class="sc-check-yourself">
+        <summary>Check it yourself</summary>
       <aside class="sc-receipt" id="case-desk" aria-labelledby="receipt-heading">
         <p class="sc-receipt-label">Receipt · hero-prime-divisibility-r1</p>
         <h2 id="receipt-heading" class="sc-receipt-claim">If a prime <i>p</i> divides <i>n</i>², then <i>p</i> divides <i>n</i>.</h2>
@@ -79,7 +89,79 @@
         <a class="sc-receipt-open" data-case-desk-launch="hero-prime-divisibility-r1" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Open the saved case reader <span aria-hidden="true">→</span></a>
         <p class="byline">Read selected saved cases here. The full workspace runs locally.</p>
       </aside>
+      </details>
     </section>
+
+    <!-- mathcase-coverage:home-start -->
+    <section class="home-section sc-coverage-pitch" aria-labelledby="coverage-pitch-heading">
+      <h2 id="coverage-pitch-heading">What it can do today / what it declines</h2>
+      <div class="sc-coverage-pitch-columns">
+        <div><h3>Answers in plain words</h3><ul>
+<li><strong>exact arithmetic</strong> — What is 2 + 2?</li>
+<li><strong>Mersenne numbers</strong> — Is 2^127 - 1 prime?</li>
+<li><strong>plain exact powers</strong> — What is 12 squared?</li>
+<li><strong>number properties</strong> — Is 91 prime?</li>
+<li><strong>prime counting</strong> — How many primes are less than 1000?</li>
+<li><strong>idoneal numbers</strong> — Is 1848 an idoneal number?</li>
+<li><strong>Robin&#x27;s inequality</strong> — Does Robin&#x27;s inequality hold for 5040?</li>
+<li><strong>roots and factors</strong> — What is the square root of 144?</li>
+<li><strong>circle area</strong> — What is the area of a circle with radius 3?</li>
+<li><strong>geometry basics</strong> — What is the area of a rectangle with width 5 and height 3?</li>
+<li><strong>ratios and rates</strong> — What is the ratio of 12 to 18?</li>
+<li><strong>probability</strong> — What is the probability of exactly two heads in three coin flips?</li>
+<li><strong>symbolic polynomial calculus</strong> — What is the derivative of x^3?</li>
+        </ul></div>
+        <div><h3>Needs a set form or more input</h3><ul>
+<li><strong>formal rational expressions</strong> — evaluate: 1/2 + 1/3 → 5/6</li>
+<li><strong>polynomial roots</strong> — roots: x^2 - 5*x + 6 → 2, 3</li>
+<li><strong>factorization</strong> — factorization: x^2 - 5*x + 6 → (x - 2)*(x - 3)</li>
+<li><strong>linear systems</strong> — linear_system: x+y=5; x-y=1 → x=3; y=2</li>
+<li><strong>linear inequalities</strong> — inequality: 2*x+3 &lt; 11 → x &lt; 4</li>
+<li><strong>finite claims</strong> — finite_claim: n in range(0, 40) → (n*n + n + 41) % 2 == 1</li>
+<li><strong>gcd and lcm certificates</strong> — gcd: 84,30 → 6</li>
+<li><strong>modular arithmetic</strong> — modular: 14 mod 5 → 4</li>
+<li><strong>simultaneous congruences</strong> — congruences: x ≡ 2 (mod 3); x ≡ 3 (mod 5) → 8</li>
+<li><strong>divisibility</strong> — divisibility: 6|42 → true</li>
+<li><strong>bounded primality</strong> — primality: 97 → prime</li>
+<li><strong>integer factorization</strong> — integer_factorization: 360 → 2^3 * 3^2 * 5</li>
+<li><strong>base conversion</strong> — base_conversion: value=255; from=10; to=16 → FF</li>
+<li><strong>factorials</strong> — factorial: 5 → 120</li>
+<li><strong>combinations and permutations</strong> — choose: n=8; k=3 → 56</li>
+<li><strong>arithmetic and geometric sequences</strong> — sequence_sum: type=arithmetic; first=1; difference=2; terms=5 → 25</li>
+<li><strong>sequence terms</strong> — sequence_term: type=geometric; first=3; ratio=2; index=4 → 48</li>
+<li><strong>finite affine recurrence terms</strong> — recurrence_term: first=2; multiplier=3; increment=1; index=4 → 202</li>
+<li><strong>finite recurrence series</strong> — recurrence_sum: first=1; multiplier=2; increment=0; terms=5 → 31</li>
+<li><strong>calculus derivatives</strong> — derivative: x^3 + 2*x → 3*x^2 + 2</li>
+<li><strong>polynomial antiderivatives</strong> — antiderivative: 3*x^2 + 2 → x^3 + 2*x</li>
+<li><strong>exact integrals and limits</strong> — definite_integral: x^2; a=0; b=3 → 9</li>
+<li><strong>tangent lines</strong> — tangent_line: x^2; at=2 → 4*x - 4</li>
+<li><strong>rational matrix sums and products</strong> — matrix_sum: {&quot;A&quot;: [[1,2]], &quot;B&quot;: [[3,4]]} → [[4,6]]</li>
+<li><strong>determinants, inverses and rank</strong> — determinant: [[1,2],[3,4]] → -2</li>
+<li><strong>linear systems and rational eigenpairs</strong> — linear_system: {&quot;A&quot;: [[2,0],[0,3]], &quot;b&quot;: [4,9]} → [2,3]</li>
+<li><strong>exact 2x2 and 3x3 linear systems</strong> — linear_system: {&quot;matrix&quot;:[[2,1],[1,-1]],&quot;rhs&quot;:[5,1],&quot;variables&quot;:[&quot;x&quot;,&quot;y&quot;]} → {&quot;x&quot;:&quot;2&quot;,&quot;y&quot;:&quot;1&quot;}</li>
+<li><strong>descriptive statistics</strong> — mean: [1,2,4] → 7/3</li>
+<li><strong>binomial probability</strong> — binomial_probability: {&quot;n&quot;:3,&quot;k&quot;:2,&quot;p&quot;:&quot;1/2&quot;} → 3/8</li>
+<li><strong>formal ratios, proportions and rates</strong> — ratio_simplify: {&quot;left&quot;:12,&quot;right&quot;:18} → 2:3</li>
+<li><strong>geometry areas, perimeters and volume</strong> — circle_area: {&quot;radius&quot;:&quot;3&quot;} → 9*pi</li>
+<li><strong>coordinate geometry</strong> — pythagoras: {&quot;a&quot;:3,&quot;b&quot;:4} → 5</li>
+<li><strong>lines through two points</strong> — slope: {&quot;x1&quot;:0,&quot;y1&quot;:1,&quot;x2&quot;:2,&quot;y2&quot;:5} → 2</li>
+<li><strong>exact unit conversion</strong> — unit_conversion: {&quot;value&quot;:12,&quot;from&quot;:&quot;miles&quot;,&quot;to&quot;:&quot;kilometers&quot;} → 301752/15625</li>
+<li><strong>exact powers</strong> — power: {&quot;base&quot;:&quot;2&quot;,&quot;exponent&quot;:10} → 1024</li>
+<li><strong>exact roots</strong> — root: {&quot;radicand&quot;:&quot;144&quot;,&quot;index&quot;:2} → 12</li>
+<li><strong>integral logarithms</strong> — log: {&quot;base&quot;:&quot;2&quot;,&quot;argument&quot;:&quot;8&quot;} → 3</li>
+<li><strong>power identities</strong> — power_identity: {&quot;base&quot;:&quot;2&quot;,&quot;left_exponent&quot;:3,&quot;right_exponent&quot;:5,&quot;operator&quot;:&quot;+&quot;} → true</li>
+<li><strong>exact trigonometric values</strong> — sin: {&quot;angle&quot;:&quot;30&quot;,&quot;unit&quot;:&quot;degrees&quot;} → 1/2</li>
+<li><strong>exact complex arithmetic</strong> — complex_add: {&quot;left&quot;:{&quot;real&quot;:&quot;1&quot;,&quot;imag&quot;:&quot;2&quot;},&quot;right&quot;:{&quot;real&quot;:&quot;3&quot;,&quot;imag&quot;:&quot;-1&quot;}} → {&quot;real&quot;:&quot;4&quot;,&quot;imag&quot;:&quot;1&quot;}</li>
+<li><strong>prime counting, typed claim</strong> — prime_count: 1000 → 168</li>
+<li><strong>idoneal numbers, typed claim</strong> — idoneal: 1848 → idoneal</li>
+<li><strong>Robin&#x27;s inequality, typed claim</strong> — robin: 5040 → fails</li>
+<li><strong>triangle midpoint</strong> — Check a right-triangle midpoint</li>
+<li><strong>research and open problems</strong> — Is every even number greater than 2 the sum of two primes?</li>
+<li><strong>guided proof and revision</strong> — Odd numbers build squares (TS01)</li>
+        </ul></div>
+      </div>
+    </section>
+    <!-- mathcase-coverage:home-end -->
 
     <section class="home-section sc-can-do" id="can-do" aria-labelledby="can-do-heading">
       <h2 id="can-do-heading">What you can do here</h2>

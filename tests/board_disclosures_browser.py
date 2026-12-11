@@ -67,6 +67,7 @@ def run(browser, origin, width, height):
     exercise_editor(page, "#pipeline-lean-frame", page.locator("#pipeline-answer-check"), "Close")
     toggle(page.locator("#proof-tools"))
     exercise_editor(page, "#live-panel", page.locator("#run-lean"), "Close editor")
+    page.locator("details.board-proof-workspace").evaluate("node => node.open = true")
     page.locator("#working-notes").fill("Keep this note when folding the board.")
     page.reload()
     expect(question).to_have_value("What is 2 + 2?")

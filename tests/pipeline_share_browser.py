@@ -60,12 +60,14 @@ def run(browser, origin, width, height, blocked):
     opened(first, a, 1)
     if not blocked:
         expect(buttons.first).to_have_attribute("data-case-id", "previous-board-id")
+        page.locator("details.board-proof-workspace").evaluate("node => node.open = true")
         page.locator("#working-notes").fill("Keep my local note.")
     page.goto(second)
     opened(second, b, 2)
     page.go_back()
     opened(first, a, 2)
     if not blocked:
+        page.locator("details.board-proof-workspace").evaluate("node => node.open = true")
         expect(page.locator("#working-notes")).to_have_value("Keep my local note.")
     page.reload()
     opened(first, a, 1 if blocked else 2)

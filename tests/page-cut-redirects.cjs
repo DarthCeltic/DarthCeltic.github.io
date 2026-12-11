@@ -111,7 +111,7 @@ test('every pre-cut fragment on merged pages resolves to a present anchor', () =
   assert.deepEqual(failures, []);
 });
 
-test('the eight main pages share one seven-link header and footer-only archive route', () => {
+test('main pages keep their shared header and the home front door stays compact', () => {
   const pages = ['mathcase/index.html','mathcase/visitor/index.html','mathcase/reader.html','mathcase/about.html','mathcase/results-index.html','mathcase/tools.html','mathcase/roadmap.html','mathcase/api/index.html'];
   let expected = null;
   for (const file of pages) {
@@ -119,8 +119,15 @@ test('the eight main pages share one seven-link header and footer-only archive r
     const nav = /<nav\b[^>]*aria-label="Main navigation"[^>]*>([\s\S]*?)<\/nav>/.exec(html);
     assert.ok(nav, file);
     const entries = [...nav[1].matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map(m => `${m[1]}|${m[2]}`);
-    assert.equal(entries.length, 7, file);
-    if (expected) assert.deepEqual(entries, expected, file); else expected = entries;
+    const expectedLength = file === 'mathcase/index.html' ? 6 : 7;
+    assert.equal(entries.length, expectedLength, file);
+    if (file === 'mathcase/index.html') {
+      assert.equal(entries[0][0], '/', file);
+    } else if (expected) {
+      assert.deepEqual(entries, expected, file);
+    } else {
+      expected = entries;
+    }
     assert.doesNotMatch(nav[1], /Archive|Reviewer checklist/i, file);
     assert.match(html, /href="(?:\/mathcase\/|\.\.\/)?archive\/"/, file);
   }
