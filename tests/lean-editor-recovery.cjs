@@ -97,20 +97,50 @@ test("the board's state card says what happened: typed claim, answered by exact 
 
   const accepted = claimReviewView(acceptedClaim);
   assert.equal(accepted.state, "accepted");
-  assert.equal(accepted.sentence, "Lean accepted this statement.");
+  assert.equal(accepted.sentence, "Lean accepted a proof of this statement.");
   assert.ok(accepted.checks.some(line => /A saved receipt says Lean accepted the named theorem/.test(line)));
   assert.ok(!accepted.checks.some(line => /not recorded as Lean-accepted|No exact Lean target/.test(line)));
 });
 
-test("the state card keeps the empty-claim sentence and never calls an unanswered claim answered", () => {
+const T = "(60 : ℚ) * (6 / 5) + 40 * (6 / 5) = 120";
+const own = { statement: "Every even number has an even half.", formalTarget: "∀ n : Nat, Even n → Even (n / 2)", theoremName: "half_even", receipt: null, pipeline: null };
+const states = [
+  ["empty", { ...typedClaim, statement: "  " }, "Write your claim in plain words first. It stays a draft until Lean has checked it."],
+  ["written", typedClaim, "This is your claim as written. MathCase has not translated or proved it."],
+  ["answered", answeredClaim, "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet."],
+  ["accepted", acceptedClaim, "Lean accepted a proof of this statement."],
+  ["ownTarget", own, "This is your claim and your Lean statement. No Lean checker has accepted that statement yet, and MathCase has not checked that the two say the same thing."],
+  ["targetRejected", { ...own, receipt: { status: "target_rejected" } }, "Lean checked the proof given for this statement and did not accept it. That does not show the statement is false."],
+  ["compilerAccepted", { ...typedClaim, receipt: { status: "compiler_accepted" } }, "Lean compiled this code. It is not tied to a statement, so it does not check your claim."],
+  ["compilerRejected", { ...typedClaim, receipt: { status: "compiler_rejected" } }, "Lean did not compile this code."],
+  ["toolchainError", { ...own, receipt: { status: "toolchain_error" } }, "The Lean check did not finish (toolchain error). Nothing was checked."],
+  ["timeout", { ...own, receipt: { status: "timeout" } }, "The Lean check did not finish (timed out). Nothing was checked."],
+  ["aiDraft", { ...own, pipeline: { formalTarget: own.formalTarget, deterministicVerdict: "NOT_INTERPRETED" } }, "An AI draft proposed this Lean statement. No Lean checker has accepted it yet. Check that it says what you meant."]
+];
+
+for (const [state, item, sentence] of states) {
+  test(`the state card says exactly the certified sentence for: ${state}`, () => {
+    const { claimReviewView } = loadClaimReview();
+    const view = claimReviewView(item);
+    assert.equal(view.state, state);
+    assert.equal(view.sentence, sentence);
+    // No bullet may contradict the sentence.
+    const bound = Boolean(item.formalTarget && item.theoremName);
+    for (const line of view.checks) {
+      if (!bound) assert.doesNotMatch(line, /target is present|Lean accepted the named theorem/);
+      if (state !== "accepted") assert.doesNotMatch(line, /saved receipt says Lean accepted/);
+      if (bound) assert.doesNotMatch(line, /No exact Lean target has been supplied/);
+    }
+    if (state === "accepted") assert.ok(view.checks.some(line => /Compare that target with the sentence above/.test(line)));
+  });
+}
+
+test("the state card never calls a typed or mismatched target answered by exact arithmetic", () => {
   const { claimReviewView } = loadClaimReview();
-  const empty = claimReviewView({ ...typedClaim, statement: "  " });
-  assert.equal(empty.state, "empty");
-  assert.equal(empty.sentence, "Write your claim in plain words first. It stays a draft until Lean has checked it.");
-  const ownTarget = claimReviewView({ ...typedClaim, formalTarget: "(2 : Nat) + 2 = 4", theoremName: "two_plus_two" });
-  assert.notEqual(ownTarget.state, "answered");
-  const mismatched = claimReviewView({ ...answeredClaim, formalTarget: "(1 : Nat) = 1" });
-  assert.notEqual(mismatched.state, "answered");
+  assert.notEqual(claimReviewView(own).state, "answered");
+  assert.notEqual(claimReviewView({ ...answeredClaim, formalTarget: "(1 : Nat) = 1" }).state, "answered");
+  // A target verdict needs a target: an accepted receipt on a claim with no target is not "accepted".
+  assert.notEqual(claimReviewView({ ...typedClaim, receipt: { status: "target_accepted" } }).state, "accepted");
 });
 
 test("one Lean button and one editor sit by a board answer; the rest is under the technical details", () => {

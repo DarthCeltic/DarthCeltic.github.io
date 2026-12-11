@@ -150,24 +150,51 @@ function targetBindingReady(item) {
   return Boolean(item.formalTarget.trim() && validLeanName(item.theoremName || ""));
 }
 
+// One table of certified sentences; the state function below only chooses a key.
 const claimReviewSentences = {
   empty: "Write your claim in plain words first. It stays a draft until Lean has checked it.",
   written: "This is your claim as written. MathCase has not translated or proved it.",
   answered: "MathCase answered this with exact arithmetic and wrote the Lean statement below. No Lean checker has accepted that statement yet.",
-  accepted: "Lean accepted this statement."
+  accepted: "Lean accepted a proof of this statement.",
+  ownTarget: "This is your claim and your Lean statement. No Lean checker has accepted that statement yet, and MathCase has not checked that the two say the same thing.",
+  targetRejected: "Lean checked the proof given for this statement and did not accept it. That does not show the statement is false.",
+  compilerAccepted: "Lean compiled this code. It is not tied to a statement, so it does not check your claim.",
+  compilerRejected: "Lean did not compile this code.",
+  toolchainError: "The Lean check did not finish (toolchain error). Nothing was checked.",
+  timeout: "The Lean check did not finish (timed out). Nothing was checked.",
+  aiDraft: "An AI draft proposed this Lean statement. No Lean checker has accepted it yet. Check that it says what you meant."
 };
+
+const receiptStateKeys = {
+  target_accepted: "accepted",
+  target_rejected: "targetRejected",
+  compiler_accepted: "compilerAccepted",
+  compiler_rejected: "compilerRejected",
+  toolchain_error: "toolchainError",
+  timeout: "timeout"
+};
+
+function pipelineTargetMatches(item) {
+  const run = item.pipeline;
+  return Boolean(run && run.formalTarget && run.formalTarget === item.formalTarget);
+}
 
 function answeredByExactArithmetic(item) {
   const run = item.pipeline;
-  return Boolean(run && run.formalTarget && run.formalTarget === item.formalTarget
-    && (run.nativeReceipt || run.receipt || run.deterministicVerdict === "NATIVE_CHECKED"));
+  return pipelineTargetMatches(item)
+    && Boolean(run.nativeReceipt || run.receipt || run.deterministicVerdict === "NATIVE_CHECKED");
 }
 
 function claimReviewState(item) {
   if (!item.statement.trim()) return "empty";
-  if (targetBindingReady(item) && item.receipt?.status === "target_accepted") return "accepted";
-  if (targetBindingReady(item) && answeredByExactArithmetic(item)) return "answered";
-  return "written";
+  const bound = targetBindingReady(item);
+  const fromReceipt = receiptStateKeys[item.receipt?.status];
+  // A target verdict needs a target; a compiler or toolchain outcome does not.
+  if (fromReceipt && (bound || !/^(accepted|targetRejected)$/.test(fromReceipt))) return fromReceipt;
+  if (!bound) return "written";
+  if (answeredByExactArithmetic(item)) return "answered";
+  if (pipelineTargetMatches(item) && item.pipeline.deterministicVerdict === "NOT_INTERPRETED") return "aiDraft";
+  return "ownTarget";
 }
 
 function claimReviewView(item) {
@@ -182,10 +209,10 @@ function claimReviewView(item) {
       ? "Possible assumptions are present; check that none are missing."
       : "Add the conditions that must be true before the conclusion follows (for example, “if …” or “for every …”).");
     checks.push("Check that the sentence says exactly what you want to prove, including the quantities and result.");
-    if (targetBindingReady(item)) {
-      checks.push(state === "accepted"
-        ? "A saved receipt says Lean accepted the named theorem for the exact formal target. Compare that target with the sentence above."
-        : "An exact Lean target is present, but it is not recorded as Lean-accepted yet.");
+    if (state === "accepted") {
+      checks.push("A saved receipt says Lean accepted the named theorem for the exact formal target. Compare that target with the sentence above.");
+    } else if (targetBindingReady(item)) {
+      checks.push("An exact Lean target is present, but it is not recorded as Lean-accepted yet.");
     } else {
       checks.push("No exact Lean target has been supplied yet. An AI draft can propose one, but it is not a checked translation.");
     }
