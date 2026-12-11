@@ -144,6 +144,27 @@ test("pipeline maps checker identifiers to plain labels and details", async () =
   }
 });
 
+test("visitor checker label map covers known and unknown identifier forms", () => {
+  const window = {};
+  vm.runInNewContext(pipelineSource, { window, TextEncoder, crypto: require("node:crypto").webcrypto });
+  const examples = [
+    ["bounded-concrete-math", "exact computation"],
+    ["mathcase-bounded-concrete-math-v1", "exact computation"],
+    ["rational-arithmetic", "exact fraction arithmetic"],
+    ["mathcase-rational-arithmetic-v1", "exact fraction arithmetic"],
+    ["polynomial-derivative", "exact polynomial computation"],
+    ["mathcase-polynomial-derivative-v1", "exact polynomial computation"],
+    ["future-checker", "exact computation"],
+    ["mathcase-future-checker-v3", "exact computation"],
+    ["typed connector", "exact computation"],
+    ["", "exact computation"],
+  ];
+  for (const [identifier, label] of examples) {
+    assert.equal(window.MathCasePipeline.checkerLabel(identifier), label);
+    assert.doesNotMatch(label, /\b[a-z]+-[a-z-]+\b/u);
+  }
+});
+
 test("real engine decline categories keep unmatched and recognised wording distinct", () => {
   const { context, elements } = renderHarness();
   // These fields mirror the Python engine projection consumed by pipeline.js;
