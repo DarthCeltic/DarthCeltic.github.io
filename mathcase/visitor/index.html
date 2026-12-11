@@ -105,37 +105,6 @@
                 <ul id="pipeline-questions"></ul>
               </div>
             </details>
-            <details id="pipeline-lean-details" class="pipeline-lean pipeline-more">
-              <summary>Lean code and checking instructions</summary>
-              <p>Lean is a proof checker. MathCase wrote the answer as one exact Lean statement:</p>
-              <pre id="pipeline-target"></pre>
-              <div class="pipeline-actions">
-                <button id="pipeline-open-lean" class="primary" type="button">Check it in Lean</button>
-                <button id="pipeline-copy-source" class="secondary" type="button">Copy Lean code</button>
-              </div>
-              <ol class="pipeline-lean-steps">
-                <li>The free online Lean editor opens just below and receives this code.</li>
-                <li>Wait for it to finish loading. The first load can take a minute.</li>
-                <li>In the panel beside or below the code, open <strong>All Messages</strong>.</li>
-                <li><strong>It worked</strong> if nothing is underlined in red and a message lists the axioms it depends on, with no <code>sorryAx</code>.</li>
-              </ol>
-              <p class="pipeline-lean-fallback"><strong>If the online editor says “No connection”:</strong> the answer and draft are still saved here. Use <strong>Check with my Lean</strong> or copy the code into your own Lean project. The online editor only shows the code. The result comes from Lean's messages.</p>
-              <div class="pipeline-local">
-                <p class="pipeline-local-title">Have Lean on your computer? Get the verdict here automatically.</p>
-                <p>The online editor can't report back to this page, but your own Lean can. Run the <a href="lean-helper.py" download="mathcase-lean-helper.py">MathCase Lean helper</a> (one Python file), then:</p>
-                <button id="pipeline-local-check" class="secondary" type="button">Check with my Lean</button>
-                <p id="pipeline-local-status" class="pipeline-local-status" role="status" aria-live="polite"></p>
-                <details class="pipeline-local-setup">
-                  <summary>How to start the helper</summary>
-                  <ol>
-                    <li>Install Lean with <a href="https://lean-lang.org/install/" rel="noopener noreferrer" target="_blank">elan</a> if you don't have it.</li>
-                    <li>Make a Mathlib project once (about 5 GB): <code>lake new mathcase_check math</code>, then <code>cd mathcase_check</code> and <code>lake exe cache get</code>.</li>
-                    <li>Copy the downloaded <code>mathcase-lean-helper.py</code> into this project directory. Run <code>python mathcase-lean-helper.py --project .</code> there. Wait for <strong>MathCase Lean helper ready</strong> before checking on the board.</li>
-                  </ol>
-                  <p>The helper only listens on your own computer, only answers this board, and only accepts the arithmetic statement. It writes the Lean file itself, so this page never runs code on your machine. Your browser may ask to let this site reach apps on your device. Allow it to use the helper.</p>
-                </details>
-              </div>
-            </details>
             <details id="pipeline-technical-details" class="pipeline-more">
               <summary>Full explanation and technical details</summary>
               <p id="pipeline-teaching"></p>
@@ -149,6 +118,37 @@
               <pre id="pipeline-source"></pre>
               <p class="pipeline-more-label">How another tool can help</p>
               <p id="pipeline-ai-guidance" class="pipeline-events"></p>
+              <details id="pipeline-lean-details" class="pipeline-lean pipeline-more">
+                <summary>Lean code and checking instructions</summary>
+                <p>Lean is a proof checker. MathCase wrote the answer as one exact Lean statement:</p>
+                <pre id="pipeline-target"></pre>
+                <div class="pipeline-actions">
+                  <button id="pipeline-open-lean" class="primary" type="button">Check it in Lean</button>
+                  <button id="pipeline-copy-source" class="secondary" type="button">Copy Lean code</button>
+                </div>
+                <ol class="pipeline-lean-steps">
+                  <li>The free online Lean editor opens just below and receives this code.</li>
+                  <li>Wait for it to finish loading. The first load can take a minute.</li>
+                  <li>In the panel beside or below the code, open <strong>All Messages</strong>.</li>
+                  <li><strong>It worked</strong> if nothing is underlined in red and a message lists the axioms it depends on, with no <code>sorryAx</code>.</li>
+                </ol>
+                <p class="pipeline-lean-fallback"><strong>If the online editor says “No connection”:</strong> the answer and draft are still saved here. Use <strong>Check with my Lean</strong> or copy the code into your own Lean project. The online editor only shows the code. The result comes from Lean's messages.</p>
+                <div class="pipeline-local">
+                  <p class="pipeline-local-title">Have Lean on your computer? Get the verdict here automatically.</p>
+                  <p>The online editor can't report back to this page, but your own Lean can. Run the <a href="lean-helper.py" download="mathcase-lean-helper.py">MathCase Lean helper</a> (one Python file), then:</p>
+                  <button id="pipeline-local-check" class="secondary" type="button">Check with my Lean</button>
+                  <p id="pipeline-local-status" class="pipeline-local-status" role="status" aria-live="polite"></p>
+                  <details class="pipeline-local-setup">
+                    <summary>How to start the helper</summary>
+                    <ol>
+                      <li>Install Lean with <a href="https://lean-lang.org/install/" rel="noopener noreferrer" target="_blank">elan</a> if you don't have it.</li>
+                      <li>Make a Mathlib project once (about 5 GB): <code>lake new mathcase_check math</code>, then <code>cd mathcase_check</code> and <code>lake exe cache get</code>.</li>
+                      <li>Copy the downloaded <code>mathcase-lean-helper.py</code> into this project directory. Run <code>python mathcase-lean-helper.py --project .</code> there. Wait for <strong>MathCase Lean helper ready</strong> before checking on the board.</li>
+                    </ol>
+                    <p>The helper only listens on your own computer, only answers this board, and only accepts the arithmetic statement. It writes the Lean file itself, so this page never runs code on your machine. Your browser may ask to let this site reach apps on your device. Allow it to use the helper.</p>
+                  </details>
+                </div>
+              </details>
             </details>
             <details id="pipeline-continue-details" class="pipeline-more">
               <summary>Add a result or report a problem</summary>

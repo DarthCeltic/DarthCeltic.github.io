@@ -73,6 +73,10 @@ def run(browser, origin, width, height):
         board.on("pageerror", lambda error: errors.append(str(error)))
         board.goto(url)
         expect(board.locator("#fraction-verdict")).to_contain_text(label)
+        if z.endswith("0"):
+            expect(board.locator("#fraction-verdict")).to_contain_text("Both sides equal")
+        else:
+            expect(board.locator("#fraction-verdict")).to_contain_text("add up to")
         assert board.url == url
         expect(board.locator("#board-start")).to_be_hidden()
         expect(board.locator("#copy-fraction-link")).to_be_in_viewport()
@@ -85,13 +89,16 @@ def run(browser, origin, width, height):
         receipt["verdict"] = "IDENTITY_FALSE" if z.endswith("0") else "IDENTITY_VERIFIED"
         token = base64.urlsafe_b64encode(json.dumps(receipt).encode()).decode().rstrip("=")
         board.goto(origin + "/mathcase/visitor/#fraction-receipt=" + token)
-        expect(board.locator("#fraction-open-status")).to_contain_text("could not be verified")
+        expect(board.locator("#fraction-open-status")).to_contain_text("fingerprint does not match")
         expect(board.locator("#fraction-result")).to_be_hidden()
         guest.close()
         receipts.append(digest)
+    page.goto(origin + "/mathcase/visitor/#fraction-receipt=AAAA")
+    expect(page.locator("#fraction-open-status")).to_contain_text("The fraction receipt link is malformed.")
+    expect(page.locator("#fraction-result")).to_be_hidden()
     page.goto(origin + "/mathcase/visitor/")
     for question, answer in [
-        ("Is 91 prime?", "91 is not prime."),
+        ("Is 91 prime?", "91 is not prime"),
         ("What is 2 + 2?", "4"),
         ("A train travels 60 miles in 1.5 hours. What is its average speed?", "40 mph"),
         ("Every prime that divides n² divides n.", "divides its root"),

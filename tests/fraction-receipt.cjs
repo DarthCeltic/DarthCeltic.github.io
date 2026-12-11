@@ -3,7 +3,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
-const { readFileSync } = require("node:fs");
+const { readFileSync, readdirSync, statSync } = require("node:fs");
 const path = require("node:path");
 const { calculate, fragment, fromFragment, verify } = require("../mathcase/visitor/fraction-receipt.js");
 
@@ -32,6 +32,9 @@ test("board separates false inputs, damaged fingerprints, and unsupported receip
   await assert.rejects(verify(damaged), /fingerprint/);
   await assert.rejects(verify(makeReceipt(["40", "2094", "6575160\n"], "IDENTITY_VERIFIED")), /format/);
   assert.throws(() => fromFragment("#fraction-receipt=" + "A".repeat(2049)), /malformed/);
+  for (const token of ["AAAA", "bm90LWpzb24", ""]) {
+    assert.throws(() => fromFragment("#fraction-receipt=" + token), /malformed/);
+  }
 });
 
 test("activity creates portable MCP receipts and reduces unequal sums", async () => {
@@ -59,4 +62,44 @@ test("the work sample links replay its original and one-digit-changed fraction",
   assert.equal(original.receipt.verdict, "IDENTITY_VERIFIED");
   assert.equal(changed.receipt.verdict, "IDENTITY_FALSE");
   assert.equal(BigInt(changed.left) - BigInt(changed.right), 2n);
+});
+
+test("the trust page prints the complete generated receipt fingerprint", () => {
+  const expected = "894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02";
+  const page = readFileSync(path.join(__dirname, "../mathcase/why-trust.html"), "utf8");
+  const matches = [...page.matchAll(/Receipt SHA-256:\s*<code>([^<]+)<\/code>/g)];
+  assert.equal(matches.length, 1);
+  assert.match(matches[0][1], /^[0-9a-f]{64}$/);
+  assert.equal(matches[0][1], expected);
+});
+
+test("every fraction receipt link on every public MathCase page declares and meets its expectation", async () => {
+  const root = path.join(__dirname, "../mathcase");
+  const htmlFiles = [];
+  function walk(directory) {
+    for (const name of readdirSync(directory)) {
+      const file = path.join(directory, name);
+      if (statSync(file).isDirectory()) walk(file);
+      else if (name.endsWith(".html")) htmlFiles.push(file);
+    }
+  }
+  walk(root);
+  let found = 0;
+  for (const file of htmlFiles) {
+    const page = readFileSync(file, "utf8");
+    for (const match of page.matchAll(/<a\b[^>]*href="(?:[^\"]*\/)?#fraction-receipt=([^\"]+)"[^>]*>/g)) {
+      found += 1;
+      const tag = match[0];
+      const expected = tag.match(/\bdata-expect="(verified|refused|false)"/);
+      assert.ok(expected, `${file} receipt link must declare data-expect`);
+      const value = fromFragment("#fraction-receipt=" + match[1]);
+      if (expected[1] === "refused") {
+        await assert.rejects(verify(value), /fingerprint does not match/);
+      } else {
+        const result = await verify(value);
+        assert.equal(result.receipt.verdict, expected[1] === "verified" ? "IDENTITY_VERIFIED" : "IDENTITY_FALSE");
+      }
+    }
+  }
+  assert.equal(found, 4);
 });

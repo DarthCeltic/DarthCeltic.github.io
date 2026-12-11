@@ -46,7 +46,8 @@ def run(browser, origin, width, height):
     question.press("Control+Enter")
     expect(page.locator("#pipeline-answer-headline")).to_contain_text("4")
     folds = page.locator(".pipeline-columns > details")
-    expect(folds).to_have_count(4)
+    expect(folds).to_have_count(3)
+    expect(page.locator("#pipeline-technical-details #pipeline-lean-details")).to_have_count(1)
     expect(page.locator(".pipeline-columns > [open]")).to_have_count(0)
     first, second = folds.evaluate_all("""panels => panels.slice(0, 2).map(panel => {
         const {x, y} = panel.getBoundingClientRect();
