@@ -42,14 +42,14 @@
   <main class="home-width">
     <section class="sc-hero" aria-labelledby="hero-heading">
       <div class="sc-hero-copy">
-        <p class="home-kicker">MathCase · Interactive math workbench</p>
+        <p class="home-kicker">MathCase · Interactive math board</p>
         <h1 id="hero-heading">Check a math claim. <em>See why it holds.</em></h1>
         <p class="sc-lede">MathCase checks a math question with exact arithmetic or a saved proof and gives you a receipt someone else can check again.</p>
         <div class="sc-actions">
           <a class="sc-button sc-button-primary" href="visitor/#board">Try the board <span aria-hidden="true">→</span></a>
           <a class="sc-button" href="connect/">Add MathCase to your chat</a>
         </div>
-        <p class="sc-secondary-actions"><a href="results-index.html#recent-title">Browse results</a> · <a href="scoreboard.html">See the plain-question baseline</a></p>
+        <p class="sc-secondary-actions"><a href="results-index.html#recent-title">Browse results</a> · <a href="scoreboard.html">See the plain-question baseline</a> · <a href="why-trust.html">Why trust MathCase?</a></p>
         <p class="sc-consent-link"><a href="provider-consent.html">Review hosting, data, and optional AI service costs →</a> <span>No AI service is called until you explicitly confirm a disclosure.</span></p>
         <p class="byline"><span class="byline-links"><a href="/#contact">Work with Ryan</a> · <a href="about.html">What Ryan built</a> · <a href="https://github.com/DarthCeltic/MathCase">Open source on GitHub</a> · <a href="api/">Data and saved-check routes</a></span> </p>
         <details id="judge-guide" class="judge-disclosure judge-disclosure-front">
@@ -70,14 +70,27 @@
           <div><dt>Model</dt><dd>NVIDIA Nemotron 3.5 Lightning · via Nebius Token Factory</dd></div>
           <div class="sc-row-fail"><dt>Attempt 1</dt><dd>Lean rejected this attempt</dd></div>
           <div class="sc-row-pass"><dt>Attempt 2</dt><dd>Lean accepted this attempt</dd></div>
-          <div><dt>Axioms</dt><dd><code>propext</code> <code>Classical.choice</code> <code>Quot.sound</code> · no <code>sorry</code></dd></div>
-          <div><dt>Checker</dt><dd>Lean 4.33.1</dd></div>
+          <div><dt>Relies on</dt><dd>Only Lean’s three standard built-in assumptions, and no unfinished steps.
+            <details class="sc-tech"><summary>Technical details</summary><p><code>propext</code> <code>Classical.choice</code> <code>Quot.sound</code> · no <code>sorry</code></p></details></dd></div>
+          <div><dt>Checker</dt><dd>Lean, a proof-checking program (version 4.33.1)</dd></div>
           <div><dt>Reused in</dt><dd>A proof that √2 is irrational</dd></div>
 
         </dl>
-        <a class="sc-receipt-open" data-case-desk-launch="hero-prime-divisibility-r1" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Open the public Case Desk <span aria-hidden="true">→</span></a>
-        <p class="byline">Read selected saved cases here. The full Case Desk workspace runs locally.</p>
+        <a class="sc-receipt-open" data-case-desk-launch="hero-prime-divisibility-r1" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Open the saved case reader <span aria-hidden="true">→</span></a>
+        <p class="byline">Read selected saved cases here. The full workspace runs locally.</p>
       </aside>
+    </section>
+
+    <section class="home-section sc-can-do" id="can-do" aria-labelledby="can-do-heading">
+      <h2 id="can-do-heading">What you can do here</h2>
+      <ul class="sc-can-do-list">
+        <li><a href="visitor/#board">Check a question on the board</a> <span>Type a math question and get an exact answer.</span></li>
+        <li><a href="tools.html#fraction-identity">Check fractions with a receipt</a> <span>Add fractions and keep a record anyone can check again.</span></li>
+        <li><a href="visitor/?starter=counterexample#case-title">Check an answer with Lean</a> <span>Write a claim and have the Lean proof checker test it.</span></li>
+        <li><a href="visitor/#library-heading">Save and reopen your questions</a> <span>The board keeps them in this browser, grouped by kind.</span></li>
+        <li><a href="coverage.html">See what MathCase covers</a> <span>The kinds of question it can check, and the limits.</span></li>
+        <li><a href="connect/">Use it from your AI chat</a> <span>Add MathCase to an AI chat app that supports connectors.</span></li>
+      </ul>
     </section>
 
     <section class="home-section sc-exchange" id="exchange" aria-labelledby="exchange-heading">
@@ -90,7 +103,7 @@
         </li>
         <li class="sc-turn sc-relay">
           <span class="sc-who">MathCase → AI</span>
-          <p>The first request includes the statement, the Mathlib lemma’s signature and a proof hint that applies the lemma using both assumptions. <a href="https://github.com/DarthCeltic/MathCase/blob/839fdde23132312bf064f407a1caea774bf77b74/docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/calls/provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json">Read the saved request on GitHub</a>.</p>
+          <p>The first request includes the statement, the statement of a known result from Lean’s Mathlib library and a proof hint that applies the lemma using both assumptions. <a href="https://github.com/DarthCeltic/MathCase/blob/839fdde23132312bf064f407a1caea774bf77b74/docs/portable-hero/evidence/proofdesk-ui-hero-prime-divisibility-r1-20261028T152753Z-8d06f9d0e04b/calls/provider-call-03fc4531d62acfb94a871d921ad5bc67.request.json">Read the saved request on GitHub</a>.</p>
           <pre><code>∀ (p n : ℕ), p.Prime → p ∣ n ^ 2 → p ∣ n</code></pre>
         </li>
         <li class="sc-turn sc-ai">
@@ -99,10 +112,12 @@
         </li>
         <li class="sc-turn sc-lean sc-fail">
           <span class="sc-who">Lean rejects this attempt</span>
-          <pre><code>Application type mismatch: the argument h
+          <p class="sc-plain"><strong>In plain words:</strong> the right lemma, but the AI handed it the divisibility fact where it needed proof that <i>p</i> is prime.</p>
+          <details class="sc-tech"><summary>Technical details: Lean’s exact message</summary>
+            <pre><code>Application type mismatch: the argument h
 has type p ∣ n ^ 2 but is expected to have
 type Nat.Prime ?m</code></pre>
-          <p class="sc-plain"><strong>In plain words:</strong> the right lemma, but the AI handed it the divisibility fact where it needed proof that <i>p</i> is prime.</p>
+          </details>
         </li>
         <li class="sc-turn sc-relay">
           <span class="sc-who">MathCase → AI</span>
@@ -114,7 +129,7 @@ type Nat.Prime ?m</code></pre>
         </li>
         <li class="sc-turn sc-lean sc-pass">
           <span class="sc-who">Lean accepts this attempt</span>
-          <p>The proof compiles. The axiom audit shows only Lean's three standard axioms, and no <code>sorry</code>.</p>
+          <p>The proof compiles. Lean’s audit shows it relies only on Lean’s three standard built-in assumptions and has no unfinished steps.</p>
         </li>
         <li class="sc-turn sc-you">
           <span class="sc-who">Why it's true</span>

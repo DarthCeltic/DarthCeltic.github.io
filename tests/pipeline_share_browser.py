@@ -71,7 +71,7 @@ def run(browser, origin, width, height, blocked):
     opened(first, a, 1 if blocked else 2)
     page.goto(second)
     opened(second, b, 2)
-    page.get_by_role("button", name="New claim", exact=True).click()
+    page.get_by_role("button", name="New question", exact=True).click()
     expect(claim).to_have_value("")
     assert page.url.endswith("#board")
     assert not errors, errors

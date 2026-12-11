@@ -15,7 +15,7 @@ def run(browser, origin, width, height):
     page = context.new_page()
     page.goto(origin + "/mathcase/visitor/#board", wait_until="networkidle")
     question = page.locator("#pipeline-claim")
-    new_claim = page.get_by_role("button", name="New claim", exact=True)
+    new_claim = page.get_by_role("button", name="New question", exact=True)
     new_claim.tap() if mobile else new_claim.click()
     expect(question).to_be_focused()
     if mobile:

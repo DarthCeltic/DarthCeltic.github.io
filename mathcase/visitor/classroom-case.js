@@ -24,11 +24,11 @@
 
   function teacherCaseImportError(error) {
     if (error?.message === "file-too-large") return "This file is over the 4 MiB limit. Export a smaller case packet.";
-    if (error?.message === "unsupported-case-version") return "This is not a saved case packet. Choose a file exported with “Save the whole claim” (v1 or v2).";
-    if (error?.message === "case-fields") return "This case is missing its plain statement or exact Lean target. Re-export the full claim from the workbench.";
-    if (error?.message === "case-field-too-large") return "A case field is too large to import. Shorten it in the workbench and export again.";
-    if (error instanceof SyntaxError || error?.name === "TypeError") return "This file is not valid UTF-8 JSON. Export the case again from the workbench.";
-    return "Could not read this case file. Choose a MathCase “Save the whole claim” JSON export.";
+    if (error?.message === "unsupported-case-version") return "This is not a saved case packet. Choose a file exported with “Save the whole question” (v1 or v2).";
+    if (error?.message === "case-fields") return "This case is missing its plain statement or exact Lean target. Re-export the full question from the board.";
+    if (error?.message === "case-field-too-large") return "A case field is too large to import. Shorten it on the board and export again.";
+    if (error instanceof SyntaxError || error?.name === "TypeError") return "This file is not valid UTF-8 JSON. Export the case again from the board.";
+    return "Could not read this case file. Choose a MathCase “Save the whole question” JSON export.";
   }
 
   function packetImportError(error, expectedLabel, expectedSchema, nextAction) {

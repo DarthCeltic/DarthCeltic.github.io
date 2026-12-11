@@ -1735,7 +1735,7 @@ elements["run-lean"].addEventListener("click", () => {
   elements["live-panel"].querySelector("summary").focus();
 });
 elements["retry-lean"].addEventListener("click", () => {
-  loadEditor("Reloading the online editor from the code currently in this workbench…");
+  loadEditor("Reloading the online editor from the code currently on this board…");
 });
 elements["open-lean-tab"].addEventListener("click", () => {
   window.open(editorUrl(), "_blank", "noopener,noreferrer");

@@ -242,8 +242,8 @@ class PublicReadingTests(unittest.TestCase):
         self.assertIn('href="/#contact">Work with Ryan', hero)
         self.assertIn('id="case-desk"', hero)
         self.assertIn('href="reader.html?scope=public#case/hero-prime-divisibility-r1"', hero)
-        self.assertIn("Open the public Case Desk", hero)
-        self.assertIn("The full Case Desk workspace runs locally", hero)
+        self.assertIn("Open the saved case reader", hero)
+        self.assertIn("The full workspace runs locally", hero)
 
     def test_prime_exchange_describes_the_hint_in_the_saved_first_request(self):
         root = Path(__file__).resolve().parents[1] / "mathcase"

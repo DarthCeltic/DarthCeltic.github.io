@@ -169,6 +169,13 @@
   .home-header nav a, .home-header summary { font-size: .68rem; }
 }
 .sc-secondary-actions { margin: 1.1rem 0 0; line-height: 1.8; }
+.sc-tech { margin: .4rem 0 0; font-size: .86rem; }
+.sc-tech summary { cursor: pointer; color: #f1d3aa; }
+.sc-tech p, .sc-tech pre { margin: .4rem 0 0; }
+.sc-can-do-list { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .65rem 1.6rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.sc-can-do-list li { display: grid; gap: .15rem; }
+.sc-can-do-list a { font-weight: 700; }
+.sc-can-do-list span { color: #becac0; font-size: .92rem; line-height: 1.45; }
 .sc-consent-link { margin: .9rem 0 0; color: #a9bcb1; font-size: .86rem; line-height: 1.6; }
 .sc-consent-link span { display: block; margin-top: .15rem; }
 .sc-consent-link a { color: #ffd1a0; text-underline-offset: .2em; }
@@ -191,4 +198,7 @@
   .table-wrap td:nth-child(3)::before { content: "Example"; }
   .table-wrap td:nth-child(4)::before { content: "How it is checked"; }
   .table-wrap td:nth-child(5)::before { content: "Boundary"; }
+}
+@media (max-width: 45rem) {
+  .home-header .brand, .home-header nav a, .home-header nav summary, .home-footer a, footer nav a { display: inline-flex; align-items: center; min-height: 2.5rem; }
 }

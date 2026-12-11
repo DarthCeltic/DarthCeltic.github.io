@@ -61,7 +61,7 @@ byId("case-file").addEventListener("change", async () => {
     byId("case-hash").textContent = await sha256(packet.formal_target);
     message("case-status", "Loaded locally: " + packet.title + ". The exact declaration is ready for comparison.");
   } catch {
-    message("case-status", "Could not load this full case packet. Export it from the MathCase workbench; files over 16 MiB are refused.", true);
+    message("case-status", "Could not load this full case packet. Export it from the MathCase board; files over 16 MiB are refused.", true);
   } finally {
     byId("case-file").value = "";
   }

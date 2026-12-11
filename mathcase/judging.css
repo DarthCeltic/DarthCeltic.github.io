@@ -396,3 +396,7 @@ h1,h2,h3,p { margin-top:0; }
   align-items: center;
   min-height: 1.5rem;
 }
+@media (max-width: 660px) {
+  :is(.case-actions, .subject-links, .record-links, .results-nav, .frontier-links, .site-footer nav) > a { min-height: 2.5rem; }
+  .site-header nav > a, .site-header nav summary, .site-header nav .nav-more-links a { display: flex; align-items: center; min-height: 2.5rem; }
+}

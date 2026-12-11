@@ -35,13 +35,13 @@
       <a class="desk-link" href="../reader.html?scope=public#case/hero-prime-divisibility-r1">Read a saved proof <span aria-hidden="true">→</span></a>
     </div>
   </header>
-  <noscript><p>Enable JavaScript to check a receipt again or save a claim on this board. You can still <a href="lesson.html">read the prime-divisibility lesson</a> or <a href="../work.html">browse the research results</a>.</p></noscript>
+  <noscript><p>Enable JavaScript to check a receipt again or save a question on this board. You can still <a href="lesson.html">read the prime-divisibility lesson</a> or <a href="../work.html">browse the research results</a>.</p></noscript>
   <main class="desk">
     <article class="sheet" id="board" aria-labelledby="board-title" tabindex="-1">
       <header class="board-heading">
         <h1 id="board-title">Your board</h1>
         <div class="board-heading-actions">
-          <button class="new-case" id="new-case" type="button">New claim</button>
+          <button class="new-case" id="new-case" type="button">New question</button>
           <div class="board-view-switch" role="group" aria-label="Board appearance" data-board-view-switch hidden>
             <button type="button" data-board-mode="chalkboard" aria-pressed="false">Chalkboard</button>
             <button type="button" data-board-mode="whiteboard" aria-pressed="false">Whiteboard</button>
@@ -180,7 +180,7 @@
           <details class="board-start-more">
             <summary>More ways to begin</summary>
             <button class="text-action" id="start-formalize" type="button">Prepare a draft request</button>
-            <button class="text-action" id="start-new-case" type="button">Start a new claim</button>
+            <button class="text-action" id="start-new-case" type="button">Start a new question</button>
           </details>
         </div>
       </section>
@@ -188,7 +188,7 @@
         <summary>Want to prove something? Open the proof workspace</summary>
       <div class="paper board-surface">
         <div class="label-row">
-          <label for="case-title">Short name for this claim</label>
+          <label for="case-title">Short name for this question</label>
           <span class="save-state" id="save-state" role="status"></span>
         </div>
         <input class="title-input" type="text" id="case-title" autocomplete="off" placeholder="Untitled case">
@@ -198,9 +198,9 @@
         <textarea class="statement working-notes" id="working-notes" rows="3" maxlength="40000" placeholder="Try an example or write your next step."></textarea>
       </div>
       </details>
-      <div class="board-files" aria-label="Claim files">
-        <button class="secondary" id="export-case" type="button">Save the whole claim</button>
-        <button class="secondary" id="import-case" type="button">Open a saved claim</button>
+      <div class="board-files" aria-label="Question files">
+        <button class="secondary" id="export-case" type="button">Save the whole question</button>
+        <button class="secondary" id="import-case" type="button">Open a saved question</button>
         <button class="secondary" id="import-fraction" type="button">Open a fraction receipt</button>
         <a href="#library-heading">My questions</a>
         <input type="file" accept=".json,application/json" id="case-file" hidden>
@@ -285,7 +285,7 @@
             <summary>Lean editor</summary>
             <div class="live-head">
               <div>
-                <p>Lean runs in a separate hosted editor. When it connects, read the editor's Messages panel and use its Run control if it appears. Copy any edits back into this workbench before reloading so your saved draft keeps them.</p>
+                <p>Lean runs in a separate hosted editor. When it connects, read the editor's Messages panel and use its Run control if it appears. Copy any edits back into this board before reloading so your saved draft keeps them.</p>
             <p class="check-disclosure">If the editor says “No connection to Lean” or “Updating…” does not finish, the hosted service did not check your proof. Lean has not checked your proof. MathCase cannot reconnect that remote worker or read its internal status. Copy edits made inside the editor into the proof source above, then use “Reload hosted editor from draft” or open the same draft in a new tab. If you need a saved, verifiable result, try the fixed local check below: <a href="#local-check">Check locally and save a receipt</a>. The online editor’s output is not saved here; import a receipt from the local check to record the result.</p>
                 <p id="live-connection-status" class="feedback" role="status" aria-live="polite"></p>
               </div>
@@ -302,7 +302,7 @@
             <p><strong>Download this Lean check</strong> saves your original question, the board's interpretation, and the actual Lean source and proposition accepted on your computer. If Lean disproved the claim, the packet contains the negated proposition. Review the question, its interpretation, and the source before checking a shared packet again.</p>
             <p>From a <a href="https://github.com/DarthCeltic/MathCase">MathCase checkout</a> with a prepared Lean 4.33.1 Mathlib project, check the downloaded file again and save a new receipt:</p>
             <pre><code>python scripts/check_visitor_case.py --case-packet MathCaseLeanCheck.mathcase.json --lake-project PATH_TO_MATHLIB_PROJECT --receipt lean-replay.json</code></pre>
-            <p>Choose <strong>Save the whole claim</strong> to download a packet with the plain claim, exact proposition, theorem name, and Lean source. Place it in the MathCase checkout and run the command below. The starter uses Lean Core. For sources importing Mathlib, use an already prepared Lean 4.33.1 project and add <code>--lake-project PATH</code>; this command does not fetch packages.</p>
+            <p>Choose <strong>Save the whole question</strong> to download a packet with the plain claim, exact proposition, theorem name, and Lean source. Place it in the MathCase checkout and run the command below. The starter uses Lean Core. For sources importing Mathlib, use an already prepared Lean 4.33.1 project and add <code>--lake-project PATH</code>; this command does not fetch packages.</p>
             <p>A <a href="https://codespaces.new/DarthCeltic/MathCase?quickstart=1" target="_blank" rel="noopener noreferrer">MathCase Codespace</a> can install the fixed Lean Core toolchain; Mathlib is not included by default.</p>
             <pre><code id="check-command"></code></pre>
             <p>Load the receipt to see whether its claim, proposition, theorem name, and proof code match this draft. The fingerprints identify the saved content. MathCase does not sign visitor receipts.</p>
@@ -371,6 +371,6 @@
   <p>If the board does not load, nothing has been checked. The diagnostics page says what to try.</p>
   <a href="../diagnostics.html#browser-engine">Open support and diagnostics</a>
 </details>
-<footer class="board-footer"><nav aria-label="Footer"><a href="../archive/">Archive</a></nav></footer>
+<footer class="board-footer"><nav aria-label="Footer"><a href="../why-trust.html">Why trust MathCase?</a> <a href="../archive/">Archive</a></nav></footer>
 </body>
 </html>
