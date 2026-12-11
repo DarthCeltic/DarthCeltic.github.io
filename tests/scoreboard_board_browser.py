@@ -24,6 +24,29 @@ from playwright.sync_api import expect, sync_playwright
 
 PAGES_ROOT = Path(__file__).resolve().parents[1]
 
+STRANGER_CASES = (
+    ("exact arithmetic", "What is 2 + 2?", "2 + 2 = 4"),
+    ("prime check", "Is 91 prime?", "False — 91 is not prime"),
+    ("percentage", "What is 15% of 80?", "15% of 80 = 12"),
+    ("factorial", "What is 12 factorial?", "12! = 479001600"),
+    ("fraction identity", "What is 3/4 + 1/6?", "3/4 + 1/6 = 11/12"),
+    (
+        "cited result",
+        "Is 1000000000000000000000000000057 prime?",
+        "True — 1000000000000000000000000000057 is prime. MathCase ran Miller's test for every prime base up to 9610; that test is exact because GRH for Dirichlet L-functions is proved (certified November 21, 2026; see riemann-source-audit-v1). Rests on: the certified Riemann proof. The step from GRH to this test is Bach 1990, a published proof that MathCase has not replayed.",
+    ),
+    (
+        "recognised decline",
+        "Check a right-triangle midpoint",
+        "I recognise a triangle-midpoint question, but I need the three integer-coordinate points before the typed checker can run.",
+    ),
+    (
+        "open problem",
+        "Is every even number greater than 2 the sum of two primes?",
+        "Goldbach's conjecture remains open; a bounded search is evidence up to N, not a proof.",
+    ),
+)
+
 
 class SourceHandler(SimpleHTTPRequestHandler):
     source_root: Path | None = None
@@ -317,6 +340,60 @@ def run(browser, origin: str, source_root: Path | None, report: dict, host_endpo
     }
 
 
+def run_stranger_profile(
+    browser,
+    origin: str,
+    source_root: Path | None,
+    width: int,
+    height: int,
+    raw_source: bool,
+) -> dict:
+    """Run eight representative states in a fresh profile at one viewport."""
+    mobile = width < 600
+    context = browser.new_context(
+        viewport={"width": width, "height": height},
+        is_mobile=mobile,
+        has_touch=mobile,
+    )
+    page = context.new_page()
+    console_errors: list[str] = []
+    uncaught_exceptions: list[str] = []
+    page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
+    page.on("pageerror", lambda error: uncaught_exceptions.append(str(error)))
+    if not raw_source:
+        assert source_root is not None
+        page.add_init_script(
+            f"window.MATHCASE_BROWSER_SOURCE_ROOT = {json.dumps(origin + '/browser-source')};"
+            f"window.MATHCASE_BROWSER_SOURCE_REVISION = {json.dumps('local-' + source_root.name)};"
+        )
+    page.goto(origin + "/mathcase/visitor/#board", wait_until="networkidle")
+    expect(page.locator("#pipeline-claim")).to_be_visible()
+    question = page.locator("#pipeline-claim")
+    run_button = page.locator("#pipeline-run")
+    headline = page.locator("#pipeline-answer-headline")
+    rows = []
+    for kind, prompt, expected in STRANGER_CASES:
+        question.fill(prompt)
+        run_button.click()
+        page.wait_for_function(
+            """(prompt) => window.__MATHCASE_LAST_PIPELINE &&
+               window.__MATHCASE_LAST_PIPELINE.claim === prompt &&
+               window.__MATHCASE_LAST_PIPELINE.status !== 'LOADING'""",
+            arg=prompt,
+            timeout=180_000,
+        )
+        actual = headline.inner_text().strip()
+        assert actual == expected, f"{kind}: expected {expected!r} in {actual!r}"
+        rows.append({"kind": kind, "question": prompt, "answer": actual, "expected": expected})
+    context.close()
+    return {
+        "viewport": {"width": width, "height": height},
+        "rows": rows,
+        "console_errors": console_errors,
+        "uncaught_exceptions": uncaught_exceptions,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-root", default=os.environ.get("MATHCASE_SOURCE_ROOT"))
@@ -337,6 +414,10 @@ def main() -> int:
         browser = playwright.chromium.launch(channel="chrome")
         try:
             result = run(browser, origin, source_root, report, args.host_endpoint, args.raw_source)
+            result["stranger_profiles"] = [
+                run_stranger_profile(browser, origin, source_root, width, height, args.raw_source)
+                for width, height in ((375, 812), (1280, 900))
+            ]
         finally:
             browser.close()
     if args.out:
@@ -354,11 +435,29 @@ def main() -> int:
         "worked_out_nonempty": sum(row["worked_out_nonempty"] for row in result["board"]),
         "cold_load": result.get("cold_load"),
         "out": str(args.out) if args.out else None,
+        "stranger_profiles": [
+            {
+                "viewport": profile["viewport"],
+                "states": len(profile["rows"]),
+                "console_errors": len(profile["console_errors"]),
+                "uncaught_exceptions": len(profile["uncaught_exceptions"]),
+            }
+            for profile in result["stranger_profiles"]
+        ],
     }, indent=2))
+    stranger_rows = [profile["rows"] for profile in result["stranger_profiles"]]
+    stranger_errors = [
+        error
+        for profile in result["stranger_profiles"]
+        for error in profile["console_errors"] + profile["uncaught_exceptions"]
+    ]
     return 0 if (
         all(row["matches_source"] and row["matches_visible_answer"] and row["status_line_expected"] and row["worked_out_nonempty"] for row in result["board"])
         and not result.get("console_errors")
         and not result.get("uncaught_exceptions")
+        and all(len(rows) == len(STRANGER_CASES) for rows in stranger_rows)
+        and stranger_rows[0] == stranger_rows[1]
+        and not stranger_errors
     ) else 1
 
 
