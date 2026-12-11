@@ -630,7 +630,7 @@ function renderPipeline(state) {
   elements["pipeline-answer-headline"].textContent = answerHeadline;
   if (elements["pipeline-answer-note"]) {
     const answerNote = hasReceipt
-      ? `Checked: ${state.checkedBy || "registered checker"}. Not checked: a Lean kernel proof for this statement yet.`
+      ? `Checked: ${window.MathCasePipeline.checkerLabel(state.checkedBy)}. Not checked: a Lean kernel proof for this statement yet.`
       : state.status === "ENGINE_UNAVAILABLE"
         ? "Nothing was checked because the browser engine is unavailable."
         : unmatchedQuestion
@@ -973,8 +973,8 @@ async function startLocalPipeline() {
     if (activeId !== startingCase || elements["pipeline-claim"].value.trim() !== claim) return;
     // Keep each problem in its own claim so an example or earlier work is never overwritten.
     let destination = active();
-    const reusable = destination && !isImportedPipeline(destination.pipeline) && (destination.pipeline
-      || (!destination.statement.trim() && !destination.source.trim()));
+    const reusable = destination && !destination.pipeline && !isImportedPipeline(destination.pipeline)
+      && !destination.statement.trim() && !destination.source.trim();
     if (!reusable) {
       destination = newCase();
       save(destination);

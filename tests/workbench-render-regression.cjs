@@ -8,6 +8,10 @@ const source = fs.readFileSync(
   path.join(__dirname, "..", "mathcase", "visitor", "workbench.js"),
   "utf8",
 );
+const pipelineSource = fs.readFileSync(
+  path.join(__dirname, "..", "mathcase", "visitor", "pipeline.js"),
+  "utf8",
+);
 
 function makeNode() {
   return {
@@ -40,7 +44,7 @@ function renderHarness() {
   const document = { createElement: makeNode, activeElement: null };
   const window = {
     __MATHCASE_LAST_PIPELINE: null,
-    MathCasePipeline: { topicFromClaim: () => ({}) },
+    MathCasePipeline: { topicFromClaim: () => ({}), checkerLabel: () => "exact computation" },
   };
   const context = {
     elements,
@@ -81,7 +85,7 @@ test("workbench renderPipeline handles checked and declined states without throw
     browserEngine: { status: "READY", check_ms: 2 },
   }));
   assert.equal(elements["pipeline-answer-headline"].textContent, "2 + 2 = 4");
-  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: bounded-concrete-math. Not checked: a Lean kernel proof for this statement yet.");
+  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: exact computation. Not checked: a Lean kernel proof for this statement yet.");
   assert.doesNotThrow(() => context.renderPipeline({
     claim: "What is the derivative of x^3?",
     status: "NEEDS_FORMALIZATION_REVIEW",
@@ -102,7 +106,7 @@ test("workbench renderPipeline handles checked and declined states without throw
   assert.notEqual(elements["pipeline-breakdown"].textContent, "");
 });
 
-test("checked note names the checker for non-arithmetic receipts", () => {
+test("checked note uses plain visitor wording for checker names", () => {
   const { context, elements } = renderHarness();
   assert.doesNotThrow(() => context.renderPipeline({
     claim: "What is the derivative of x^3?",
@@ -116,7 +120,28 @@ test("checked note names the checker for non-arithmetic receipts", () => {
     problemCategory: "Calculus",
     browserEngine: { status: "READY", check_ms: 2 },
   }));
-  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: polynomial-derivative. Not checked: a Lean kernel proof for this statement yet.");
+  assert.equal(elements["pipeline-answer-note"].textContent, "Checked: exact computation. Not checked: a Lean kernel proof for this statement yet.");
+  assert.doesNotMatch(elements["pipeline-answer-note"].textContent, /\b[a-z]+-[a-z-]+\b/u);
+});
+
+test("pipeline maps checker identifiers to plain labels and details", async () => {
+  const cases = [
+    ["bounded-concrete-math", "mathcase-bounded-concrete-math-v1", "exact computation"],
+    ["rational-arithmetic", "mathcase-rational-arithmetic-v1", "exact fraction arithmetic"],
+    ["polynomial-derivative", "mathcase-polynomial-derivative-v1", "exact polynomial computation"],
+  ];
+  for (const [caseId, schema, label] of cases) {
+    const window = { MathCasePyodide: { startPipeline: async () => ({
+      data: { pipeline: {}, receipt: { schema, case_id: caseId },
+        pipeline: { formalization: { native_receipt: { schema, case_id: caseId, receipt_sha256: "a".repeat(64) }, native_case_id: caseId } } },
+      browser_engine: { status: "READY" },
+    }) } };
+    vm.runInNewContext(pipelineSource, { window, TextEncoder, crypto: require("node:crypto").webcrypto });
+    const state = await window.MathCasePipeline.start("Is 91 prime?");
+    assert.equal(state.checkedBy, label);
+    assert.equal(Array.from(state.answer.rows.at(-1)).join("|"), `Method|${label}`);
+    assert.doesNotMatch(`${state.checkedBy} ${state.answer.rows.flat().join(" ")}`, /\b[a-z]+-[a-z-]+\b/u);
+  }
 });
 
 test("real engine decline categories keep unmatched and recognised wording distinct", () => {
