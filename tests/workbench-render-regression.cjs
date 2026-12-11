@@ -174,3 +174,22 @@ test("real engine decline categories keep unmatched and recognised wording disti
   assert.equal(elements["pipeline-answer-note"].textContent, "I recognised a word problem but cannot check it without the on-hand count.");
   assert.equal(elements["pipeline-answer-help"].hidden, true);
 });
+
+test("a decline sentence is not repeated in the answer note", () => {
+  const { context, elements } = renderHarness();
+  const sentence = "I could not identify the mathematical kind and exact result from this wording, so I did not run a checker.";
+  context.renderPipeline({
+    claim: "Is every even number from 4 to 100 a sum of two primes?",
+    status: "NEEDS_FORMALIZATION_REVIEW",
+    deterministicVerdict: "NOT_INTERPRETED",
+    answer: { headline: sentence, rows: [] },
+    teaching: sentence,
+    breakdown: [sentence],
+    problemCategory: "number theory",
+    claimSha256: "g".repeat(64),
+    events: [],
+    browserEngine: { status: "READY" },
+  });
+  assert.equal(elements["pipeline-answer-headline"].textContent, sentence);
+  assert.equal(elements["pipeline-answer-note"].textContent, "");
+});

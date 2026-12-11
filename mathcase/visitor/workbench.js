@@ -624,17 +624,19 @@ function renderPipeline(state) {
   // A decline that carries its own plain-words reason (for example units that cannot be converted) keeps that reason as the headline.
   const unmatchedQuestion = declinedWithoutTarget && !state.plainAnswer &&
     (!state.problemCategory || state.problemCategory === "unmatched question");
-  elements["pipeline-answer-headline"].textContent = unmatchedQuestion
+  const answerHeadline = unmatchedQuestion
     ? "I can't check this one yet"
     : answer.headline;
+  elements["pipeline-answer-headline"].textContent = answerHeadline;
   if (elements["pipeline-answer-note"]) {
-    elements["pipeline-answer-note"].textContent = hasReceipt
+    const answerNote = hasReceipt
       ? `Checked: ${state.checkedBy || "registered checker"}. Not checked: a Lean kernel proof for this statement yet.`
       : state.status === "ENGINE_UNAVAILABLE"
         ? "Nothing was checked because the browser engine is unavailable."
         : unmatchedQuestion
           ? "I couldn't tell what kind of math question this is, so nothing was checked."
           : (state.teaching || "MathCase recognised this kind of question, but it cannot check it yet.");
+    elements["pipeline-answer-note"].textContent = answerNote === answerHeadline ? "" : answerNote;
   }
   if (elements["pipeline-answer-help"]) {
     elements["pipeline-answer-help"].hidden = !unmatchedQuestion;
