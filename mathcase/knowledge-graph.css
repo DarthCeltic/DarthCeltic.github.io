@@ -1,8 +1,9 @@
 .proof-library { max-width: 1080px; }
 .library-intro, .library-panel { margin: 24px 0; }
 .library-intro h1 { max-width: 24ch; }
-.plain-example { padding: 16px 18px; border-left: 4px solid #d79533; background: #fff8eb; border-radius: 8px; line-height: 1.65; }
+.plain-example { padding: 16px 18px; border-left: 4px solid #d79533; background: #fff8eb; border-radius: 8px; line-height: 1.65; color: #1d2a33; }
 .scope-note { color: #475467; }
+.library-intro .scope-note { color: #d0dbe2; }
 .library-panel { padding: clamp(18px, 3vw, 30px); background: #fff; border: 1px solid #d7e0e7; border-radius: 16px; box-shadow: 0 12px 30px rgba(18, 42, 58, .07); }
 .library-panel h2 { margin-top: 0; }
 .library-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }

@@ -69,7 +69,7 @@ function newCase(title = "", statement = "", source = "", filename = "", formalT
   const id = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
   return {
     id, title, titleLocked: Boolean(title.trim()), statement, notes: "", formalTarget,
-    theoremName, source, filename, receipt: null
+    theoremName, source, filename, receipt: null, savedAt: new Date().toISOString()
   };
 }
 
@@ -111,24 +111,149 @@ function report(message = "", error = false) {
 
 function visibleName(item) { return item.title.trim() || "Untitled case"; }
 
+// The saved-questions list: grouped by classification, newest first, one status chip per entry.
+const sidebarGroupOpen = new Map();
+let sidebarDrawerOpen = false;
+
 function renderCases() {
+  const items = [...cases.values()].filter((item) => !isStarterCase(item));
+  const groups = sidebarGroups(items);
   const fragment = document.createDocumentFragment();
-  for (const item of cases.values()) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "case-link";
-    button.dataset.caseId = item.id;
-    if (item.id === activeId) button.setAttribute("aria-current", "true");
-    const name = document.createElement("span");
-    name.className = "case-name";
-    name.textContent = visibleName(item);
-    const excerpt = document.createElement("span");
-    excerpt.className = "case-excerpt";
-    excerpt.textContent = item.statement.trim() || "No statement yet";
-    button.append(name, excerpt);
-    fragment.append(button);
+  const toggle = elements["cases-toggle"];
+  if (toggle) {
+    toggle.textContent = `My questions (${items.length})`;
+    toggle.setAttribute("aria-expanded", String(sidebarDrawerOpen));
+  }
+  document.getElementById("library")?.classList.toggle("drawer-open", sidebarDrawerOpen);
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "cases-empty";
+    empty.textContent = "Questions you check are saved here, in this browser only.";
+    fragment.append(empty);
+  }
+  groups.forEach((group, index) => {
+    const holdsActive = group.items.some((item) => item.id === activeId);
+    const open = sidebarGroupOpen.has(group.label) ? sidebarGroupOpen.get(group.label) : holdsActive;
+    const wrap = document.createElement("div");
+    wrap.className = "case-group";
+    const heading = document.createElement("h3");
+    heading.className = "case-group-heading";
+    const head = document.createElement("button");
+    head.type = "button";
+    head.className = "case-group-head";
+    head.dataset.group = group.label;
+    head.id = `case-group-head-${index}`;
+    head.setAttribute("aria-expanded", String(open));
+    head.setAttribute("aria-controls", `case-group-list-${index}`);
+    const label = document.createElement("span");
+    label.textContent = `${group.label} (${group.items.length})`;
+    head.append(label);
+    heading.append(head);
+    const list = document.createElement("div");
+    list.className = "case-group-list";
+    list.id = `case-group-list-${index}`;
+    list.hidden = !open;
+    for (const item of group.items) {
+      const row = document.createElement("div");
+      row.className = "case-row";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "case-link";
+      button.dataset.caseId = item.id;
+      if (item.id === activeId) button.setAttribute("aria-current", "true");
+      const name = document.createElement("span");
+      name.className = "case-name";
+      name.textContent = visibleName(item);
+      const excerpt = document.createElement("span");
+      excerpt.className = "case-excerpt";
+      excerpt.textContent = item.statement.trim() || "No statement yet";
+      const meta = document.createElement("span");
+      meta.className = "case-meta";
+      const chip = sidebarChip(item, item.id === activeId ? confirmedReceipt : null, currentEngineRevision());
+      const when = savedOnLabel(item);
+      if (when) {
+        const date = document.createElement("span");
+        date.className = "case-date";
+        date.textContent = when;
+        meta.append(date);
+      }
+      const status = document.createElement("span");
+      status.className = `case-chip chip-${chip.key}`;
+      status.textContent = chip.text;
+      meta.append(status);
+      button.append(name, excerpt, meta);
+      if (chip.key === "stale") {
+        const earlier = document.createElement("span");
+        earlier.className = "case-earlier";
+        earlier.textContent = chip.note;
+        button.append(earlier);
+      }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "case-remove";
+      remove.dataset.removeId = item.id;
+      remove.setAttribute("aria-label", `Remove “${visibleName(item)}” from this browser`);
+      remove.textContent = "Remove";
+      row.append(button, remove);
+      list.append(row);
+    }
+    wrap.append(heading, list);
+    fragment.append(wrap);
+  });
+  if (items.length) {
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "cases-clear";
+    clear.id = "cases-clear";
+    clear.textContent = "Clear this board";
+    fragment.append(clear);
   }
   elements.cases.replaceChildren(fragment);
+}
+
+function currentEngineRevision() {
+  return globalThis.MathCasePyodide?.diagnostics?.().sourceRevision || "";
+}
+
+function isStarterCase(item) {
+  if (item.pipeline || item.receipt || item.notes.trim()) return false;
+  return Object.values(starters).some((starter) =>
+    item.filename === starter.filename && item.statement === starter.statement &&
+    item.formalTarget === starter.formalTarget && item.theoremName === starter.theoremName &&
+    item.source === starter.source);
+}
+
+function removeCase(id) {
+  if (!cases.has(id)) return;
+  cases.delete(id);
+  unsaved.delete(id);
+  try { localStorage.removeItem(prefix + id); } catch { /* The list still updates. */ }
+  settleAfterRemoval(id === activeId);
+}
+
+function clearBoard() {
+  for (const id of [...cases.keys()]) {
+    cases.delete(id);
+    unsaved.delete(id);
+    try { localStorage.removeItem(prefix + id); } catch { /* The list still updates. */ }
+  }
+  sidebarGroupOpen.clear();
+  settleAfterRemoval(true);
+}
+
+function settleAfterRemoval(openNext) {
+  if (!cases.size) {
+    const starter = starters.counterexample;
+    save(newCase(starter.title, starter.statement, starter.source, starter.filename,
+      starter.formalTarget, starter.theoremName));
+  }
+  if (openNext || !cases.has(activeId)) {
+    const listed = sidebarGroups([...cases.values()].filter((item) => !isStarterCase(item)))
+      .flatMap((group) => group.items);
+    openCase((listed[0] || cases.values().next().value).id);
+  } else {
+    renderCases();
+  }
 }
 
 function filename(item) {
@@ -277,6 +402,66 @@ function claimReviewView(item, confirmed = confirmedReceipt) {
   return { state, sentence: claimReviewSentences[state], checks };
 }
 
+// Sidebar logic. Group, order, chip and the earlier-version label are plain functions of a saved entry.
+function savedTime(item) {
+  const time = Date.parse(item.savedAt || "");
+  return Number.isFinite(time) ? time : 0;
+}
+
+function savedOnLabel(item) {
+  const time = savedTime(item);
+  return time ? new Date(time).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+}
+
+function sidebarGroupLabel(item) {
+  const run = item.pipeline;
+  if (!run) return "My claims";
+  const topic = run.problemCategory || globalThis.MathCasePipeline?.topicFromClaim?.(run.claim || item.statement)?.problemCategory || "";
+  if (!topic) return "My claims";
+  if (topic === "unmatched question") return "Not checkable yet";
+  return topic.charAt(0).toUpperCase() + topic.slice(1);
+}
+
+function sidebarGroups(items) {
+  const groups = new Map();
+  items.forEach((item, position) => {
+    const label = sidebarGroupLabel(item);
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push({ item, position });
+  });
+  return [...groups.entries()]
+    .map(([label, entries]) => ({
+      label,
+      // Newest first; entries saved before dates were kept stay last, in their stored order.
+      items: entries.sort((a, b) => savedTime(b.item) - savedTime(a.item) || a.position - b.position).map((entry) => entry.item)
+    }))
+    .sort((a, b) => (a.label === "My claims") - (b.label === "My claims") || a.label.localeCompare(b.label));
+}
+
+// An answer saved by a board that ran a different engine revision (or none recorded) is not rechecked here.
+function savedByEarlierVersion(item, revision) {
+  const run = item.pipeline;
+  if (!run || !revision || run.events?.[0]?.type === "shared_link_opened") return false;
+  const saved = run.browserEngine?.source_revision || run.browserEngine?.sourceRevision || "";
+  return saved !== revision;
+}
+
+function earlierVersionNote(item) {
+  const when = savedOnLabel(item);
+  return when ? `Saved on ${when} by an earlier version; not rechecked` : "Saved by an earlier version; not rechecked";
+}
+
+// One status chip, taken from the same state function as the state card.
+function sidebarChip(item, confirmed, revision) {
+  if (savedByEarlierVersion(item, revision)) return { key: "stale", text: "not rechecked", note: earlierVersionNote(item) };
+  const state = claimReviewState(item, confirmed);
+  if (state === "accepted" || state === "compilerAccepted") return { key: "lean", text: "Lean accepted" };
+  if (state === "answered" || state === "checked" || state === "cited" || state === "assumed") return { key: "answered", text: "answered" };
+  const run = item.pipeline;
+  if (run && state === "written" && !exactCheckerReceipt(run) && !run.formalTarget) return { key: "declined", text: "declined" };
+  return { key: "draft", text: "draft" };
+}
+
 function updateClaimReview() {
   const item = active();
   if (!item || !elements["claim-review-status"]) return;
@@ -397,7 +582,20 @@ function openCase(id, preserveShareLink = false) {
   compareFractionReceipt();
   fractionStatus();
   renderPipeline(item.pipeline || null);
+  renderEarlierNotice(item);
   report();
+}
+
+// An answer saved by an earlier version of the board is shown for what it is, not as a live answer.
+function renderEarlierNotice(item) {
+  const earlier = savedByEarlierVersion(item, currentEngineRevision());
+  const label = elements["pipeline-answer-label"];
+  const note = elements["pipeline-earlier-note"];
+  if (label) label.textContent = earlier ? "Earlier answer, not rechecked" : "Answer";
+  if (note) {
+    note.hidden = !earlier;
+    note.textContent = earlier ? `${earlierVersionNote(item)}. Ask the question again to check it with this board.` : "";
+  }
 }
 
 function renderPipeline(state) {
@@ -785,7 +983,8 @@ async function startLocalPipeline() {
       title: destination.titleLocked ? destination.title : shortTitle,
       titleLocked: Boolean(destination.titleLocked),
       statement: claim,
-      pipeline: state
+      pipeline: state,
+      savedAt: new Date().toISOString()
     };
     if (state.status === "READY_FOR_LEAN_CHECK") {
       changes.formalTarget = state.formalTarget;
@@ -1255,10 +1454,35 @@ elements["pipeline-open-lean"]?.addEventListener("click", () => {
   openPipelineEditor();
 });
 elements.cases.addEventListener("click", (event) => {
+  const head = event.target.closest("button[data-group]");
+  if (head) {
+    sidebarGroupOpen.set(head.dataset.group, head.getAttribute("aria-expanded") !== "true");
+    renderCases();
+    document.querySelector(`button[data-group="${CSS.escape(head.dataset.group)}"]`)?.focus();
+    return;
+  }
+  const remove = event.target.closest("button[data-remove-id]");
+  if (remove) {
+    const target = cases.get(remove.dataset.removeId);
+    if (target && window.confirm(`Remove “${visibleName(target)}” from this browser? This cannot be undone.`)) {
+      removeCase(target.id);
+    }
+    return;
+  }
+  if (event.target.closest("#cases-clear")) {
+    if (window.confirm("Clear this board? This removes every saved question from this browser and cannot be undone. Other browsers and devices are not affected.")) {
+      clearBoard();
+    }
+    return;
+  }
   const button = event.target.closest("button[data-case-id]");
   if (!button) return;
   openCase(button.dataset.caseId);
   elements["case-title"].focus();
+});
+elements["cases-toggle"]?.addEventListener("click", () => {
+  sidebarDrawerOpen = !sidebarDrawerOpen;
+  renderCases();
 });
 
 elements["case-title"].addEventListener("input", () => {
@@ -1511,7 +1735,7 @@ elements["run-lean"].addEventListener("click", () => {
   elements["live-panel"].querySelector("summary").focus();
 });
 elements["retry-lean"].addEventListener("click", () => {
-  loadEditor("Reloading the online editor from the code currently in this workbench…");
+  loadEditor("Reloading the online editor from the code currently on this board…");
 });
 elements["open-lean-tab"].addEventListener("click", () => {
   window.open(editorUrl(), "_blank", "noopener,noreferrer");

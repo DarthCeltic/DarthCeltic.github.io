@@ -1,0 +1,158 @@
+"""The board's saved-questions list: grouped by classification, newest first, honest about older answers."""
+
+import argparse
+import json
+
+from playwright.sync_api import expect, sync_playwright
+
+from fraction_share_browser import site
+
+REVISION = "265f836c76e76a4e47c51547b5f70ba770df2e25"
+PREFIX = "mathcase.visitor.v1.case."
+
+
+def entry(number, title, statement, category, saved, revision=REVISION, verdict="NATIVE_CHECKED", receipt=True):
+    run = {
+        "claim": statement, "problemCategory": category, "deterministicVerdict": verdict, "formalTarget": "",
+        "browserEngine": {"source_revision": revision} if revision else {}, "checkedBy": "exact", "status": "DONE",
+        "answer": {"headline": "The answer is 4", "rows": [["Answer", "4"]]},
+    }
+    if receipt:
+        run["nativeReceipt"] = {"evidence": {"rests_on": "exact computation"}, "checker": "exact"}
+    item = {"id": f"q{number}", "title": title, "titleLocked": False, "statement": statement, "notes": "",
+            "formalTarget": "", "theoremName": "", "source": "", "filename": "", "receipt": None, "pipeline": run}
+    if saved:
+        item["savedAt"] = saved
+    return item
+
+
+ENTRIES = [
+    entry(1, "What is 2 + 2?", "What is 2 + 2?", "arithmetic", "2026-12-10T12:00:00Z"),
+    entry(2, "What is 12 x 12?", "What is 12 x 12?", "arithmetic", "2026-12-10T13:00:00Z"),
+    entry(3, "Is 91 prime?", "Is 91 prime?", "everyday exact mathematics", "2026-12-09T12:00:00Z"),
+    entry(4, "A train question", "When does the second train catch up?", "unmatched question", "2026-12-08T12:00:00Z",
+          verdict="NOT_INTERPRETED", receipt=False),
+    entry(5, "What is 7 + 5?", "What is 7 + 5?", "arithmetic", "2026-12-02T12:00:00Z", revision="0ld"),
+    entry(6, "What is 9 + 9?", "What is 9 + 9?", "arithmetic", None, revision=None),
+    {"id": "q7", "title": "My own claim", "titleLocked": True, "statement": "Every even number above 2 is a sum of two primes.",
+     "notes": "", "formalTarget": "", "theoremName": "", "source": "", "filename": "", "receipt": None,
+     "savedAt": "2026-12-10T08:00:00Z"},
+]
+SEED = "() => {" + "".join(
+    f"localStorage.setItem({json.dumps(PREFIX + item['id'])}, {json.dumps(json.dumps(item))});" for item in ENTRIES
+) + "localStorage.setItem('mathcase.visitor.v1.selection', 'q2'); }"
+
+
+def open_board(browser, origin, width, height, seeded=True):
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(origin + "/mathcase/visitor/#board", wait_until="networkidle")
+    if seeded:
+        page.evaluate(SEED)
+        page.reload(wait_until="networkidle")
+    return context, page, errors
+
+
+def desktop(browser, origin):
+    context, page, errors = open_board(browser, origin, 1280, 900)
+    heads = page.locator(".case-group-head")
+    # Groups carry a count; "My claims" comes last; only the group holding the current entry is open.
+    expect(heads).to_have_text(["Arithmetic (4)", "Everyday exact mathematics (1)", "Not checkable yet (1)", "My claims (1)"])
+    expect(heads.nth(0)).to_have_attribute("aria-expanded", "true")
+    for index in (1, 2, 3):
+        expect(heads.nth(index)).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#case-group-list-1")).to_be_hidden()
+    # Newest first; an entry saved before dates were kept comes last.
+    expect(page.locator("#case-group-list-0 .case-name")).to_have_text(
+        ["What is 12 x 12?", "What is 2 + 2?", "What is 7 + 5?", "What is 9 + 9?"])
+    expect(page.locator("#case-group-list-0 .case-date")).to_have_text(["Dec 10, 2026", "Dec 10, 2026", "Dec 2, 2026"])
+    expect(page.locator(".case-link[aria-current='true']")).to_have_count(1)
+    expect(page.locator("#case-group-list-0 .case-chip")).to_have_text(["answered", "answered", "not rechecked", "not rechecked"])
+    # The earlier-version label is visible, never a live answer chip.
+    expect(page.locator("#case-group-list-0 .case-earlier")).to_have_text(
+        ["Saved on Dec 2, 2026 by an earlier version; not rechecked", "Saved by an earlier version; not rechecked"])
+    # Open the other groups: the chip follows the same state as the state card.
+    for index in (1, 2, 3):
+        heads.nth(index).click()
+        expect(page.locator("#cases .case-group-head").nth(index)).to_have_attribute("aria-expanded", "true")
+    expect(page.locator("#case-group-list-1 .case-chip")).to_have_text(["answered"])
+    expect(page.locator("#case-group-list-2 .case-chip")).to_have_text(["declined"])
+    expect(page.locator("#case-group-list-3 .case-chip")).to_have_text(["draft"])
+    heads.nth(1).click()
+    expect(page.locator("#cases .case-group-head").nth(1)).to_have_attribute("aria-expanded", "false")
+    # An older answer opens under an honest heading, not under "Answer".
+    page.locator("button[data-case-id='q5']").click()
+    expect(page.locator("#pipeline-answer-label")).to_have_text("Earlier answer, not rechecked")
+    expect(page.locator("#pipeline-earlier-note")).to_contain_text("Saved on Dec 2, 2026 by an earlier version; not rechecked")
+    page.locator("button[data-case-id='q1']").click()
+    expect(page.locator("#pipeline-answer-label")).to_have_text("Answer")
+    expect(page.locator("#pipeline-earlier-note")).to_be_hidden()
+    expect(page.locator("#cases-toggle")).to_be_hidden()
+    # Remove asks first, and removes only that entry.
+    count = page.locator("button[data-case-id]").count()
+    page.once("dialog", lambda dialog: (None if "cannot be undone" in dialog.message else (_ for _ in ()).throw(AssertionError(dialog.message))) or dialog.dismiss())
+    page.locator("button[data-remove-id='q6']").click(force=True)
+    assert page.locator("button[data-case-id]").count() == count
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("button[data-remove-id='q6']").click(force=True)
+    assert page.locator("button[data-case-id]").count() == count - 1
+    assert page.evaluate(f"localStorage.getItem({json.dumps(PREFIX + 'q6')})") is None
+    expect(page.locator(".case-group-head").first).to_have_text("Arithmetic (3)")
+    # Clear this board says what it does, and leaves no saved question behind.
+    messages = []
+    page.once("dialog", lambda dialog: (messages.append(dialog.message), dialog.dismiss()))
+    page.locator("#cases-clear").click()
+    assert "cannot be undone" in messages[0] and "this browser" in messages[0]
+    assert page.locator("button[data-case-id]").count() == count - 1
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#cases-clear").click()
+    expect(page.locator("button[data-case-id]")).to_have_count(0)
+    expect(page.locator(".cases-empty")).to_be_visible()
+    stored = page.evaluate(f"Object.keys(localStorage).filter(key => key.startsWith({json.dumps(PREFIX)})).length")
+    assert stored == 1, stored  # only the starter example the board keeps open
+    assert not errors, errors
+    context.close()
+
+
+def fresh_board(browser, origin):
+    context, page, errors = open_board(browser, origin, 1280, 900, seeded=False)
+    # The starter example the board opens with is not listed as a saved question.
+    expect(page.locator("button[data-case-id]")).to_have_count(0)
+    expect(page.locator("#cases-clear")).to_have_count(0)
+    assert not errors, errors
+    context.close()
+
+
+def phone(browser, origin):
+    context, page, errors = open_board(browser, origin, 375, 812)
+    toggle = page.locator("#cases-toggle")
+    expect(toggle).to_be_visible()
+    expect(toggle).to_have_text("My questions (7)")
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#cases")).to_be_hidden()
+    # The drawer sits above the board and opens on request.
+    assert toggle.bounding_box()["y"] < page.locator("#board-title").bounding_box()["y"]
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    expect(page.locator("#cases")).to_be_visible()
+    expect(page.locator(".case-group-head").first).to_have_attribute("aria-expanded", "true")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for button in page.locator(".case-group-head, .case-link").all()[:3]:
+        assert button.bounding_box()["height"] >= 40
+    toggle.click()
+    expect(page.locator("#cases")).to_be_hidden()
+    assert not errors, errors
+    context.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--origin")
+    with site(parser.parse_args().origin) as origin, sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+        fresh_board(browser, origin)
+        desktop(browser, origin)
+        phone(browser, origin)
+        print("board sidebar: groups, order, chips, earlier-version label, remove, clear, phone drawer PASS")

@@ -34,7 +34,7 @@ def run(browser, origin, width, height, blocked):
     a, b = "What does the Riemann hypothesis predict?", "Which module lattice assumptions are needed?"
     first, second = share(origin, a, True), share(origin, b, False)
     claim = page.locator("#pipeline-claim")
-    buttons = page.locator("#cases button")
+    buttons = page.locator("#cases button[data-case-id]")
 
     def opened(url, text, count):
         expect(claim).to_have_value(text)
@@ -71,7 +71,7 @@ def run(browser, origin, width, height, blocked):
     opened(first, a, 1 if blocked else 2)
     page.goto(second)
     opened(second, b, 2)
-    page.get_by_role("button", name="New claim", exact=True).click()
+    page.get_by_role("button", name="New question", exact=True).click()
     expect(claim).to_have_value("")
     assert page.url.endswith("#board")
     assert not errors, errors

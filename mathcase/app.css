@@ -81,3 +81,6 @@
 :root[data-board-view="chalkboard"] .proof-reader .paper :is(.statement, .step p) { color: var(--chalk-muted); }
 :root[data-board-view="chalkboard"] .proof-reader .paper :is(.step-kicker, .step .details summary) { color: var(--chalk-accent); }
 :root[data-board-view="chalkboard"] .proof-reader .paper .arithmetic-check { color: #203241; }
+@media (max-width: 660px) {
+  footer a, footer nav a, .reader-nav a { display: inline-flex; align-items: center; min-height: 2.5rem; }
+}

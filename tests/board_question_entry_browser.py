@@ -15,21 +15,21 @@ def run(browser, origin, width, height):
     page = context.new_page()
     page.goto(origin + "/mathcase/visitor/#board", wait_until="networkidle")
     question = page.locator("#pipeline-claim")
-    new_claim = page.get_by_role("button", name="New claim", exact=True)
+    new_claim = page.get_by_role("button", name="New question", exact=True)
     new_claim.tap() if mobile else new_claim.click()
     expect(question).to_be_focused()
     if mobile:
         assert question.bounding_box()["height"] >= 100
     page.clock.install()
     page.keyboard.type("What is 20 +")
-    case_count = page.locator("#cases button").count()
+    case_count = page.locator("#cases button[data-case-id]").count()
     scroll = page.evaluate("window.scrollY")
     # Pause longer than the former 1.4-second submission timer.
     page.clock.fast_forward(2500)
     expect(question).to_be_focused()
     expect(page.locator("#pipeline-result")).to_be_hidden()
     assert page.evaluate("window.scrollY") == scroll
-    assert page.locator("#cases button").count() == case_count
+    assert page.locator("#cases button[data-case-id]").count() == case_count
     page.keyboard.type(" 2?")
     page.keyboard.press("ArrowLeft")
     page.keyboard.press("ArrowLeft")

@@ -13,6 +13,7 @@
 .connect-section { border-top: 1px solid #50615b; padding: clamp(1.7rem, 4vw, 3rem) 0; }
 .connect-section > p:not(.home-kicker),.connect-section li { max-width: 76ch; color: #c7d5cf; line-height: 1.65; }
 .connect-section a { color: #ffd1a0; text-underline-offset: .2em; }
+.connect-section a.connect-button { color: #172b2a; text-decoration: none; }
 .connect-section h2 { font-size: clamp(1.8rem, 3.2vw, 2.75rem); }
 .connect-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
 .connect-muted { color: #9fb2aa; font-size: .82rem; text-align: right; }
