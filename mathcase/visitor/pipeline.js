@@ -10,6 +10,12 @@ window.MathCasePipeline = (() => {
     mayDo: ["explain each step", "ask about missing information", "propose an exact Lean statement for review"],
     mustNotDo: ["invent missing numbers", "change the question", "call an answer verified without a receipt"]
   };
+  const CHECKER_LABELS = {
+    "bounded-concrete-math": "exact computation",
+    "rational-arithmetic": "exact fraction arithmetic",
+    "polynomial-derivative": "exact polynomial computation",
+    "two-traveler-motion": "exact motion calculation"
+  };
   async function digest(value) {
     const bytes = new TextEncoder().encode(String(value));
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
@@ -53,12 +59,17 @@ window.MathCasePipeline = (() => {
       mustNotDo: raw.mustNotDo || raw.must_not_do || []
     };
   }
-  function checkerLabel(receipt, formalization) {
+  function checkerLabel(identifier) {
+    const value = String(identifier || "");
+    if (Object.values(CHECKER_LABELS).includes(value)) return value;
+    const normalized = value.replace(/-v\d+$/u, "").replace(/^mathcase-/u, "");
+    return CHECKER_LABELS[normalized] || "exact computation";
+  }
+  function receiptCheckerLabel(receipt, formalization) {
     const caseId = receipt?.case_id || formalization?.native_case_id;
-    if (caseId) return caseId;
     const schema = receipt?.schema;
-    if (schema) return schema.replace(/-v\d+$/u, "");
-    return "registered checker";
+    const identifier = caseId || schema || "";
+    return checkerLabel(identifier);
   }
   function unavailable(claim, error) {
     const diagnostics = window.MathCasePyodide?.diagnostics?.() || {};
@@ -90,7 +101,7 @@ window.MathCasePipeline = (() => {
       ? { headline: formalization.plain_answer || "Checked result available", rows: [
         ["Verdict code", verdict],
         ["Receipt SHA-256", receipt.receipt_sha256 || ""],
-        ["Case", formalization.native_case_id || "typed connector"]
+        ["Method", receiptCheckerLabel(receipt, formalization)]
       ] }
       : { headline: formalization.plain_answer || formalization.teaching || (formalization.formal_target ? "Ready to check with Lean" : "Needs your interpretation"), rows: formalization.formal_target ? [["Statement to check", formalization.formal_target]] : [] };
     const guidance = data.question_guidance || {};
@@ -104,10 +115,11 @@ window.MathCasePipeline = (() => {
         .replace(/deterministic pre-check/gi, "exact typed check")
         .replace(/open formalization/gi, "needs a clearer question")
         .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result"),
-      breakdown: formalization.breakdown || [], questions: formalization.questions || guidance.matches?.map((item) => `Review ${item.title || item.case_id}.`) || [],
+      breakdown: formalization.breakdown || [], questions: formalization.questions || guidance.matches?.map((item) =>
+        `Review ${item.title || checkerLabel(item.case_id)}.`) || [],
       answer, aiGuidance: guidanceFor(formalization, data), receipt: data.receipt || null,
       nativeReceipt: receipt || null, receiptSha256: receipt?.receipt_sha256 || data.receipt?.receipt_sha256 || "",
-      checkedBy: receipt ? checkerLabel(receipt, formalization) : "",
+      checkedBy: receipt ? receiptCheckerLabel(receipt, formalization) : "",
       scoreboardStatus: receipt ? "checked_right" : (formalization.teaching && formalization.questions ? "declined_useful_reason" : "declined_no_route"),
       browserEngine: result.browser_engine || window.MathCasePyodide?.diagnostics?.() || {}
     };
@@ -123,5 +135,5 @@ window.MathCasePipeline = (() => {
       return state;
     }
   }
-  return { start, digest, topicFromClaim };
+  return { start, digest, topicFromClaim, checkerLabel };
 })();

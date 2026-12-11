@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -125,6 +126,30 @@ def fresh_board(browser, origin):
     context.close()
 
 
+def three_checked_questions(browser, origin):
+    context, page, errors = open_board(browser, origin, 1280, 900, seeded=False)
+    questions = [
+        ("Is 91 prime?", "91 is not prime"),
+        ("A train travels 60 miles in 1.5 hours. What is its average speed?", None),
+        ("What is 1/2 + 1/3?", "5/6"),
+    ]
+    for index, (question, answer) in enumerate(questions, start=1):
+        page.locator("#pipeline-claim").fill(question)
+        page.locator("#pipeline-run").click()
+        if answer:
+            expect(page.locator("#pipeline-answer-headline")).to_contain_text(answer)
+        else:
+            expect(page.locator("#pipeline-answer-headline")).not_to_be_empty()
+        expect(page.locator("#cases-toggle")).to_have_text(f"My questions ({index})")
+    excerpts = page.locator(".case-link .case-excerpt")
+    expect(excerpts).to_have_count(3)
+    assert set(excerpts.all_text_contents()) == {question for question, _ in questions}
+    card = page.locator(".pipeline-answer")
+    expect(card).not_to_contain_text(re.compile(r"\b[a-z]+-[a-z-]+\b"))
+    assert not errors, errors
+    context.close()
+
+
 def phone(browser, origin):
     context, page, errors = open_board(browser, origin, 375, 812)
     toggle = page.locator("#cases-toggle")
@@ -153,6 +178,7 @@ if __name__ == "__main__":
     with site(parser.parse_args().origin) as origin, sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
         fresh_board(browser, origin)
+        three_checked_questions(browser, origin)
         desktop(browser, origin)
         phone(browser, origin)
         print("board sidebar: groups, order, chips, earlier-version label, remove, clear, phone drawer PASS")

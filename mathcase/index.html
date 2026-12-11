@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
+  <meta name="description" content="Ask a math question in plain words. MathCase gives an exact answer, shows the steps, and saves a receipt you can check again.">
   <meta name="theme-color" content="#0b1823">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>MathCase | Put a problem on the board</title>
   <link rel="canonical" href="https://darthceltic.github.io/mathcase/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="MathCase | Put a problem on the board">
-  <meta property="og:description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
+  <meta property="og:description" content="Ask a math question in plain words. MathCase gives an exact answer, shows the steps, and saves a receipt you can check again.">
   <meta property="og:url" content="https://darthceltic.github.io/mathcase/">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta property="og:image:alt" content="MathCase wordmark">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MathCase | Put a problem on the board">
-  <meta name="twitter:description" content="Check your own arithmetic on the board, or follow a saved proof from an AI’s first attempt to Lean’s verdict.">
+  <meta name="twitter:description" content="Ask a math question in plain words. MathCase gives an exact answer, shows the steps, and saves a receipt you can check again.">
   <meta name="twitter:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <meta name="twitter:image:alt" content="MathCase wordmark">
   <link rel="icon" href="assets/mathcase-branding-kit/favicon.ico">
@@ -36,7 +36,7 @@
   <a class="home-skip" href="#exchange">Skip to the proof exchange</a>
   <header class="home-header home-width">
     <a class="brand" href="/mathcase/" aria-label="MathCase home"><img src="assets/mathcase-branding-kit/mathcase-icon-128.png" alt="" width="42" height="42"><span>MathCase</span></a>
-    <nav aria-label="Main navigation"><a href="/mathcase/" aria-current="page">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/tools.html">Activities</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a><a href="/mathcase/connect/">Add to chat</a></nav>
+    <nav aria-label="Main navigation"><a href="/mathcase/" aria-current="page">Home</a><a href="/mathcase/visitor/#board">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a><a href="/mathcase/connect/">Add to chat</a></nav>
   </header>
 
   <main class="home-width">
@@ -44,7 +44,15 @@
       <div class="sc-hero-copy">
         <p class="home-kicker">MathCase · Interactive math board</p>
         <h1 id="hero-heading">Check a math claim. <em>See why it holds.</em></h1>
-        <p class="sc-lede">MathCase checks a math question with exact arithmetic or a saved proof and gives you a receipt someone else can check again.</p>
+        <p class="sc-lede">Ask a math question in plain words; MathCase gives you the answer and shows how it was worked out.</p>
+        <form class="sc-front-door" action="visitor/" method="get">
+          <label for="home-question">Your question</label>
+          <div class="sc-front-door-row">
+            <input id="home-question" name="question" type="text" placeholder="Try “What is 2 + 2?”" autocomplete="off">
+            <button class="sc-button sc-button-primary" type="submit">Check this question <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="sc-front-door-examples">Try: <a href="visitor/?question=Is%2091%20prime%3F#pipeline-entry">Is 91 prime?</a> · <a href="visitor/?question=What%20is%202%20%2B%202%3F#pipeline-entry">What is 2 + 2?</a> · <a href="visitor/?question=What%20is%2015%25%20of%2080%3F#pipeline-entry">What is 15% of 80?</a></p>
+        </form>
         <div class="sc-actions">
           <a class="sc-button sc-button-primary" href="visitor/#board">Try the board <span aria-hidden="true">→</span></a>
           <a class="sc-button" href="connect/">Add MathCase to your chat</a>
@@ -63,6 +71,8 @@
         </details>
       </div>
 
+      <details class="sc-check-yourself">
+        <summary>Check it yourself</summary>
       <aside class="sc-receipt" id="case-desk" aria-labelledby="receipt-heading">
         <p class="sc-receipt-label">Receipt · hero-prime-divisibility-r1</p>
         <h2 id="receipt-heading" class="sc-receipt-claim">If a prime <i>p</i> divides <i>n</i>², then <i>p</i> divides <i>n</i>.</h2>
@@ -79,7 +89,37 @@
         <a class="sc-receipt-open" data-case-desk-launch="hero-prime-divisibility-r1" href="reader.html?scope=public#case/hero-prime-divisibility-r1">Open the saved case reader <span aria-hidden="true">→</span></a>
         <p class="byline">Read selected saved cases here. The full workspace runs locally.</p>
       </aside>
+      </details>
     </section>
+
+    <!-- mathcase-coverage:home-start -->
+    <section class="home-section sc-coverage-pitch" aria-labelledby="coverage-pitch-heading">
+      <h2 id="coverage-pitch-heading">What it can do today / what it declines</h2>
+      <div class="sc-coverage-pitch-columns">
+        <div><h3>Can do</h3><ul>
+<li><strong>exact arithmetic</strong> — What is 2 + 2?</li>
+<li><strong>Mersenne numbers</strong> — Is 2^127 - 1 prime?</li>
+<li><strong>plain exact powers</strong> — What is 12 squared?</li>
+<li><strong>number properties</strong> — Is 91 prime?</li>
+<li><strong>prime counting</strong> — How many primes are less than 1000?</li>
+<li><strong>idoneal numbers</strong> — Is 1848 an idoneal number?</li>
+<li><strong>Robin&#x27;s inequality</strong> — Does Robin&#x27;s inequality hold for 5040?</li>
+<li><strong>roots and factors</strong> — What is the square root of 144?</li>
+<li><strong>circle area</strong> — What is the area of a circle with radius 3?</li>
+<li><strong>geometry basics</strong> — What is the area of a rectangle with width 5 and height 3?</li>
+<li><strong>ratios and rates</strong> — What is the ratio of 12 to 18?</li>
+<li><strong>probability</strong> — What is the probability of exactly two heads in three coin flips?</li>
+<li><strong>symbolic polynomial calculus</strong> — What is the derivative of x^3?</li>
+        </ul></div>
+        <div><h3>Declines or needs more input</h3><ul>
+<li><strong>43 kinds</strong> are available through a set form or connector. <a href="coverage.html">See the full coverage map</a>.</li>
+<li><strong>triangle midpoint</strong> — plain-language route needs the three integer-coordinate points before checking</li>
+<li><strong>research and open problems</strong> — open claims decline or point to scoped evidence up to N</li>
+<li><strong>guided proof and revision</strong> — the caller supplies wording and methods; the first slice is limited to TS01, TS12 and TS14</li>
+        </ul></div>
+      </div>
+    </section>
+    <!-- mathcase-coverage:home-end -->
 
     <section class="home-section sc-can-do" id="can-do" aria-labelledby="can-do-heading">
       <h2 id="can-do-heading">What you can do here</h2>

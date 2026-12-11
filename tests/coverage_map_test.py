@@ -1,4 +1,7 @@
 import json
+import copy
+import html
+import importlib.util
 import re
 import subprocess
 import sys
@@ -74,6 +77,43 @@ class CoverageMapTests(unittest.TestCase):
         removed = "Your AI sends these to MathCase in a set form."
         self.assertNotIn(removed, PAGE.read_text(encoding="utf-8"))
         self.assertNotIn(removed, CONNECT.read_text(encoding="utf-8"))
+
+    def test_home_coverage_pitch_is_generated_for_every_map_entry(self):
+        module_path = ROOT / "scripts" / "build_coverage_page.py"
+        spec = importlib.util.spec_from_file_location("build_coverage_page", module_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        payload = json.loads(MAP.read_text(encoding="utf-8"))
+        page = (ROOT / "mathcase" / "index.html").read_text(encoding="utf-8")
+        generated = module.render_home(page, payload)
+        self.assertEqual(page, generated)
+        start = page.index(module.ROOT_COVERAGE_START)
+        end = page.index(module.ROOT_COVERAGE_END, start)
+        block = page[start:end]
+        for entry in payload["data"]["entries"]:
+            marker = f"<strong>{html.escape(entry['kind'])}</strong>"
+            if entry["state"] == "answers" or entry["state"] not in {"checked_structured_not_plain", "answers"}:
+                self.assertEqual(block.count(marker), 1)
+            else:
+                self.assertNotIn(marker, block)
+        mutated = copy.deepcopy(payload)
+        mutated["data"]["entries"][0]["state"] = "not_yet"
+        self.assertNotEqual(module.render_home(page, mutated), generated)
+
+    def test_home_pitch_summarises_structured_rows_and_names_declines(self):
+        module_path = ROOT / "scripts" / "build_coverage_page.py"
+        spec = importlib.util.spec_from_file_location("build_coverage_page", module_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        payload = json.loads(MAP.read_text(encoding="utf-8"))
+        block = module.render_home((ROOT / "mathcase" / "index.html").read_text(encoding="utf-8"), payload)
+        structured = sum(row["state"] == "checked_structured_not_plain" for row in payload["data"]["entries"])
+        self.assertIn("<h3>Can do</h3>", block)
+        self.assertIn("<h3>Declines or needs more input</h3>", block)
+        self.assertIn(f"<strong>{structured} kinds</strong> are available through a set form or connector", block)
+        self.assertIn('href="coverage.html">See the full coverage map</a>', block)
+        self.assertIn("open claims decline or point to scoped evidence up to N", block)
+        self.assertNotIn("<strong>formal rational expressions</strong>", block)
 
 
 if __name__ == "__main__":
