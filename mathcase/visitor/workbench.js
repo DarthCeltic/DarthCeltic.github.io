@@ -371,10 +371,12 @@ function restsOn(run) {
   return run?.nativeReceipt?.evidence?.rests_on ?? run?.formalization?.native_receipt?.evidence?.rests_on ?? null;
 }
 
-// An exact checker answered the question as typed and wrote no Lean statement.
+// An exact checker answered the question as typed and no Lean statement is kept in the case.
+// (A checker's answer may still carry a candidate statement, as the motion answer does; only
+// the case's own statement decides whether Lean is involved.)
 function checkedWithoutLeanStatement(item) {
   const run = item.pipeline;
-  if (!(exactCheckerReceipt(run) && !run.formalTarget && !item.formalTarget.trim()
+  if (!(exactCheckerReceipt(run) && !run.sharedNotChecked && !item.formalTarget.trim()
     && typeof run.claim === "string" && run.claim.trim() === item.statement.trim())) return null;
   const rests = restsOn(run);
   if (rests !== null) return Object.hasOwn(restsOnStates, rests) ? restsOnStates[rests] : null;
@@ -495,6 +497,8 @@ function earlierVersionNote(item) {
 
 // One status chip, taken from the same state function as the state card.
 function sidebarChip(item, confirmed, revision) {
+  // A question this browser has not run says so; the chip follows the result once it is run.
+  if (item.pipeline?.sharedNotChecked) return { key: "unchecked", text: "not checked" };
   if (savedByEarlierVersion(item, revision)) return { key: "stale", text: "not rechecked", note: earlierVersionNote(item) };
   const state = claimReviewState(item, confirmed);
   if (state === "accepted" || state === "compilerAccepted") return { key: "lean", text: "Lean accepted" };
