@@ -20,7 +20,7 @@
   <script defer src="fraction-receipt.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-7d79f31d9938b826"></script>
   <script defer src="pyodide-engine.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-921625c293c8ce7e"></script>
   <script defer src="pipeline.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-028f53a3eff16593"></script>
-  <script defer src="workbench.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-3a34d793cf0fed94"></script>
+  <script defer src="workbench.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-02081b43f6213108"></script>
   <script defer src="/page-views.js"></script>
 </head>
 <body>
@@ -79,6 +79,10 @@
             <p id="pipeline-earlier-note" class="pipeline-earlier-note" role="status" hidden></p>
             <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
             <p id="pipeline-answer-note" class="pipeline-answer-note" role="status"></p>
+            <div id="pipeline-recheck" class="pipeline-answer-actions" hidden>
+              <button id="pipeline-recheck-button" class="primary" type="button">Check it now</button>
+              <span id="pipeline-recheck-status" role="status" aria-live="polite">Runs this question in your browser. No AI service is called and it costs nothing.</span>
+            </div>
             <p id="pipeline-case-meta" class="pipeline-case-meta"></p>
             <p id="pipeline-answer-help" class="pipeline-answer-help" hidden></p>
             <details id="pipeline-answer-details" class="pipeline-answer-details">

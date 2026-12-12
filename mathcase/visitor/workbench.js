@@ -62,36 +62,48 @@ function readCase(value) {
   item.titleLocked = typeof item.titleLocked === "boolean"
     ? item.titleLocked : (!item.pipeline && Boolean(item.title.trim()));
   item.receipt = normalizeStoredReceipt(item.receipt);
-  withholdUncheckedShare(item);
+  withholdUnrunPipeline(item);
   return item;
 }
 
-// A shared link is only a question. Whatever verdict, teaching or Lean text an
-// older link or an earlier board stored from it was supplied by the link, not
-// produced by this board, so it is never shown as a result.
-function withholdUncheckedShare(item) {
+// Only a result this browser's own engine produced is shown as a result. A
+// shared link or a case file is only a question: whatever verdict, teaching or
+// Lean text an older link, file or earlier board stored from it was supplied by
+// its author, not produced here, so it is never shown, labelled or not. The
+// engine stamps its own runs (ranInThisBrowser); a stored question without the
+// stamp reads as "not checked yet" until it is run again.
+function withholdUnrunPipeline(item) {
   const run = item.pipeline;
-  if (!run || !isImportedPipeline(run) || run.rechecked || run.sharedNotChecked) return;
+  if (!run || typeof run !== "object" || run.ranInThisBrowser === true || run.sharedNotChecked) return;
+  const fromLink = isImportedPipeline(run);
   if (item.formalTarget === run.formalTarget) { item.formalTarget = ""; item.theoremName = ""; }
   if (item.source === run.leanSource) item.source = "";
+  const events = Array.isArray(run.events) ? run.events : [];
   item.pipeline = sharedNotChecked(
     typeof run.claim === "string" ? run.claim : item.statement,
     typeof run.claimSha256 === "string" ? run.claimSha256 : "",
-    Array.isArray(run.events) ? run.events.slice(1) : []
+    fromLink ? events.slice(1) : events.filter((event) => event && typeof event.note === "string"),
+    fromLink ? "link" : "saved"
   );
 }
 
-function sharedNotChecked(claim, claimSha256 = "", laterEvents = []) {
-  const headline = "Shared question, not checked yet";
+const notCheckedWording = {
+  link: ["Shared question, not checked yet", "This question came from a shared link. Nothing has been checked yet.", "shared_link_opened"],
+  file: ["Imported question, not checked yet", "This question came from a case file. Nothing has been checked yet.", "case_file_opened"],
+  saved: ["Saved question, not checked yet", "This question was saved without a result from this browser. Nothing has been checked yet.", "saved_question_withheld"]
+};
+
+function sharedNotChecked(claim, claimSha256 = "", laterEvents = [], origin = "link") {
+  const [headline, teaching, opened] = notCheckedWording[origin] || notCheckedWording.link;
   return {
     schema: "mathcase-plain-pipeline-v1", pipelineId: "shared", claim,
     status: "NEEDS_FORMALIZATION_REVIEW", deterministicVerdict: "NOT_CHECKED",
     plainAnswer: headline, answer: { headline, rows: [] },
-    formalTarget: "", leanSource: "", sharedNotChecked: true,
-    teaching: "This question came from a shared link. Nothing has been checked yet.",
-    breakdown: ["Read the shared question in its original words.", "Nothing has been checked yet."],
+    formalTarget: "", leanSource: "", sharedNotChecked: true, notCheckedOrigin: origin,
+    teaching,
+    breakdown: ["Read the question in its original words.", "Nothing has been checked yet."],
     questions: [], claimSha256,
-    events: [{ type: "shared_link_opened", iteration: 0 }, ...laterEvents]
+    events: [{ type: opened, iteration: 0 }, ...laterEvents]
   };
 }
 
@@ -471,7 +483,7 @@ function sidebarGroups(items) {
 // An answer saved by a board that ran a different engine revision (or none recorded) is not rechecked here.
 function savedByEarlierVersion(item, revision) {
   const run = item.pipeline;
-  if (!run || !revision || run.events?.[0]?.type === "shared_link_opened") return false;
+  if (!run || !revision || run.sharedNotChecked || run.events?.[0]?.type === "shared_link_opened") return false;
   const saved = run.browserEngine?.source_revision || run.browserEngine?.sourceRevision || "";
   return saved !== revision;
 }
@@ -720,6 +732,13 @@ function renderPipeline(state) {
       : `Saved to this board · ${category}.${engine}`;
   }
   elements["pipeline-answer-actions"].hidden = !state.formalTarget;
+  // A question that was not run by this browser can be run from the card itself.
+  if (elements["pipeline-recheck"]) {
+    elements["pipeline-recheck"].hidden = !state.sharedNotChecked;
+    if (state.sharedNotChecked && elements["pipeline-recheck-status"]) {
+      elements["pipeline-recheck-status"].textContent = "Runs this question in your browser. No AI service is called and it costs nothing.";
+    }
+  }
   const localLean = leanHelperRemembered();
   elements["pipeline-answer-check"].textContent = localLean ? "Check this answer with my Lean" : "Check this answer with Lean";
   if (elements["pipeline-answer-check-hint"]) {
@@ -764,7 +783,7 @@ function renderPipeline(state) {
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
     : "No continuation events yet.";
   elements["pipeline-status"].textContent = state.sharedNotChecked
-    ? "Shared question, not checked yet."
+    ? (notCheckedWording[state.notCheckedOrigin] || notCheckedWording.link)[0] + "."
     : state.formalTarget
     ? "Answer ready. You can check its statement with Lean."
     : !hasReceipt ? "Saved. See what would help below." : state.status === "NEEDS_FORMALIZATION_REVIEW" ? "Saved. Review the question and its assumptions below." : "Saved. See the answer and the calculation below.";
@@ -1002,6 +1021,7 @@ async function startLocalPipeline() {
   const startingCase = activeId;
   try {
     const state = await window.MathCasePipeline.start(claim);
+    if (state && typeof state === "object") state.ranInThisBrowser = true;
     if (activeId !== startingCase || elements["pipeline-claim"].value.trim() !== claim) return;
     // Keep each problem in its own claim so an example or earlier work is never overwritten.
     let destination = active();
@@ -1100,23 +1120,31 @@ function pipelineShareIdentity(state) {
 
 // Run the shared claim in this board's own engine and show only that result.
 // If the engine does not load or the run fails, the question stays "not checked yet".
-async function recheckSharedPipeline(id, claim, hash) {
+async function recheckSharedPipeline(id, claim, hash, origin = "link") {
   const status = elements["pipeline-status"];
-  if (status) status.textContent = "Checking the shared question in this browser…";
+  const button = elements["pipeline-recheck-button"];
+  const cardStatus = elements["pipeline-recheck-status"];
+  const say = (text) => {
+    if (status) status.textContent = text;
+    if (cardStatus) cardStatus.textContent = text;
+  };
+  say("Checking the question in this browser…");
+  if (button) button.disabled = true;
   let fresh;
   try { fresh = await window.MathCasePipeline.start(claim); } catch { fresh = null; }
-  if (location.hash !== hash || activeId !== id) return;
+  if (button) button.disabled = false;
+  if ((hash !== undefined && location.hash !== hash) || activeId !== id) return;
   if (!fresh || fresh.status === "ENGINE_UNAVAILABLE") {
-    if (status) status.textContent = "Not checked yet: the browser engine did not load.";
+    say("Not checked yet: the browser engine did not load.");
     return;
   }
   const item = cases.get(id);
   if (!item) return;
   const state = {
-    ...fresh, rechecked: true, claim,
+    ...fresh, rechecked: true, ranInThisBrowser: true, claim,
     claimSha256: fresh.claimSha256 || item.pipeline?.claimSha256 || "",
-    events: [{ type: "shared_link_opened", iteration: 0 }, ...(Array.isArray(fresh.events) ? fresh.events : []),
-      ...(item.pipeline?.events || []).slice(1).filter((event) => event.type !== "shared_link_opened" && event.note)]
+    events: [{ type: notCheckedWording[origin][2], iteration: 0 }, ...(Array.isArray(fresh.events) ? fresh.events : []),
+      ...(item.pipeline?.events || []).slice(1).filter((event) => event.type !== notCheckedWording[origin][2] && event.note)]
   };
   const changes = { pipeline: state, savedAt: new Date().toISOString() };
   if (state.status === "READY_FOR_LEAN_CHECK" && !item.formalTarget && !item.source.trim()) {
@@ -1128,6 +1156,13 @@ async function recheckSharedPipeline(id, claim, hash) {
   renderCases();
   renderPipeline(state);
 }
+
+elements["pipeline-recheck-button"]?.addEventListener("click", () => {
+  const item = active();
+  const run = item?.pipeline;
+  if (!run?.sharedNotChecked || typeof run.claim !== "string" || !run.claim.trim()) return;
+  void recheckSharedPipeline(item.id, run.claim, undefined, run.notCheckedOrigin || "link");
+});
 
 async function openPipelineShare(shared, hash) {
   const identity = pipelineShareIdentity(shared);
@@ -1659,15 +1694,24 @@ elements["case-file"].addEventListener("change", async () => {
       typeof packet.filename === "string" ? packet.filename : "ImportedCase.lean", packet.formal_target,
       typeof packet.theorem_name === "string" ? packet.theorem_name : "");
     item.notes = packet.working_notes || "";
-    item.receipt = normalizeStoredReceipt(packet.receipt);
-    if (packet.pipeline && typeof packet.pipeline === "object" && typeof packet.pipeline.claim === "string") {
-      item.pipeline = packet.pipeline;
+    // A file contributes the person's own content and, from a pipeline, only its
+    // claim; the board re-runs the claim. A Lean receipt cannot be replayed in
+    // a browser, so it is not kept: it would show a verdict nothing here produced.
+    const droppedReceipt = Boolean(packet.receipt);
+    let claim = "";
+    if (packet.pipeline && typeof packet.pipeline === "object" && typeof packet.pipeline.claim === "string" &&
+        packet.pipeline.claim.trim() && packet.pipeline.claim.length <= 4000) {
+      claim = packet.pipeline.claim;
+      item.pipeline = sharedNotChecked(claim, "", [], "file");
     }
     if (Object.hasOwn(packet, "fraction_receipt")) {
       item.fractionReceipt = (await MathCaseFractionReceipt.verify(packet.fraction_receipt)).receipt;
     }
     addCase(item);
-    report("Imported as a new local case. Nothing in the file was executed.");
+    report("Imported as a new local case. Nothing in the file was executed." +
+      (droppedReceipt ? " A Lean receipt in the file was not kept because this page cannot replay it; run the check command to attach your own." : "") +
+      (claim ? " The question is being checked again in this browser." : ""));
+    if (claim) void recheckSharedPipeline(item.id, claim, undefined, "file");
   } catch {
     report("Could not import this file as a MathCase case packet.", true);
   }

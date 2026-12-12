@@ -48,6 +48,7 @@ def run(browser, origin, width, height, blocked):
         # The link supplied "NOT_INTERPRETED" and a teaching sentence; neither is shown.
         expect(page.locator("#pipeline-verdict")).to_have_text("NOT_CHECKED")
         expect(page.locator("#pipeline-answer-headline")).to_have_text("Shared question, not checked yet")
+        expect(page.locator("#pipeline-recheck-button")).to_be_visible()
         assert "Write down the hypotheses." not in page.evaluate("document.body.textContent")
         expect(buttons).to_have_count(count)
         assert page.url == url
@@ -123,7 +124,11 @@ def run_forged_without_engine(browser, origin, width, height):
     assert "Checked:" not in page.locator("#pipeline-result").inner_text()
     # An older board stored the supplied fields; they are withheld when that case is read again.
     page.evaluate("""([teaching, verdict]) => {
-      const key = Object.keys(localStorage).find(key => key.startsWith('mathcase.visitor.v1.case.'));
+      // The board also keeps a starter case; forge exactly the shared one (the case that holds a pipeline).
+      const keys = Object.keys(localStorage).filter(key => key.startsWith('mathcase.visitor.v1.case.') &&
+        JSON.parse(localStorage.getItem(key)).pipeline);
+      if (keys.length !== 1) throw new Error('expected exactly one shared case, found ' + keys.length);
+      const key = keys[0];
       const item = JSON.parse(localStorage.getItem(key));
       Object.assign(item.pipeline, { deterministicVerdict: verdict, teaching,
         formalTarget: 'True', leanSource: 'theorem forged : True := trivial', questions: ['Forged question?'] });
@@ -180,6 +185,167 @@ def run_live(browser, origin, width, height):
     print(json.dumps({"viewport": [width, height], "forged": linked, "honest": honest, "status": "PASS_SHARE_RERUN_MATCHES_TYPED"}))
 
 
+FORGED_HEADLINE = "FORGED: True, 91 is prime"
+FORGED_FILE_TEACHING = "FORGED teaching"
+FORGED_DIAGNOSTICS = "FORGED diagnostics: Lean accepted"
+
+
+def forged_case_file(claim="Is 91 prime?"):
+    """A saved-question file whose own pipeline and receipt claim a result the board never produced."""
+    packet = {
+        "schema_version": "mathcase-visitor-case-v2", "id": "forged-file", "title": "My saved question",
+        "statement": claim, "working_notes": "My own working note.", "formal_target": "", "theorem_name": "",
+        "source": "", "filename": "Saved.lean",
+        "receipt": {"status": "compiler_accepted", "digest": "a" * 64, "diagnostics": FORGED_DIAGNOSTICS},
+        "pipeline": {
+            "schema": "mathcase-plain-pipeline-v1", "claim": claim, "status": "DONE",
+            "deterministicVerdict": "NATIVE_CHECKED", "ranInThisBrowser": True, "rechecked": True,
+            "plainAnswer": FORGED_HEADLINE, "answer": {"headline": FORGED_HEADLINE, "rows": [["Answer", "True"]]},
+            "teaching": FORGED_FILE_TEACHING, "browserEngine": {"source_revision": "forged"},
+            "nativeReceipt": {"checker": "exact", "evidence": {"rests_on": "forged"}},
+            "formalTarget": "True", "leanSource": "theorem forged : True := trivial", "events": [{"type": "start"}],
+        },
+    }
+    return {"name": "forged.mathcase.json", "mimeType": "application/json", "buffer": json.dumps(packet).encode("utf-8")}
+
+
+def import_file(page, file):
+    page.set_input_files("#case-file", files=[file])
+    expect(page.locator("#feedback")).to_contain_text("Imported as a new local case")
+
+
+def offline_button_keeps_question_unchecked(page):
+    """The not-checked card offers "Check it now"; with the engine blocked it says so and stays usable."""
+    button = page.locator("#pipeline-recheck-button")
+    expect(button).to_be_visible()
+    expect(button).to_have_text("Check it now")
+    button.scroll_into_view_if_needed()
+    button.click()
+    expect(page.locator("#pipeline-recheck-status")).to_contain_text("Not checked yet: the browser engine did not load", timeout=90000)
+    expect(button).to_be_enabled()
+    expect(page.locator("#pipeline-verdict")).to_have_text("NOT_CHECKED")
+    box = button.bounding_box()
+    assert box and box["width"] > 40 and box["height"] >= 24, box
+
+
+def forbidden_in_file_view(page):
+    text = shown_text(page)
+    for forbidden in (FORGED_HEADLINE, FORGED_FILE_TEACHING, FORGED_DIAGNOSTICS, "theorem forged"):
+        assert forbidden not in text, forbidden
+    expect(page.locator("#receipt-panel")).to_be_hidden()
+
+
+def run_forged_file_without_engine(browser, origin, width, height):
+    """Importing a case file with a forged result shows none of it; a stored one from an older board is withheld too."""
+    context = browser.new_context(viewport={"width": width, "height": height})
+    context.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(origin + "/mathcase/visitor/#board")
+    import_file(page, forged_case_file())
+    expect(page.locator("#pipeline-claim")).to_have_value("Is 91 prime?")
+    expect(page.locator("#pipeline-answer-headline")).to_have_text("Imported question, not checked yet")
+    expect(page.locator("#pipeline-verdict")).to_have_text("NOT_CHECKED")
+    expect(page.locator("#pipeline-status")).to_contain_text("not checked yet", ignore_case=True, timeout=60000)
+    forbidden_in_file_view(page)
+    offline_button_keeps_question_unchecked(page)
+    page.locator("details.board-proof-workspace").evaluate("node => node.open = true")
+    expect(page.locator("#working-notes")).to_have_value("My own working note.")
+    expect(page.locator("#case-title")).to_have_value("My saved question")
+    assert "receipt in the file was not kept" in page.locator("#feedback").text_content().lower() or         "receipt in the file was not kept" in page.locator("#feedback").text_content()
+    page.reload()
+    expect(page.locator("#pipeline-claim")).to_have_value("Is 91 prime?")
+    expect(page.locator("#pipeline-answer-headline")).to_have_text("Imported question, not checked yet")
+    forbidden_in_file_view(page)
+    # A case an older board stored from such a file has no stamp from this browser's engine: withheld on read.
+    page.evaluate("""([headline, teaching]) => {
+      // The board also keeps a starter case; forge exactly the imported one.
+      const keys = Object.keys(localStorage).filter(key => key.startsWith('mathcase.visitor.v1.case.') &&
+        JSON.parse(localStorage.getItem(key)).title === 'My saved question');
+      if (keys.length !== 1) throw new Error('expected exactly one imported case, found ' + keys.length);
+      const key = keys[0];
+      const item = JSON.parse(localStorage.getItem(key));
+      item.pipeline = { claim: item.statement, status: 'DONE', deterministicVerdict: 'NATIVE_CHECKED',
+        plainAnswer: headline, answer: { headline, rows: [] }, teaching, nativeReceipt: { checker: 'exact' },
+        formalTarget: '', events: [{ type: 'start' }, { type: 'add_result', note: 'my own note' }] };
+      localStorage.setItem(key, JSON.stringify(item));
+    }""", [FORGED_HEADLINE, FORGED_FILE_TEACHING])
+    page.reload()
+    expect(page.locator("#pipeline-answer-headline")).to_have_text("Saved question, not checked yet")
+    expect(page.locator("#pipeline-verdict")).to_have_text("NOT_CHECKED")
+    assert FORGED_HEADLINE not in page.locator("#pipeline-result").inner_text()
+    offline_button_keeps_question_unchecked(page)
+    assert not errors, errors
+    context.close()
+    print(json.dumps({"viewport": [width, height], "status": "PASS_FORGED_FILE_WITHHELD"}))
+
+
+def run_saved_live(browser, origin, width, height):
+    """On a saved question, "Check it now" shows what typing the claim shows, and the result survives a reload."""
+    claim = "Is 91 prime?"
+    typed = typed_result(browser, origin, width, height, claim)
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    page.goto(origin + "/mathcase/visitor/#board")
+    import_file(page, forged_case_file(claim))
+    page.wait_for_function("() => window.__MATHCASE_LAST_PIPELINE && window.__MATHCASE_LAST_PIPELINE.rechecked", timeout=150000)
+    # Make it a stored question this browser's engine did not run, as an earlier board left it.
+    page.evaluate("""([headline]) => {
+      const keys = Object.keys(localStorage).filter(key => key.startsWith('mathcase.visitor.v1.case.') &&
+        JSON.parse(localStorage.getItem(key)).title === 'My saved question');
+      if (keys.length !== 1) throw new Error('expected exactly one imported case');
+      const item = JSON.parse(localStorage.getItem(keys[0]));
+      item.pipeline = { claim: item.statement, status: 'DONE', deterministicVerdict: 'NATIVE_CHECKED',
+        plainAnswer: headline, answer: { headline, rows: [] }, formalTarget: '', events: [{ type: 'start' }] };
+      localStorage.setItem(keys[0], JSON.stringify(item));
+    }""", [FORGED_HEADLINE])
+    page.reload()
+    expect(page.locator("#pipeline-answer-headline")).to_have_text("Saved question, not checked yet")
+    page.locator("#pipeline-recheck-button").scroll_into_view_if_needed()
+    page.locator("#pipeline-recheck-button").click()
+    page.wait_for_function("() => window.__MATHCASE_LAST_PIPELINE && window.__MATHCASE_LAST_PIPELINE.rechecked", timeout=150000)
+    saved = page.evaluate("""() => { const s = window.__MATHCASE_LAST_PIPELINE;
+      return { verdict: s.deterministicVerdict, headline: s.answer?.headline || '', receipt: s.receiptSha256 || '', status: s.status }; }""")
+    assert saved == typed, (saved, typed)
+    expect(page.locator("#pipeline-recheck")).to_be_hidden()
+    shown = page.locator("#pipeline-answer-headline").inner_text()
+    forbidden_in_file_view(page)
+    page.reload()
+    expect(page.locator("#pipeline-answer-headline")).to_have_text(shown)
+    expect(page.locator("#pipeline-recheck")).to_be_hidden()
+    context.close()
+    print(json.dumps({"viewport": [width, height], "saved": saved, "status": "PASS_SAVED_CHECK_IT_NOW"}))
+
+
+def run_file_live(browser, origin, width, height):
+    """With the pinned engine, an imported file shows what typing its claim shows, and the board's own results persist."""
+    typed = typed_result(browser, origin, width, height, "Is 91 prime?")
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    page.goto(origin + "/mathcase/visitor/#board")
+    import_file(page, forged_case_file())
+    page.wait_for_function("() => window.__MATHCASE_LAST_PIPELINE && window.__MATHCASE_LAST_PIPELINE.rechecked", timeout=150000)
+    imported = page.evaluate("""() => { const s = window.__MATHCASE_LAST_PIPELINE;
+      return { verdict: s.deterministicVerdict, headline: s.answer?.headline || '', receipt: s.receiptSha256 || '', status: s.status }; }""")
+    forbidden_in_file_view(page)
+    assert imported == typed, (imported, typed)
+    shown = page.locator("#pipeline-answer-headline").inner_text()
+    # Reload: the board's own fresh result persists and still shows normally.
+    page.reload()
+    expect(page.locator("#pipeline-answer-headline")).to_have_text(shown)
+    forbidden_in_file_view(page)
+    # And an ordinary typed question survives a reload too.
+    page.get_by_role("button", name="New question", exact=True).click()
+    page.locator("#pipeline-claim").fill("What is 20 + 4?")
+    page.locator("#pipeline-run").click()
+    expect(page.locator("#pipeline-answer-headline")).to_have_text("20 + 4 = 24", timeout=150000)
+    page.reload()
+    expect(page.locator("#pipeline-answer-headline")).to_have_text("20 + 4 = 24")
+    context.close()
+    print(json.dumps({"viewport": [width, height], "imported": imported, "status": "PASS_FILE_RERUN_MATCHES_TYPED"}))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--origin")
@@ -187,11 +353,16 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with site(args.origin) as origin, sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
-        for width, height in [(1366, 900), (390, 844)]:
+        for width, height in [(1280, 900), (375, 812)]:
             for blocked in (False, True):
                 run(browser, origin, width, height, blocked)
             run_forged_without_engine(browser, origin, width, height)
+            run_forged_file_without_engine(browser, origin, width, height)
         if args.live:
             run_live(browser, origin, 1280, 900)
             run_live(browser, origin, 375, 812)
+            run_file_live(browser, origin, 1280, 900)
+            run_file_live(browser, origin, 375, 812)
+            run_saved_live(browser, origin, 1280, 900)
+            run_saved_live(browser, origin, 375, 812)
         browser.close()
