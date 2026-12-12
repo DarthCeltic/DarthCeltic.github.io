@@ -346,6 +346,31 @@ def run_file_live(browser, origin, width, height):
     print(json.dumps({"viewport": [width, height], "imported": imported, "status": "PASS_FILE_RERUN_MATCHES_TYPED"}))
 
 
+def run_receipt_follows_hashed_bytes(browser, origin, width, height):
+    """A stored receipt is confirmed for the bytes that were hashed, and not once the source changes."""
+    import hashlib
+    source = "theorem t : True := trivial\n"
+    digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
+    item = {"id": "receipt-case", "title": "Receipt case", "titleLocked": True, "statement": "True is true", "notes": "",
+            "formalTarget": "", "theoremName": "", "source": source, "filename": "T.lean",
+            "receipt": {"schema_version": "mathcase-visitor-lean-check-v1", "scope": "compiler_only",
+                        "status": "compiler_accepted", "source_sha256": digest}}
+    context = browser.new_context(viewport={"width": width, "height": height})
+    context.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
+    page = context.new_page()
+    page.goto(origin + "/mathcase/visitor/#board")
+    page.evaluate("""([key, value]) => { localStorage.setItem(key, value);
+      localStorage.setItem('mathcase.visitor.v1.selection', 'receipt-case'); }""",
+                  ["mathcase.visitor.v1.case.receipt-case", json.dumps(item)])
+    page.reload()
+    page.locator("details.board-proof-workspace").evaluate("node => node.open = true")
+    expect(page.locator("#receipt-source-status, #receipt-status")).to_contain_text("matches the source only", timeout=30000)
+    page.evaluate("""(text) => { const box = document.getElementById("lean"); box.value = text; box.dispatchEvent(new Event("input", { bubbles: true })); }""", source + "-- edited\n")
+    expect(page.locator("#receipt-status")).to_contain_text("does not match the current proof source", timeout=30000)
+    context.close()
+    print(json.dumps({"viewport": [width, height], "status": "PASS_RECEIPT_FOLLOWS_HASHED_BYTES"}))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--origin")
@@ -358,6 +383,7 @@ if __name__ == "__main__":
                 run(browser, origin, width, height, blocked)
             run_forged_without_engine(browser, origin, width, height)
             run_forged_file_without_engine(browser, origin, width, height)
+            run_receipt_follows_hashed_bytes(browser, origin, width, height)
         if args.live:
             run_live(browser, origin, 1280, 900)
             run_live(browser, origin, 375, 812)
