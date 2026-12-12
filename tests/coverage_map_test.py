@@ -15,7 +15,7 @@ PAGE = ROOT / "mathcase" / "coverage.html"
 CONNECT = ROOT / "mathcase" / "connect" / "index.html"
 ENGINE = ROOT / "mathcase" / "visitor" / "pyodide-engine.js"
 BOARD = ROOT / "mathcase" / "visitor" / "index.html"
-EXPECTED_SOURCE_REVISION = "3f5e22eab8eb6b5e89745dcdf5f3bcf527c89af7"
+EXPECTED_SOURCE_REVISION = "0bc8b244030606328a8fdb744dfb2416a4c39627"
 
 
 class CoverageMapTests(unittest.TestCase):
