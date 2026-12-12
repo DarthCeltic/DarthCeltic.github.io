@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -172,6 +173,73 @@ def phone(browser, origin):
     context.close()
 
 
+ACTIVE_CHIP = ".case-link[aria-current='true'] .case-chip"
+
+
+def computed_families(browser, origin):
+    """Every kind of question the board answers by computation shows the "answered" badge."""
+    coverage = json.loads((Path(__file__).resolve().parents[1] / "mathcase" / "coverage-map.json").read_text(encoding="utf-8"))
+    questions = [(entry["kind"], entry["examples"][0]) for entry in coverage["data"]["entries"]
+                 if entry["state"] == "answers" and entry.get("examples")]
+    assert len(questions) >= 14, questions
+    assert any(kind == "two-traveler motion" for kind, _ in questions)
+    context, page, errors = open_board(browser, origin, 1280, 900, seeded=False)
+    for kind, question in questions:
+        page.get_by_role("button", name="New question", exact=True).click()
+        page.locator("#pipeline-claim").fill(question)
+        page.locator("#pipeline-run").click()
+        expect(page.locator("#pipeline-answer-headline")).not_to_be_empty(timeout=120_000)
+        page.wait_for_function("(q) => window.__MATHCASE_LAST_PIPELINE && window.__MATHCASE_LAST_PIPELINE.claim === q", arg=question)
+        expect(page.locator(ACTIVE_CHIP), kind).to_have_text("answered")
+    assert not errors, errors
+    context.close()
+    print(f"computed families: {len(questions)} kinds all show answered PASS")
+
+
+def stored_unrun(claim, number, shape):
+    """A stored question this browser's engine did not run: a link, a file or an older save."""
+    run = {"claim": claim, "status": "DONE", "deterministicVerdict": "NATIVE_CHECKED", "formalTarget": "",
+           "answer": {"headline": "FORGED: True", "rows": []}, "nativeReceipt": {"checker": "exact"}, "events": [{"type": "start"}]}
+    if shape == "link":
+        run["events"] = [{"type": "shared_link_opened", "iteration": 0}]
+    return {"id": f"u{number}", "title": claim, "titleLocked": True, "statement": claim, "notes": "", "formalTarget": "",
+            "theoremName": "", "source": "", "filename": "", "receipt": None, "pipeline": run,
+            "savedAt": f"2026-12-1{number}T08:00:00Z"}
+
+
+def not_checked_badges(browser, origin, live):
+    """An unrun saved question reads "not checked" in the list, and the badge follows the result after "Check it now"."""
+    items = [stored_unrun("Is 91 prime?", 1, "saved"), stored_unrun("What is 12 squared?", 2, "link")]
+    seed = "() => {" + "".join(f"localStorage.setItem({json.dumps(PREFIX + i['id'])}, {json.dumps(json.dumps(i))});" for i in items) +         "localStorage.setItem('mathcase.visitor.v1.selection', 'u1'); }"
+    for width, height in ([(1280, 900), (375, 812)]):
+        context = browser.new_context(viewport={"width": width, "height": height})
+        if not live:
+            context.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(origin + "/mathcase/visitor/#board", wait_until="networkidle")
+        page.evaluate(seed)
+        page.reload(wait_until="networkidle")
+        if width < 600:
+            page.locator("#cases-toggle").click()
+        for group in page.locator(".case-group-head").all():
+            if group.get_attribute("aria-expanded") != "true":
+                group.click()
+        chips = page.locator(".case-chip")
+        expect(chips).to_have_text(["not checked", "not checked"])
+        expect(page.locator("#pipeline-answer-headline")).to_have_text("Saved question, not checked yet")
+        if live:
+            page.locator("#pipeline-recheck-button").scroll_into_view_if_needed()
+            page.locator("#pipeline-recheck-button").click()
+            expect(page.locator("#pipeline-recheck")).to_be_hidden(timeout=150_000)
+            expect(page.locator(".case-link[data-case-id='u1'] .case-chip")).to_have_text("answered")
+            expect(page.locator(".case-link[data-case-id='u2'] .case-chip")).to_have_text("not checked")
+        assert not errors, errors
+        context.close()
+    print("not-checked badges (" + ("follows Check it now" if live else "engine blocked") + ") PASS")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--origin")
@@ -181,6 +249,9 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(channel="chrome")
         fresh_board(browser, origin)
         three_checked_questions(browser, origin)
+        computed_families(browser, origin)
+        not_checked_badges(browser, origin, live=False)
+        not_checked_badges(browser, origin, live=True)
         desktop(browser, origin)
         phone(browser, origin)
         print("board sidebar: groups, order, chips, earlier-version label, remove, clear, phone drawer PASS")
