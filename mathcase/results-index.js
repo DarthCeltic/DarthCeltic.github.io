@@ -1,7 +1,13 @@
 (function () {
   "use strict";
 
-  const payload = window.MATHCASE_RESULTS_DATA;
+  const building = typeof window === "undefined";
+  const fs = building ? require("node:fs") : null;
+  const path = building ? require("node:path") : null;
+  const dataPath = building ? path.join(__dirname, "results-index-data.js") : null;
+  const payload = building
+    ? JSON.parse(fs.readFileSync(dataPath, "utf8").match(/window\.MATHCASE_RESULTS_DATA\s*=\s*([\s\S]*);\s*$/)[1])
+    : window.MATHCASE_RESULTS_DATA;
   if (!payload || !Array.isArray(payload.records)) return;
 
   const records = payload.records;
@@ -39,14 +45,27 @@
     .replace(/>/g, "&gt;")
     .replace(/\"/g, "&quot;")
     .replace(/'/g, "&#39;");
-  const linkHtml = (record) => `<a class="result-link" href="${escapeHtml(record.href)}">${escapeHtml(record.linkText)} <span aria-hidden="true">↗</span></a>`;
+  const oneLinkHtml = (link) => `<a class="result-link" href="${escapeHtml(link.href)}">${escapeHtml(link.linkText.replace(/\s*↗\s*$/, ""))}</a>`;
+  const linkHtml = (record) => [record, ...(record.links || [])].map(oneLinkHtml).join(" · ");
+  const displayTitle = (record) => record.displayTitle || record.title;
+  const recordNotes = (record) => [
+    ...(record.displayTitle && record.displayTitle !== record.title ? [`Record: ${record.title}`] : []),
+    ...(record.notes || []),
+  ];
+  const recordCount = (count) => `${count} ${count === 1 ? "record" : "records"}`;
+  const normalizedSearch = (value) => String(value).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const searchText = (record) => normalizedSearch([
+    record.id, record.title, record.displayTitle || "", record.scope, record.topicLabel,
+    record.status, record.linkText, record.href, ...(record.aliases || []), ...(record.notes || []),
+    ...(record.links || []).flatMap((link) => [link.linkText, link.href]),
+  ].join(" "));
   const statusClass = (status) => status.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
   function cardHtml(record) {
-    const notes = (record.notes || []).map((note) => `<p class="result-note">${escapeHtml(note)}</p>`).join("");
+    const notes = recordNotes(record).map((note) => `<p class="result-note">${escapeHtml(note)}</p>`).join("");
     return `<article class="result-card" id="${escapeHtml(record.id)}" data-topic="${escapeHtml(record.topic)}" data-status="${escapeHtml(record.status)}" data-search="${escapeHtml([record.title, record.scope, record.topicLabel, record.status, record.linkText].join(" ").toLowerCase())}">
       <div class="result-card-top"><span class="result-topic">${escapeHtml(record.topicLabel)}</span><span class="result-status ${statusClass(record.status)}">${escapeHtml(record.status)}</span></div>
-      <h3>${escapeHtml(record.title)}</h3>
+      <h3>${escapeHtml(displayTitle(record))}</h3>
       <p class="result-scope">${escapeHtml(record.scope)}</p>
       ${notes}
       <div class="result-card-footer">${linkHtml(record)}</div>
@@ -58,7 +77,7 @@
     const status = seriesRecords.every((record) => record.status === seriesRecords[0].status)
       ? seriesRecords[0].status
       : "Independent replay";
-    const entries = seriesRecords.map((record) => `<article class="series-entry" id="${escapeHtml(record.id)}" data-search="${escapeHtml([record.title, record.scope].join(" ").toLowerCase())}"><h4>${escapeHtml(record.title)}</h4><p>${escapeHtml(record.scope)}</p>${(record.notes || []).map((note) => `<p>${escapeHtml(note)}</p>`).join("")}<p>${linkHtml(record)}</p></article>`).join("");
+    const entries = seriesRecords.map((record) => `<article class="series-entry" id="${escapeHtml(record.id)}" data-search="${escapeHtml([record.title, record.scope].join(" ").toLowerCase())}"><h4>${escapeHtml(displayTitle(record))}</h4><p>${escapeHtml(record.scope)}</p>${(record.notes || []).map((note) => `<p>${escapeHtml(note)}</p>`).join("")}<p>${linkHtml(record)}</p></article>`).join("");
     return `<article class="result-card result-series" id="${escapeHtml(seriesId)}" data-topic="${escapeHtml(representative.topic)}" data-status="${escapeHtml(status)}" data-search="${escapeHtml(seriesRecords.map((record) => [record.title, record.scope].join(" ")).join(" ").toLowerCase())}">
       <div class="result-card-top"><span class="result-topic">${escapeHtml(representative.topicLabel)}</span><span class="result-status ${statusClass(status)}">${escapeHtml(status)}</span></div>
       <h3>${escapeHtml(seriesLabels[seriesId])}</h3>
@@ -83,6 +102,27 @@
     return output.join("");
   }
 
+  function fallbackHtml() {
+    return `<div class="results-nojs"><p class="results-nojs-note">JavaScript is off, so the records are shown as a plain grouped list.</p>${topicOrder.map(([topic, label]) => {
+      const group = records.filter((record) => record.topic === topic);
+      return `<details open class="results-fallback-group"><summary>${escapeHtml(label)} <span>${recordCount(group.length)}</span></summary><div class="results-fallback-grid">${group.map((record) => `<article id="${escapeHtml(record.id)}"><h3>${escapeHtml(displayTitle(record))}</h3><p>${escapeHtml(record.scope)}</p>${recordNotes(record).map((note) => `<p>${escapeHtml(note)}</p>`).join("")}<p>${linkHtml(record)}</p></article>`).join("")}</div></details>`;
+    }).join("\n")}</div>`;
+  }
+
+  if (building) {
+    const pagePath = path.join(__dirname, "results-index.html");
+    const page = fs.readFileSync(pagePath, "utf8");
+    const expected = page.replace(/<noscript>[\s\S]*?<\/noscript>/, `<noscript>\n${fallbackHtml()}\n      </noscript>`);
+    if (process.argv.includes("--check")) {
+      if (page !== expected) throw new Error("Results fallback differs from results-index-data.js; run node mathcase/results-index.js");
+      console.log(`PASS_RESULTS_FALLBACK ${recordCount(records.length)}`);
+    } else {
+      fs.writeFileSync(pagePath, expected, "utf8");
+      console.log(`WROTE_RESULTS_FALLBACK ${recordCount(records.length)}`);
+    }
+    return;
+  }
+
   function updateStats() {
     const counts = {
       records: records.length,
@@ -97,13 +137,12 @@
   }
 
   function matchingRecords(query, topic, status) {
-    const needle = query.trim().toLowerCase();
+    const needle = normalizedSearch(query);
     return records.filter((record) => {
       if (topic !== "all" && record.topic !== topic) return false;
       if (status !== "all" && record.status !== status) return false;
       if (!needle) return true;
-      return [record.title, record.scope, record.topicLabel, record.status, record.linkText]
-        .join(" ").toLowerCase().includes(needle);
+      return searchText(record).includes(needle);
     });
   }
 
@@ -117,7 +156,7 @@
     for (const [topicId, label] of topicOrder) {
       const group = matches.filter((record) => record.topic === topicId);
       if (!group.length) continue;
-      fragments.push(`<details class="result-group"${filtersActive ? " open" : ""}><summary><span>${escapeHtml(label)}</span><span class="result-count">${group.length} records</span></summary><div class="result-grid">${cardsHtml(group)}</div></details>`);
+      fragments.push(`<details class="result-group"${filtersActive ? " open" : ""}><summary><span>${escapeHtml(label)}</span><span class="result-count">${recordCount(group.length)}</span></summary><div class="result-grid">${cardsHtml(group)}</div></details>`);
     }
     if (fragments.length) host.innerHTML = fragments.join("");
     else if (allMatches.length && allMatches.every((record) => featuredIds.has(record.id))) host.innerHTML = `<p class="results-empty">The matching featured result is shown above.</p>`;
@@ -128,7 +167,7 @@
     const host = byId("featured-results");
     if (!host) return;
     const matches = matchingRecords(query || "", topic || "all", status || "all").filter((record) => featuredIds.has(record.id));
-    host.innerHTML = matches.length ? matches.map((record) => `<article class="featured-card" id="featured-${escapeHtml(record.id)}"><p class="result-topic">Featured · ${escapeHtml(record.topicLabel)}</p><h3>${escapeHtml(record.title)}</h3><p>${escapeHtml(record.scope)}</p><strong>${escapeHtml(record.key || "Linked evidence")}</strong><p>${linkHtml(record)}</p></article>`).join("") : `<p class="results-empty">No featured records match these filters.</p>`;
+    host.innerHTML = matches.length ? matches.map((record) => `<article class="featured-card" id="featured-${escapeHtml(record.id)}"><p class="result-topic">Featured · ${escapeHtml(record.topicLabel)}</p><h3>${escapeHtml(displayTitle(record))}</h3><p>${escapeHtml(record.scope)}</p><strong>${escapeHtml(record.key || "Linked evidence")}</strong><p>${linkHtml(record)}</p></article>`).join("") : `<p class="results-empty">No featured records match these filters.</p>`;
   }
 
   function renderStatusGuide() {

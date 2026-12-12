@@ -109,7 +109,7 @@
 .result-status.failure-preserved { border-color: #c58b80; color: #f2baae; }
 .result-card h3 { margin: .65rem 0 .45rem; color: #fff0d4; font: 400 1.25rem/1.18 Georgia, serif; }
 .result-scope,.result-note { margin: .45rem 0; color: #c7d5cf; font-size: .87rem; line-height: 1.55; }
-.result-card-footer { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-top: .85rem; }
+.result-card-footer { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: .85rem; }
 .result-card time { color: #91aaa1; font-size: .72rem; }
 .result-link { color: #ffd1a0; font-size: .8rem; text-underline-offset: .18em; }
 .result-series-count { margin: .55rem 0; color: #e5c495; font-size: .8rem; }
