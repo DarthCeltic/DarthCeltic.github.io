@@ -7,6 +7,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,20 +87,91 @@ def _load() -> dict:
     return json.loads(MAP_PATH.read_text(encoding="utf-8"))
 
 
-def _render_rows(data: dict) -> str:
-    rows = []
-    for entry in data["entries"]:
-        examples = "<br>".join(html.escape(_visitor_text(item)) for item in entry["examples"])
-        rows.append(
-            "            <tr>"
-            f"<th scope=\"row\">{html.escape(str(entry['kind']))}</th>"
-            f"<td>{html.escape(STATE_LABELS[entry['state']])}</td>"
-            f"<td>{examples}</td>"
-            f"<td><details class=\"coverage-check\"><summary>How it is checked</summary><p>{html.escape(_visitor_text(entry['checked_by']))}</p></details></td>"
-            f"<td>{html.escape(_visitor_text(entry['boundary']))}</td>"
-            "</tr>"
+TASK_GROUPS = (
+    "Calculate and compare", "Work with numbers", "Solve and transform",
+    "Measure and model", "Explore a claim",
+)
+
+
+def _task_group(kind: str) -> str:
+    if any(word in kind for word in ("research", "guided", "finite claims")):
+        return "Explore a claim"
+    if any(word in kind for word in ("geometry", "circle", "triangle", "ratios", "motion", "conversion", "statistics", "probability")):
+        return "Measure and model"
+    if any(word in kind for word in ("polynomial", "factorization", "linear", "inequalities", "calculus", "derivatives", "antiderivatives", "integrals", "tangent", "matrix", "determinants", "lines through")):
+        return "Solve and transform"
+    if any(word in kind for word in ("prime", "primality", "Mersenne", "idoneal", "Robin", "properties", "gcd", "modular", "congruences", "divisibility", "combinations", "factorials", "base conversion")):
+        return "Work with numbers"
+    return "Calculate and compare"
+
+
+def _short_boundary(entry: dict) -> str:
+    if entry["kind"] == "bounded primality":
+        return "Whole numbers up to 1,000 digits; prime certificates up to 85 digits. The receipt names the evidence used for your input."
+    text = _visitor_text(entry["boundary"])
+    first = text.split(";", 1)[0]
+    return first if len(first) <= 180 else first[:177].rsplit(" ", 1)[0] + "…"
+
+
+def _boundary_text(entry: dict) -> str:
+    if entry["kind"] == "bounded primality":
+        return (
+            "Whole numbers up to 1,000 digits. The path depends on the input: exact computation for small values, "
+            "a published finite primality bound for some larger values, or a Miller certificate using the "
+            "upstream-certified Dirichlet L-function result and Bach's published cutoff. MathCase has not replayed "
+            "those proofs. Prime certificates are limited to 85 digits; above that, a composite witness may be "
+            "returned, otherwise the check declines. Mersenne-form inputs use the Lucas–Lehmer path described "
+            "separately. The receipt names the evidence used for that input. MathCase's four-file Riemann audit "
+            "checks source identity only."
         )
-    return "\n".join(rows)
+    return _visitor_text(entry["boundary"]).replace(
+        "certified upstream (riemann-source-audit-v1)",
+        "certified upstream (see the independent verification linked below)",
+    )
+
+
+def _method_text(entry: dict) -> str:
+    if entry["kind"] == "bounded primality":
+        return (
+            "The selected path is recorded in the receipt: exact computation, the published finite bound, "
+            "a Miller certificate using the cited results, or the Lucas–Lehmer test for a Mersenne number."
+        )
+    return _visitor_text(entry["checked_by"])
+
+
+def _render_rows(data: dict) -> str:
+    groups = []
+    for group in TASK_GROUPS:
+        entries = [entry for entry in data["entries"] if _task_group(entry["kind"]) == group]
+        cards = []
+        for entry in entries:
+            kind = str(entry["kind"])
+            slug = re.sub(r"[^a-z0-9]+", "-", kind.lower()).strip("-")
+            examples = [_visitor_text(item) for item in entry["examples"]]
+            search = " ".join([kind, group, *examples, _boundary_text(entry), _method_text(entry)])
+            extra_examples = "".join(f"<li><code>{html.escape(item)}</code></li>" for item in examples[1:])
+            more = f"<h4>Other examples</h4><ul>{extra_examples}</ul>" if extra_examples else ""
+            primary = f"<p class=\"coverage-example\"><span>Example</span><code>{html.escape(examples[0])}</code></p>" if examples else ""
+            action = (
+                f'<a class="coverage-action" href="visitor/?question={quote(entry["examples"][0])}#board">Try this question</a>'
+                if entry["state"] == "answers" and examples else
+                '<a class="coverage-action" href="connect/">Use in your chat</a>' if entry["state"] == "checked_structured_not_plain" else
+                '<a class="coverage-action" href="explore.html">Explore the evidence</a>' if entry["state"] == "not_yet" else
+                '<a class="coverage-action" href="visitor/#board">Add the missing input</a>'
+            )
+            cards.append(
+                f'<article class="coverage-card" id="coverage-{slug}" data-coverage-card data-state="{html.escape(entry["state"])}" data-search="{html.escape(search.lower())}">'
+                f'<h3>{html.escape(kind)}</h3><p class="coverage-state">{html.escape(STATE_LABELS[entry["state"]])}</p>'
+                f'{primary}<p class="coverage-limit">{html.escape(_short_boundary(entry))}</p>{action}'
+                f'<details class="coverage-check"><summary>Method and limits: {html.escape(kind)}</summary>'
+                f'<h4>How it is checked</h4><p>{html.escape(_method_text(entry))}</p>'
+                f'<h4>Full limits and assumptions</h4><p>{html.escape(_boundary_text(entry))}</p>{more}</details></article>'
+            )
+        groups.append(
+            f'<details class="coverage-group" data-coverage-group><summary><span>{html.escape(group)}</span><span data-coverage-group-count>{len(entries)} kinds</span></summary>'
+            f'<div class="coverage-grid">{"".join(cards)}</div></details>'
+        )
+    return "\n".join(groups)
 
 
 def render(page: str, payload: dict) -> str:

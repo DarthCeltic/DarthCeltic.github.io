@@ -25,6 +25,7 @@ class CoverageMapTests(unittest.TestCase):
             cwd=ROOT,
             capture_output=True,
             text=True,
+            encoding="utf-8",
             check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
@@ -116,6 +117,30 @@ class CoverageMapTests(unittest.TestCase):
         self.assertIn('href="coverage.html">See the full coverage map</a>', block)
         self.assertIn("open claims decline or point to scoped evidence up to N", block)
         self.assertNotIn("<strong>formal rational expressions</strong>", block)
+
+    def test_task_cards_preserve_every_kind_method_limit_and_example(self):
+        spec = importlib.util.spec_from_file_location("build_coverage_page", ROOT / "scripts" / "build_coverage_page.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        payload = json.loads(MAP.read_text(encoding="utf-8"))
+        page = PAGE.read_text(encoding="utf-8")
+        self.assertEqual(page.count("data-coverage-card "), len(payload["data"]["entries"]))
+        self.assertEqual(page.count("data-coverage-group>"), len(module.TASK_GROUPS))
+        self.assertNotIn("<table>", page)
+        for entry in payload["data"]["entries"]:
+            self.assertIn(f"<h3>{html.escape(entry['kind'])}</h3>", page)
+            self.assertIn(html.escape(module._method_text(entry)), page)
+            self.assertIn(html.escape(module._boundary_text(entry)), page)
+            for example in entry["examples"]:
+                self.assertIn(html.escape(module._visitor_text(example)), page)
+        self.assertIn('src="coverage.js"', page)
+        self.assertIn('href="https://math.mit.edu/~drew/grh/"', page)
+        self.assertIn("does not compile or elaborate the Riemann proof", page)
+        self.assertIn("Bach’s published bound", page)
+        self.assertIn("a published finite primality bound for some larger values", page)
+        self.assertIn("The receipt names the evidence used for that input", page)
+        self.assertIn("checks source identity only", page)
+        self.assertNotIn("certified upstream (riemann-source-audit-v1)", page)
 
 
 if __name__ == "__main__":
