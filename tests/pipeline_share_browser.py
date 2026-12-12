@@ -123,7 +123,11 @@ def run_forged_without_engine(browser, origin, width, height):
     assert "Checked:" not in page.locator("#pipeline-result").inner_text()
     # An older board stored the supplied fields; they are withheld when that case is read again.
     page.evaluate("""([teaching, verdict]) => {
-      const key = Object.keys(localStorage).find(key => key.startsWith('mathcase.visitor.v1.case.'));
+      // The board also keeps a starter case; forge exactly the shared one (the case that holds a pipeline).
+      const keys = Object.keys(localStorage).filter(key => key.startsWith('mathcase.visitor.v1.case.') &&
+        JSON.parse(localStorage.getItem(key)).pipeline);
+      if (keys.length !== 1) throw new Error('expected exactly one shared case, found ' + keys.length);
+      const key = keys[0];
       const item = JSON.parse(localStorage.getItem(key));
       Object.assign(item.pipeline, { deterministicVerdict: verdict, teaching,
         formalTarget: 'True', leanSource: 'theorem forged : True := trivial', questions: ['Forged question?'] });
@@ -240,7 +244,11 @@ def run_forged_file_without_engine(browser, origin, width, height):
     forbidden_in_file_view(page)
     # A case an older board stored from such a file has no stamp from this browser's engine: withheld on read.
     page.evaluate("""([headline, teaching]) => {
-      const key = Object.keys(localStorage).find(key => key.startsWith('mathcase.visitor.v1.case.'));
+      // The board also keeps a starter case; forge exactly the imported one.
+      const keys = Object.keys(localStorage).filter(key => key.startsWith('mathcase.visitor.v1.case.') &&
+        JSON.parse(localStorage.getItem(key)).title === 'My saved question');
+      if (keys.length !== 1) throw new Error('expected exactly one imported case, found ' + keys.length);
+      const key = keys[0];
       const item = JSON.parse(localStorage.getItem(key));
       item.pipeline = { claim: item.statement, status: 'DONE', deterministicVerdict: 'NATIVE_CHECKED',
         plainAnswer: headline, answer: { headline, rows: [] }, teaching, nativeReceipt: { checker: 'exact' },
