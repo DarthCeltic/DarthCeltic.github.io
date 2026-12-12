@@ -48,6 +48,8 @@ let comparison = 0;
 let targetComparison = 0;
 let fractionComparison = 0;
 let pipelineRunning = false;
+let editorSession = null;
+let editorOpener = null;
 
 function readCase(value) {
   if (!value) return null;
@@ -144,6 +146,7 @@ function updateCase(id, changes) {
     } catch { /* Keep the in-memory draft available. */ }
   }
   save({ ...item, ...changes });
+  updateEditorStatus();
 }
 
 function report(message = "", error = false) {
@@ -610,7 +613,7 @@ function openCase(id, preserveShareLink = false) {
     history.replaceState(null, "", location.pathname + location.search + "#board");
   }
   activeId = id;
-  closeEditor();
+  updateEditorStatus();
   const item = active();
   elements["pipeline-entry"].open = !item.fractionReceipt || Boolean(item.pipeline);
   elements["case-title"].value = item.title;
@@ -653,7 +656,6 @@ function renderPipeline(state) {
   // projection, never credentials or provider data, so the typed board test
   // can compare status and receipt fingerprints with the source scoreboard.
   window.__MATHCASE_LAST_PIPELINE = state;
-  closePipelineEditor();
   elements["pipeline-result"].hidden = !state;
   if (!state) {
     elements["pipeline-status"].textContent = "";
@@ -801,53 +803,11 @@ function renderPipeline(state) {
 }
 
 function closePipelineEditor() {
-  const frame = elements["pipeline-lean-frame"];
-  if (!frame) return;
-  elements["pipeline-lean-content"].replaceChildren();
-  frame.open = false;
-  frame.hidden = true;
+  return closeEditor();
 }
 
 function openPipelineEditor() {
-  const holder = elements["pipeline-lean-frame"];
-  const opener = document.activeElement === elements["pipeline-open-lean"]
-    ? elements["pipeline-open-lean"] : elements["pipeline-answer-check"];
-  const summary = holder.querySelector("summary");
-  if (!holder.hidden) {
-    holder.open = true;
-    summary.focus();
-    return;
-  }
-  const bar = document.createElement("div");
-  bar.className = "pipeline-lean-bar";
-  const label = document.createElement("span");
-  label.textContent = "Lean editor · live.lean-lang.org";
-  const newTab = document.createElement("button");
-  newTab.type = "button"; newTab.className = "text-action"; newTab.textContent = "Open in a new tab";
-  newTab.addEventListener("click", () => window.open(editorUrl(), "_blank", "noopener,noreferrer"));
-  const close = document.createElement("button");
-  close.type = "button"; close.className = "text-action"; close.textContent = "Close";
-  close.addEventListener("click", () => {
-    closePipelineEditor();
-    (opener === elements["pipeline-open-lean"] && !elements["pipeline-lean-details"].open
-      ? elements["pipeline-answer-check"] : opener).focus();
-  });
-  bar.append(label, newTab, close);
-  const loading = document.createElement("p");
-  loading.className = "pipeline-lean-loading";
-  loading.textContent = "Loading Lean… the first load can take a minute. Then open All Messages beside or below the code.";
-  const frame = document.createElement("iframe");
-  frame.title = "Lean editor checking " + visibleName(active());
-  frame.referrerPolicy = "no-referrer";
-  frame.src = editorUrl();
-  const stage = document.createElement("div");
-  stage.className = "pipeline-lean-stage";
-  stage.append(loading, frame);
-  elements["pipeline-lean-content"].replaceChildren(bar, stage);
-  holder.hidden = false;
-  holder.open = true;
-  summary.focus({ preventScroll: true });
-  holder.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  loadEditor("generated");
 }
 
 // The public Lean editor does not accept automated clients, so an automatic verdict
@@ -1533,14 +1493,6 @@ elements["pipeline-lean-download"]?.querySelector("a").addEventListener("click",
 elements["pipeline-open-lean"]?.addEventListener("click", () => {
   const item = active();
   if (!item?.pipeline?.leanSource) return;
-  if (item.source !== item.pipeline.leanSource) {
-    updateCase(activeId, {
-      source: item.pipeline.leanSource,
-      formalTarget: item.pipeline.formalTarget || "",
-      theoremName: item.pipeline.formalTarget ? "mathcase_pipeline_claim" : ""
-    });
-    openCase(activeId);
-  }
   openPipelineEditor();
 });
 elements.cases.addEventListener("click", (event) => {
@@ -1610,7 +1562,6 @@ elements["theorem-name"].addEventListener("input", () => {
   compareReceipt();
 });
 elements.lean.addEventListener("input", () => {
-  closeEditor();
   const previous = active().source;
   const edited = elements.lean.value;
   // Textareas normalize newlines. Retain CRLF for files imported from Windows.
@@ -1793,8 +1744,7 @@ elements["download-fraction"].addEventListener("click", () => {
 window.addEventListener("hashchange", openLinkedFractionReceipt);
 window.addEventListener("hashchange", openLinkedPipeline);
 
-function editorUrl() {
-  const item = active();
+function editorUrl(item = active()) {
   let source = item.source;
   if (targetBindingReady(item)) {
     const binding = "MathCaseWorkbenchTarget_" + item.id.replace(/[^A-Za-z0-9_]/g, "_");
@@ -1805,43 +1755,90 @@ function editorUrl() {
   return "https://live.lean-lang.org/#code=" + encodeURIComponent(source);
 }
 
+function confirmEditorReplacement() {
+  return !editorSession || window.confirm("Copy any edits made inside the external Lean editor back into My proof first. MathCase cannot see or save those edits. Close or replace this editor session?");
+}
+
 function closeEditor() {
+  if (!confirmEditorReplacement()) return false;
   elements["live-frame"].replaceChildren();
+  editorSession = null;
   elements["live-panel"].hidden = true;
   elements["live-panel"].open = false;
   elements["run-lean"].setAttribute("aria-expanded", "false");
+  return true;
 }
 
-function loadEditor(statusMessage = "Opening the hosted Lean editor in this page. Read its Messages panel: MathCase cannot see whether the remote worker connected. Its Lean version may differ from MathCase’s pinned local checker. Edits made only inside the editor must be copied back first so this draft keeps them.") {
-  const frame = document.createElement("iframe");
-  frame.title = "Lean web editor for " + visibleName(active());
-  frame.referrerPolicy = "no-referrer";
-  frame.src = editorUrl();
-  elements["live-frame"].replaceChildren(frame);
+function editorItem(mode) {
+  const item = active();
+  if (mode !== "generated") return item;
+  if (!item?.pipeline?.leanSource) return null;
+  return { ...item, source: item.pipeline.leanSource,
+    formalTarget: item.pipeline.formalTarget || "",
+    theoremName: item.pipeline.formalTarget ? "mathcase_pipeline_claim" : "" };
+}
+
+function updateEditorStatus() {
+  if (!editorSession) return;
+  const item = editorItem(editorSession.mode);
+  const current = item?.id === editorSession.caseId && editorUrl(item) === editorSession.url;
+  elements["live-connection-status"].textContent = current
+    ? `${editorSession.mode === "generated" ? "Generated example" : "My proof"} sent to live.lean-lang.org. Your saved proof, target and theorem name are unchanged. MathCase cannot see whether the remote worker connected or read its result. Its Lean version may differ from the local checker. Edits made only inside the editor must be copied back first.`
+    : `This editor still contains the earlier ${editorSession.mode === "generated" ? "generated example" : "proof"} for “${editorSession.title}”. The board has changed. Copy external edits back before choosing a source or reloading. This is not a check of the current draft.`;
+}
+
+function loadEditor(mode = elements["lean-editor-source"].value || "draft", force = false) {
+  const item = editorItem(mode);
+  if (!item) {
+    elements["lean-editor-source"].value = editorSession?.mode || "draft";
+    elements["live-connection-status"].textContent = "This question has no generated Lean example. Choose My proof to open your saved code.";
+    return false;
+  }
+  const url = editorUrl(item);
+  const reuse = !force && editorSession?.caseId === item.id && editorSession.mode === mode && editorSession.url === url;
+  if (!reuse && !confirmEditorReplacement()) {
+    elements["lean-editor-source"].value = editorSession?.mode || "draft";
+    return false;
+  }
+  elements["lean-editor-source"].value = mode;
+  if ([elements["pipeline-answer-check"], elements["pipeline-open-lean"], elements["run-lean"]].includes(document.activeElement)) {
+    editorOpener = document.activeElement;
+  }
+  elements["proof-tools"].open = true;
+  if (!reuse) {
+    const frame = document.createElement("iframe");
+    frame.title = "External Lean editor · " + (mode === "generated" ? "Generated example" : "My proof") + " · " + visibleName(item);
+    frame.referrerPolicy = "no-referrer";
+    frame.src = url;
+    elements["live-frame"].replaceChildren(frame);
+    editorSession = { caseId: item.id, mode, url, title: visibleName(item) };
+  }
   elements["live-panel"].hidden = false;
   elements["live-panel"].open = true;
   elements["run-lean"].setAttribute("aria-expanded", "true");
-  elements["live-connection-status"].textContent = statusMessage;
-  frame.scrollIntoView({ block: "nearest" });
+  updateEditorStatus();
+  elements["live-panel"].querySelector("summary").focus();
+  elements["live-panel"].scrollIntoView({ block: "nearest" });
+  return true;
 }
 
 elements["live-panel"].addEventListener("toggle", () => {
   elements["run-lean"].setAttribute("aria-expanded", String(elements["live-panel"].open));
 });
 elements["run-lean"].addEventListener("click", () => {
-  if (elements["live-panel"].hidden) loadEditor();
-  else elements["live-panel"].open = true;
-  elements["live-panel"].querySelector("summary").focus();
+  loadEditor("draft");
 });
 elements["retry-lean"].addEventListener("click", () => {
-  loadEditor("Reloading the online editor from the code currently on this board…");
+  loadEditor(elements["lean-editor-source"].value, true);
 });
+
+elements["lean-editor-source"].addEventListener("change", () => loadEditor());
 elements["open-lean-tab"].addEventListener("click", () => {
-  window.open(editorUrl(), "_blank", "noopener,noreferrer");
+  const item = editorItem(elements["lean-editor-source"].value);
+  if (item) window.open(editorUrl(item), "_blank", "noopener,noreferrer");
 });
 elements["close-lean"].addEventListener("click", () => {
-  closeEditor();
-  elements["run-lean"].focus();
+  if (closeEditor()) (editorOpener || elements["run-lean"]).focus();
 });
 elements["web-editor"].addEventListener("click", () => window.open(editorUrl(), "_blank", "noopener,noreferrer"));
 
@@ -1988,8 +1985,8 @@ window.addEventListener("storage", (event) => {
   let item;
   try { item = readCase(event.newValue); } catch { return; }
   if (!item || event.key !== prefix + item.id || unsaved.has(item.id)) return;
-  if (item.id === activeId && active().source !== item.source) closeEditor();
   cases.set(item.id, item);
+  updateEditorStatus();
   if (item.id === activeId) {
     const fields = [[elements["case-title"], item.title], [elements.statement, item.statement], [elements["working-notes"], item.notes], [elements["formal-target"], item.formalTarget || ""], [elements["theorem-name"], item.theoremName || ""], [elements.lean, item.source]];
     for (const [field, value] of fields) {

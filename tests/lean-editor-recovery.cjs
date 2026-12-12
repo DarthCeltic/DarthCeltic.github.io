@@ -38,11 +38,11 @@ test("the proof editor stays embedded and offers a same-draft recovery tab", () 
   assert.match(html, /id="live-connection-status"[^>]*aria-live="polite"/);
   assert.match(html, /The online editor’s output is not saved here/);
   assert.match(html, /import a receipt from the local check to record the result/);
-  assert.match(js, /frame\.src = editorUrl\(\)/);
-  assert.match(js, /elements\["run-lean"\]\.addEventListener\("click",[\s\S]*?if \(elements\["live-panel"\]\.hidden\) loadEditor\(\);/);
-  assert.match(js, /elements\["retry-lean"\][\s\S]*?loadEditor\("Reloading the online editor from the code currently on this board…"\)/);
+  assert.match(js, /frame\.src = url/);
+  assert.match(js, /elements\["run-lean"\]\.addEventListener\("click",[\s\S]*?loadEditor\("draft"\)/);
+  assert.match(js, /elements\["retry-lean"\][\s\S]*?loadEditor\(elements\["lean-editor-source"\]\.value, true\)/);
   assert.match(js, /This is your claim as written\. MathCase has not translated or proved it/);
-  assert.match(js, /elements\["open-lean-tab"\]\.addEventListener\("click", \(\) => \{\s*window\.open\(editorUrl\(\), "_blank", "noopener,noreferrer"\);\s*\}\)/);
+  assert.match(js, /window\.open\(editorUrl\(item\), "_blank", "noopener,noreferrer"\)/);
   assert.match(css, /\.live-head \.run-actions\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*\}/);
 });
 
@@ -174,13 +174,65 @@ test("the state card never calls a typed or mismatched target answered by exact 
   assert.notEqual(claimReviewView({ ...typedClaim, receipt: { status: "target_accepted" } }).state, "accepted");
 });
 
-test("one Lean button and one editor sit by a board answer; the rest is under the technical details", () => {
+test("both Lean entry points share one editor; the local receipt option stays separate", () => {
   const technical = html.slice(html.indexOf('<details id="pipeline-technical-details"'), html.indexOf('<details id="pipeline-continue-details"'));
   assert.ok(technical.includes('id="pipeline-lean-details"'), "Lean instructions belong under the technical details");
   const before = html.slice(0, html.indexOf('<details id="pipeline-technical-details"'));
   assert.ok(!before.includes('id="pipeline-lean-details"'));
   assert.equal((before.match(/Check this answer with Lean/g) || []).length, 1);
-  assert.equal((html.match(/id="pipeline-lean-frame"/g) || []).length, 1);
+  assert.equal((html.match(/id="live-frame"/g) || []).length, 1);
+  assert.equal((html.match(/id="pipeline-lean-frame"/g) || []).length, 0);
+  assert.match(html, /id="lean-editor-source"/);
+  assert.match(html, /id="local-check"/);
+});
+
+test("opening, replacing and closing the shared editor preserve all saved proof fields", () => {
+  const vm = require("node:vm");
+  const events = {};
+  const node = () => ({ value: "draft", open: false, hidden: true, children: [],
+    replaceChildren(...children) { this.children = children; },
+    setAttribute() {}, scrollIntoView() {}, focus() {},
+    querySelector() { return node(); }, closest() { return node(); },
+    addEventListener(type, fn) { events[type] = fn; } });
+  const elements = Object.fromEntries(["live-frame", "live-panel", "run-lean", "live-connection-status", "lean-editor-source", "proof-tools"].map(id => [id, node()]));
+  let item = { id: "a", title: "My draft", source: "theorem mine : True := trivial\n-- keep me", formalTarget: "True", theoremName: "mine",
+    pipeline: { leanSource: "theorem mathcase_pipeline_claim : (2 + 2 : Nat) = 4 := by decide", formalTarget: "(2 + 2 : Nat) = 4" } };
+  const saved = JSON.stringify(item);
+  let allow = false, prompts = 0;
+  const context = { elements, document: { createElement: node }, active: () => item, visibleName: x => x.title,
+    targetBindingReady: x => Boolean(x.formalTarget && x.theoremName),
+    window: { confirm: () => { prompts++; return allow; } } };
+  const start = js.indexOf("function editorUrl(");
+  const end = js.indexOf('elements["live-panel"].addEventListener', start);
+  vm.runInNewContext(`let editorSession = null; let editorOpener = null; ${js.slice(start, end)}`, context);
+  assert.equal(context.loadEditor("generated"), true);
+  assert.equal(JSON.stringify(item), saved);
+  const original = elements["live-frame"].children[0];
+  assert.equal(context.loadEditor("generated"), true);
+  assert.equal(elements["live-frame"].children[0], original);
+  assert.equal(prompts, 0);
+  assert.equal(context.loadEditor("draft"), false);
+  assert.equal(elements["live-frame"].children[0], original);
+  allow = true;
+  assert.equal(context.loadEditor("draft"), true);
+  assert.equal(elements["live-frame"].children.length, 1);
+  assert.equal(JSON.stringify(item), saved);
+  const draftFrame = elements["live-frame"].children[0];
+  item.source += "\n-- new local edit";
+  context.updateEditorStatus();
+  assert.match(elements["live-connection-status"].textContent, /board has changed/);
+  assert.equal(elements["live-frame"].children[0], draftFrame);
+  const edited = JSON.stringify(item);
+  allow = false;
+  assert.equal(context.closeEditor(), false);
+  item = { ...item, id: "b", title: "Other question" };
+  context.updateEditorStatus();
+  assert.match(elements["live-connection-status"].textContent, /My draft/);
+  assert.equal(context.loadEditor("draft"), false);
+  allow = true;
+  assert.equal(context.closeEditor(), true);
+  assert.equal(elements["live-frame"].children.length, 0);
+  assert.equal(JSON.stringify({ ...item, id: "a", title: "My draft" }), edited);
 });
 
 test("the assumption cue matches whole words only", () => {
