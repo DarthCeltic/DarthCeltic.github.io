@@ -401,6 +401,8 @@ def main() -> int:
     parser.add_argument("--host-endpoint", default=os.environ.get("MATHCASE_HOST_ENDPOINT"))
     parser.add_argument("--scoreboard-script", default=os.environ.get("MATHCASE_SCOREBOARD_SCRIPT"))
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--coverage", action="store_true", help="also check the existing Coverage filters and mobile widths in this Chrome session")
+    parser.add_argument("--evidence-dir", type=Path, help="optional Coverage screenshots")
     args = parser.parse_args()
     if args.raw_source and args.source_root:
         raise SystemExit("--raw-source cannot be combined with --source-root")
@@ -418,6 +420,12 @@ def main() -> int:
                 run_stranger_profile(browser, origin, source_root, width, height, args.raw_source)
                 for width, height in ((375, 812), (1280, 900))
             ]
+            if args.coverage:
+                from public_pages_browser import coverage_map
+                result["coverage_profiles"] = []
+                for width, height in ((375, 812), (1280, 900)):
+                    coverage_map(browser, origin, width, height, args.evidence_dir)
+                    result["coverage_profiles"].append({"viewport": [width, height], "status": "PASS_COVERAGE_FILTERS_AND_WIDTHS"})
         finally:
             browser.close()
     if args.out:

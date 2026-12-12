@@ -116,8 +116,8 @@
           "kind=primality, problem='97', answer='prime'",
           "kind=primality, problem='170141183460469231731687303715884105727', answer='prime'"
         ],
-        "checked_by": "mathcase_check_math exact trial division up to 10^12; above it Miller's test with a replayable certificate (a witness, or every prime base up to 2 (ln n)^2)",
-        "boundary": "whole numbers up to 1000 digits; a prime is certified up to 85 digits (the slowest case, measured, takes about 2 seconds at half a CPU) and a composite of any listed size by its witness; above 85 digits only the first prime bases are tried, and a number with no witness among them is declined, never called prime; the prime answer rests on the generalized Riemann hypothesis for Dirichlet L-functions, certified upstream (riemann-source-audit-v1), and the step from it to Miller's test is Bach 1990, a published proof that MathCase has not replayed; numbers written 2^p - 1 are answered by the Lucas-Lehmer test instead (see Mersenne numbers)"
+        "checked_by": "mathcase_check_math exact trial division up to 10^12; above it Miller's test with a replayable certificate: a composite witness, the first 13 prime bases below 3317044064679887385961981 (Sorenson and Webster), or every prime base up to the recorded bound of at least 2 (ln n)^2",
+        "boundary": "whole numbers up to 1000 digits; a prime is certified up to 85 digits (the slowest case, measured, takes about 2 seconds at half a CPU) and a composite of any listed size by its witness; above 85 digits only the first prime bases are tried, and a number with no witness among them is declined, never called prime; above 10^12 and below 3317044064679887385961981, a passing first-13-base test rests on Sorenson and Webster's proved finite bound, with no hypothesis; larger prime answers rest on the generalized Riemann hypothesis for Dirichlet L-functions, certified upstream (riemann-source-audit-v1), and the step from it to Miller's test is Bach 1990, a published proof that MathCase has not replayed; the receipt names its actual method and theorem, including historical profiles; numbers written 2^p - 1 are answered by the Lucas-Lehmer test instead (see Mersenne numbers)"
       },
       {
         "kind": "Mersenne numbers",
@@ -630,6 +630,6 @@
   "sources": [
     "mathcase/connect/coverage.py"
   ],
-  "source_revision": "6a25a3cf68d01e92833aa21d37d1ffb68032f519",
+  "source_revision": "3f5e22eab8eb6b5e89745dcdf5f3bcf527c89af7",
   "engine_source": "mathcase/connect/coverage.py"
 }

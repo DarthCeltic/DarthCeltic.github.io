@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
+import io
 import json
 import re
 from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
 from urllib.parse import quote
 
 
@@ -261,11 +267,70 @@ def render_home(page: str, payload: dict) -> str:
     return before + _render_coverage_pitch(payload) + after
 
 
+def source_pin_outputs(repo: Path, revision: str) -> tuple[dict, dict[Path, str]]:
+    """Read one public Git revision; preserve the site's own visitor implementation."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from sync_mathcase_visitor import normalized_origin, run_git, verify_commit
+
+    normalized_origin(repo)
+    verify_commit(repo, revision)
+    archive = run_git(repo, "archive", "--format=tar", revision, "mathcase/")
+    with tempfile.TemporaryDirectory(prefix="mathcase-coverage-source-") as temporary:
+        with tarfile.open(fileobj=io.BytesIO(archive)) as source:
+            source.extractall(temporary, filter="data")
+        program = (
+            "import json,sys; sys.path.insert(0,sys.argv[1]); "
+            "from mathcase.connect.coverage import get_map; "
+            "print(json.dumps(get_map()))"
+        )
+        payload = json.loads(subprocess.check_output(
+            [sys.executable, "-I", "-B", "-c", program, temporary],
+            text=True, encoding="utf-8",
+        ))
+    payload.update(source_revision=revision, engine_source="mathcase/connect/coverage.py")
+    outputs = {MAP_PATH: json.dumps(payload, ensure_ascii=False, indent=2) + "\n"}
+    visitor = ROOT / "mathcase" / "visitor"
+    engine_path = visitor / "pyodide-engine.js"
+    engine = engine_path.read_text(encoding="utf-8")
+    engine, count = re.subn(r'(const SOURCE_REVISION = ")[0-9a-f]{40}(";)', rf'\g<1>{revision}\2', engine)
+    if count != 1:
+        raise ValueError("browser engine must have exactly one source revision")
+    worker_digest = hashlib.sha256((visitor / "pyodide-worker.js").read_text(encoding="utf-8").encode()).hexdigest()
+    engine, count = re.subn(r'(const WORKER_EXPECTED_SHA256 = ")[0-9a-f]{64}(";)', rf'\g<1>{worker_digest}\2', engine)
+    if count != 1:
+        raise ValueError("browser engine must have exactly one worker digest")
+    outputs[engine_path] = engine
+    board_path = visitor / "index.html"
+
+    def cache_label(match: re.Match[str]) -> str:
+        asset = (visitor / match[1]).resolve()
+        if not asset.is_relative_to(ROOT.resolve()):
+            raise ValueError("board cache asset is outside the site")
+        content = outputs.get(asset)
+        if content is None:
+            content = asset.read_text(encoding="utf-8")
+        digest = hashlib.sha256(content.encode()).hexdigest()[:16]
+        return f'{match[1]}?v={revision}-{digest}'
+
+    board, count = re.subn(r'([^"\s]+)\?v=[0-9a-f]{40}-[0-9a-f]{7,64}', cache_label, board_path.read_text(encoding="utf-8"))
+    if count != 7:
+        raise ValueError("board must have exactly seven source-bound cache labels")
+    outputs[board_path] = board
+    import build_structured_door
+    connect = ROOT / "mathcase" / "connect" / "index.html"
+    outputs[connect] = build_structured_door.update(connect.read_text(encoding="utf-8"), build_structured_door.render(payload))
+    return payload, outputs
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="fail if the page is not generated from the map")
+    parser.add_argument("--source-repo", type=Path, help="public MathCase Git checkout; files are read from the exact revision")
+    parser.add_argument("--source-revision", help="full public source revision to record in the map, browser and cache labels")
     args = parser.parse_args()
-    payload = _load()
+    if bool(args.source_repo) != bool(args.source_revision):
+        parser.error("--source-repo and --source-revision must be supplied together")
+    payload, source_outputs = source_pin_outputs(args.source_repo, args.source_revision) if args.source_repo else (_load(), {})
     expected = render(PAGE_PATH.read_text(encoding="utf-8"), payload)
     current = PAGE_PATH.read_text(encoding="utf-8")
     expected_root = render_root(ROOT_PAGE_PATH.read_text(encoding="utf-8"), payload)
@@ -273,6 +338,9 @@ def main() -> int:
     expected_home = render_home(HOME_PAGE_PATH.read_text(encoding="utf-8"), payload)
     current_home = HOME_PAGE_PATH.read_text(encoding="utf-8")
     if args.check:
+        for path, expected_source in source_outputs.items():
+            if path.read_text(encoding="utf-8") != expected_source:
+                raise SystemExit(f"{path.relative_to(ROOT)} differs from the exact public source pin; regenerate with the same source arguments")
         if current != expected:
             raise SystemExit("coverage.html differs from the recorded engine coverage map; run this script after updating the map")
         if current_root != expected_root:
@@ -280,6 +348,8 @@ def main() -> int:
         if current_home != expected_home:
             raise SystemExit("mathcase/index.html differs from the recorded engine coverage map; run this script after updating the map")
         return 0
+    for path, content in source_outputs.items():
+        path.write_text(content, encoding="utf-8", newline="\n")
     PAGE_PATH.write_text(expected, encoding="utf-8", newline="\n")
     ROOT_PAGE_PATH.write_text(expected_root, encoding="utf-8", newline="\n")
     HOME_PAGE_PATH.write_text(expected_home, encoding="utf-8", newline="\n")
