@@ -732,6 +732,13 @@ function renderPipeline(state) {
       : `Saved to this board · ${category}.${engine}`;
   }
   elements["pipeline-answer-actions"].hidden = !state.formalTarget;
+  // A question that was not run by this browser can be run from the card itself.
+  if (elements["pipeline-recheck"]) {
+    elements["pipeline-recheck"].hidden = !state.sharedNotChecked;
+    if (state.sharedNotChecked && elements["pipeline-recheck-status"]) {
+      elements["pipeline-recheck-status"].textContent = "Runs this question in your browser. No AI service is called and it costs nothing.";
+    }
+  }
   const localLean = leanHelperRemembered();
   elements["pipeline-answer-check"].textContent = localLean ? "Check this answer with my Lean" : "Check this answer with Lean";
   if (elements["pipeline-answer-check-hint"]) {
@@ -1115,12 +1122,20 @@ function pipelineShareIdentity(state) {
 // If the engine does not load or the run fails, the question stays "not checked yet".
 async function recheckSharedPipeline(id, claim, hash, origin = "link") {
   const status = elements["pipeline-status"];
-  if (status) status.textContent = "Checking the shared question in this browser…";
+  const button = elements["pipeline-recheck-button"];
+  const cardStatus = elements["pipeline-recheck-status"];
+  const say = (text) => {
+    if (status) status.textContent = text;
+    if (cardStatus) cardStatus.textContent = text;
+  };
+  say("Checking the question in this browser…");
+  if (button) button.disabled = true;
   let fresh;
   try { fresh = await window.MathCasePipeline.start(claim); } catch { fresh = null; }
+  if (button) button.disabled = false;
   if ((hash !== undefined && location.hash !== hash) || activeId !== id) return;
   if (!fresh || fresh.status === "ENGINE_UNAVAILABLE") {
-    if (status) status.textContent = "Not checked yet: the browser engine did not load.";
+    say("Not checked yet: the browser engine did not load.");
     return;
   }
   const item = cases.get(id);
@@ -1141,6 +1156,13 @@ async function recheckSharedPipeline(id, claim, hash, origin = "link") {
   renderCases();
   renderPipeline(state);
 }
+
+elements["pipeline-recheck-button"]?.addEventListener("click", () => {
+  const item = active();
+  const run = item?.pipeline;
+  if (!run?.sharedNotChecked || typeof run.claim !== "string" || !run.claim.trim()) return;
+  void recheckSharedPipeline(item.id, run.claim, undefined, run.notCheckedOrigin || "link");
+});
 
 async function openPipelineShare(shared, hash) {
   const identity = pipelineShareIdentity(shared);
