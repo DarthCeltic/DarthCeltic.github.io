@@ -26,7 +26,7 @@ test("coverage search and state filters reveal matching task groups and hide emp
     },
   });
   assert.equal(tools.hidden, false);
-  assert.match(count.textContent, /^3 kinds match/);
+  assert.equal(count.textContent, "3 kinds match. Open a method for its limits.");
   assert.equal(groupCounts[1].textContent, "2 kinds");
   search.value = " PRIME ";
   search.input();
@@ -34,7 +34,7 @@ test("coverage search and state filters reveal matching task groups and hide emp
   assert.equal(groups[0].hidden, true);
   assert.equal(primality.hidden, false);
   assert.equal(groups[1].open, true);
-  assert.match(count.textContent, /^1 kind match/);
+  assert.equal(count.textContent, "1 kind matches. Open a method for its limits.");
   assert.equal(groupCounts[1].textContent, "1 kind");
   state.value = "answers";
   state.change();
@@ -47,5 +47,5 @@ test("coverage search and state filters reveal matching task groups and hide emp
   state.value = "all";
   state.change();
   assert.equal(groupCounts[1].textContent, "2 kinds");
-  assert.match(count.textContent, /^3 kinds match/);
+  assert.equal(count.textContent, "3 kinds match. Open a method for its limits.");
 });
