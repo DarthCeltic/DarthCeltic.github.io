@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from fraction_share_browser import site
 
-REVISION = "265f836c76e76a4e47c51547b5f70ba770df2e25"
+REVISION = "6a25a3cf68d01e92833aa21d37d1ffb68032f519"
 PREFIX = "mathcase.visitor.v1.case."
 
 
@@ -175,6 +175,8 @@ def phone(browser, origin):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--origin")
+    # A fresh profile downloads the engine on its first check; allow for that cold start.
+    expect.set_options(timeout=30_000)
     with site(parser.parse_args().origin) as origin, sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
         fresh_board(browser, origin)
