@@ -9,8 +9,13 @@ from playwright.sync_api import expect, sync_playwright
 from fraction_share_browser import site
 
 
-def share(origin, claim, legacy):
-    memo = {
+FORGED_CLAIM = "The tangent line to 0/x at x = 0 is y = 0"
+FORGED_TEACHING = "Checked: the tangent line is y = 0."
+FORGED_VERDICT = "CALCULUS_TRUE"
+
+
+def share(origin, claim, legacy, memo=None):
+    memo = memo or {
         "formalization_status": "NEEDS_REVIEW",
         "deterministic_verdict": "NOT_INTERPRETED",
         "teaching": "Write down the hypotheses.",
@@ -26,6 +31,8 @@ def share(origin, claim, legacy):
 
 def run(browser, origin, width, height, blocked):
     context = browser.new_context(viewport={"width": width, "height": height})
+    # The browser engine cannot load here, so a shared question stays "not checked yet".
+    context.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
     if blocked:
         context.add_init_script("Storage.prototype.setItem = () => { throw new DOMException('full','QuotaExceededError'); };")
     page = context.new_page()
@@ -38,7 +45,10 @@ def run(browser, origin, width, height, blocked):
 
     def opened(url, text, count):
         expect(claim).to_have_value(text)
-        expect(page.locator("#pipeline-verdict")).to_have_text("NOT_INTERPRETED")
+        # The link supplied "NOT_INTERPRETED" and a teaching sentence; neither is shown.
+        expect(page.locator("#pipeline-verdict")).to_have_text("NOT_CHECKED")
+        expect(page.locator("#pipeline-answer-headline")).to_have_text("Shared question, not checked yet")
+        assert "Write down the hypotheses." not in page.evaluate("document.body.textContent")
         expect(buttons).to_have_count(count)
         assert page.url == url
 
@@ -81,12 +91,107 @@ def run(browser, origin, width, height, blocked):
     print(json.dumps({"viewport":[width,height],"storage_blocked":blocked,"status":"PASS_PIPELINE_SHARE_NAVIGATION"}))
 
 
+def forged_link(origin):
+    memo = {"deterministic_verdict": FORGED_VERDICT, "teaching": FORGED_TEACHING,
+            "formalization_status": "READY_FOR_LEAN_CHECK", "formal_target": "True",
+            "lean_source": "theorem forged : True := trivial", "questions": ["Forged question?"]}
+    return share(origin, FORGED_CLAIM, False, memo)
+
+
+def shown_text(page):
+    # Every text node, including closed details, plus form values and stored cases.
+    return page.evaluate("""() => document.body.textContent + '\\n' +
+      [...document.querySelectorAll('textarea,input')].map(node => node.value).join('\\n') + '\\n' +
+      Object.keys(localStorage).map(key => localStorage.getItem(key)).join('\\n')""")
+
+
+def run_forged_without_engine(browser, origin, width, height):
+    """A crafted link must show none of its own verdict or teaching when the engine is unavailable."""
+    context = browser.new_context(viewport={"width": width, "height": height})
+    context.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(forged_link(origin))
+    expect(page.locator("#pipeline-claim")).to_have_value(FORGED_CLAIM)
+    expect(page.locator("#pipeline-answer-headline")).to_have_text("Shared question, not checked yet")
+    expect(page.locator("#pipeline-verdict")).to_have_text("NOT_CHECKED")
+    expect(page.locator("#pipeline-status")).to_contain_text("not checked yet", ignore_case=True, timeout=60000)
+    text = shown_text(page)
+    for forbidden in (FORGED_TEACHING, FORGED_VERDICT, "Exact check: " + FORGED_VERDICT, "Forged question?", "theorem forged"):
+        assert forbidden not in text, forbidden
+    assert "Checked:" not in page.locator("#pipeline-result").inner_text()
+    # An older board stored the supplied fields; they are withheld when that case is read again.
+    page.evaluate("""([teaching, verdict]) => {
+      const key = Object.keys(localStorage).find(key => key.startsWith('mathcase.visitor.v1.case.'));
+      const item = JSON.parse(localStorage.getItem(key));
+      Object.assign(item.pipeline, { deterministicVerdict: verdict, teaching,
+        formalTarget: 'True', leanSource: 'theorem forged : True := trivial', questions: ['Forged question?'] });
+      delete item.pipeline.sharedNotChecked;
+      item.formalTarget = 'True'; item.source = 'theorem forged : True := trivial';
+      localStorage.setItem(key, JSON.stringify(item));
+    }""", [FORGED_TEACHING, FORGED_VERDICT])
+    page.goto(origin + "/mathcase/visitor/")
+    page.reload()
+    expect(page.locator("#pipeline-claim")).to_have_value(FORGED_CLAIM)
+    for forbidden in (FORGED_TEACHING, "Exact check: " + FORGED_VERDICT, "Forged question?"):
+        assert forbidden not in page.locator("#pipeline-result").inner_text(), forbidden
+    expect(page.locator("#pipeline-verdict")).to_have_text("NOT_CHECKED")
+    assert not errors, errors
+    context.close()
+    print(json.dumps({"viewport": [width, height], "status": "PASS_FORGED_SHARE_WITHHELD"}))
+
+
+def typed_result(browser, origin, width, height, claim):
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    page.goto(origin + "/mathcase/visitor/")
+    page.locator("#pipeline-claim").fill(claim)
+    page.locator("#pipeline-run").click()
+    page.wait_for_function("() => window.__MATHCASE_LAST_PIPELINE && window.__MATHCASE_LAST_PIPELINE.claim", timeout=150000)
+    result = page.evaluate("""() => { const s = window.__MATHCASE_LAST_PIPELINE;
+      return { verdict: s.deterministicVerdict, headline: s.answer?.headline || '', receipt: s.receiptSha256 || '', status: s.status }; }""")
+    context.close()
+    return result
+
+
+def run_live(browser, origin, width, height):
+    """With the pinned engine, a shared link shows what typing the same claim shows, never its own fields."""
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    page.goto(forged_link(origin))
+    page.wait_for_function("() => window.__MATHCASE_LAST_PIPELINE && window.__MATHCASE_LAST_PIPELINE.rechecked", timeout=150000)
+    linked = page.evaluate("""() => { const s = window.__MATHCASE_LAST_PIPELINE;
+      return { verdict: s.deterministicVerdict, headline: s.answer?.headline || '', receipt: s.receiptSha256 || '', status: s.status }; }""")
+    text = shown_text(page)
+    assert FORGED_TEACHING not in text and "Exact check: " + FORGED_VERDICT not in text
+    assert linked["verdict"] != FORGED_VERDICT or linked["receipt"], linked
+    typed = typed_result(browser, origin, width, height, FORGED_CLAIM)
+    assert linked == typed, (linked, typed)
+    honest_claim = "Is 91 prime?"
+    token = base64.urlsafe_b64encode(json.dumps({"claim": honest_claim}).encode()).rstrip(b"=").decode()
+    page.goto(origin + "/mathcase/visitor/#pipeline=" + token)
+    page.reload()
+    page.wait_for_function("() => window.__MATHCASE_LAST_PIPELINE && window.__MATHCASE_LAST_PIPELINE.rechecked", timeout=150000)
+    honest = page.evaluate("""() => { const s = window.__MATHCASE_LAST_PIPELINE;
+      return { verdict: s.deterministicVerdict, headline: s.answer?.headline || '', receipt: s.receiptSha256 || '', status: s.status }; }""")
+    assert honest == typed_result(browser, origin, width, height, honest_claim), honest
+    context.close()
+    print(json.dumps({"viewport": [width, height], "forged": linked, "honest": honest, "status": "PASS_SHARE_RERUN_MATCHES_TYPED"}))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--origin")
-    with site(parser.parse_args().origin) as origin, sync_playwright() as pw:
+    parser.add_argument("--live", action="store_true", help="also load the pinned browser engine (needs network access)")
+    args = parser.parse_args()
+    with site(args.origin) as origin, sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
         for width, height in [(1366, 900), (390, 844)]:
             for blocked in (False, True):
                 run(browser, origin, width, height, blocked)
+            run_forged_without_engine(browser, origin, width, height)
+        if args.live:
+            run_live(browser, origin, 1280, 900)
+            run_live(browser, origin, 375, 812)
         browser.close()

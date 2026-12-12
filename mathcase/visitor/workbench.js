@@ -62,7 +62,37 @@ function readCase(value) {
   item.titleLocked = typeof item.titleLocked === "boolean"
     ? item.titleLocked : (!item.pipeline && Boolean(item.title.trim()));
   item.receipt = normalizeStoredReceipt(item.receipt);
+  withholdUncheckedShare(item);
   return item;
+}
+
+// A shared link is only a question. Whatever verdict, teaching or Lean text an
+// older link or an earlier board stored from it was supplied by the link, not
+// produced by this board, so it is never shown as a result.
+function withholdUncheckedShare(item) {
+  const run = item.pipeline;
+  if (!run || !isImportedPipeline(run) || run.rechecked || run.sharedNotChecked) return;
+  if (item.formalTarget === run.formalTarget) { item.formalTarget = ""; item.theoremName = ""; }
+  if (item.source === run.leanSource) item.source = "";
+  item.pipeline = sharedNotChecked(
+    typeof run.claim === "string" ? run.claim : item.statement,
+    typeof run.claimSha256 === "string" ? run.claimSha256 : "",
+    Array.isArray(run.events) ? run.events.slice(1) : []
+  );
+}
+
+function sharedNotChecked(claim, claimSha256 = "", laterEvents = []) {
+  const headline = "Shared question, not checked yet";
+  return {
+    schema: "mathcase-plain-pipeline-v1", pipelineId: "shared", claim,
+    status: "NEEDS_FORMALIZATION_REVIEW", deterministicVerdict: "NOT_CHECKED",
+    plainAnswer: headline, answer: { headline, rows: [] },
+    formalTarget: "", leanSource: "", sharedNotChecked: true,
+    teaching: "This question came from a shared link. Nothing has been checked yet.",
+    breakdown: ["Read the shared question in its original words.", "Nothing has been checked yet."],
+    questions: [], claimSha256,
+    events: [{ type: "shared_link_opened", iteration: 0 }, ...laterEvents]
+  };
 }
 
 function newCase(title = "", statement = "", source = "", filename = "", formalTarget = "", theoremName = "") {
@@ -733,7 +763,9 @@ function renderPipeline(state) {
   elements["pipeline-events"].textContent = events.length
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
     : "No continuation events yet.";
-  elements["pipeline-status"].textContent = state.formalTarget
+  elements["pipeline-status"].textContent = state.sharedNotChecked
+    ? "Shared question, not checked yet."
+    : state.formalTarget
     ? "Answer ready. You can check its statement with Lean."
     : !hasReceipt ? "Saved. See what would help below." : state.status === "NEEDS_FORMALIZATION_REVIEW" ? "Saved. Review the question and its assumptions below." : "Saved. See the answer and the calculation below.";
   if (elements["pipeline-local-status"] && leanCheckRunning !== state.formalTarget) {
@@ -1051,23 +1083,9 @@ function decodePipelineShare() {
     const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
     const parsed = JSON.parse(new TextDecoder().decode(bytes));
     if (!parsed || typeof parsed.claim !== "string" || parsed.claim.length > 4000) return null;
-    const formalization = parsed.formalization && typeof parsed.formalization === "object" ? parsed.formalization : {};
-    const formalTarget = formalization.formal_target || formalization.formalTarget || "";
-    const leanSource = formalization.lean_source || formalization.leanSource || "";
-    return {
-      schema: parsed.schema || "mathcase-plain-pipeline-v1",
-      pipelineId: parsed.pipeline_id || parsed.pipelineId || "shared",
-      claim: parsed.claim,
-      status: formalization.formalization_status === "READY_FOR_LEAN_CHECK" || formalTarget ? "READY_FOR_LEAN_CHECK" : "NEEDS_FORMALIZATION_REVIEW",
-      deterministicVerdict: formalization.deterministic_verdict || formalization.deterministicVerdict || "NOT_INTERPRETED",
-      formalTarget, leanSource,
-      teaching: String(formalization.teaching || "I couldn't tell what kind of math question this is, so nothing was checked.")
-        .replace(/deterministic pre-check/gi, "exact typed check")
-        .replace(/open formalization/gi, "needs a clearer question")
-        .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result"),
-      questions: Array.isArray(formalization.questions) ? formalization.questions : [],
-      events: [{ type: "shared_link_opened", iteration: 0 }], claimSha256: ""
-    };
+    // Only the claim is taken from the link. Any verdict, teaching, target or
+    // Lean text in it is ignored: the board re-runs the claim itself.
+    return sharedNotChecked(parsed.claim);
   } catch { return null; }
 }
 
@@ -1076,11 +1094,39 @@ function isImportedPipeline(state) {
 }
 
 function pipelineShareIdentity(state) {
-  // A local note may have advanced the working status since the import.
-  const originalStatus = state.events?.length > 1
-    ? (state.formalTarget ? "READY_FOR_LEAN_CHECK" : "NEEDS_FORMALIZATION_REVIEW") : state.status;
-  return JSON.stringify([state.pipelineId, state.claim, state.formalTarget, state.leanSource,
-    originalStatus, state.deterministicVerdict, state.teaching, state.questions]);
+  // A shared link names a question and nothing else, so the question is its identity.
+  return JSON.stringify(["shared-question", state.claim]);
+}
+
+// Run the shared claim in this board's own engine and show only that result.
+// If the engine does not load or the run fails, the question stays "not checked yet".
+async function recheckSharedPipeline(id, claim, hash) {
+  const status = elements["pipeline-status"];
+  if (status) status.textContent = "Checking the shared question in this browser…";
+  let fresh;
+  try { fresh = await window.MathCasePipeline.start(claim); } catch { fresh = null; }
+  if (location.hash !== hash || activeId !== id) return;
+  if (!fresh || fresh.status === "ENGINE_UNAVAILABLE") {
+    if (status) status.textContent = "Not checked yet: the browser engine did not load.";
+    return;
+  }
+  const item = cases.get(id);
+  if (!item) return;
+  const state = {
+    ...fresh, rechecked: true, claim,
+    claimSha256: fresh.claimSha256 || item.pipeline?.claimSha256 || "",
+    events: [{ type: "shared_link_opened", iteration: 0 }, ...(Array.isArray(fresh.events) ? fresh.events : []),
+      ...(item.pipeline?.events || []).slice(1).filter((event) => event.type !== "shared_link_opened" && event.note)]
+  };
+  const changes = { pipeline: state, savedAt: new Date().toISOString() };
+  if (state.status === "READY_FOR_LEAN_CHECK" && !item.formalTarget && !item.source.trim()) {
+    changes.formalTarget = state.formalTarget;
+    changes.theoremName = "mathcase_pipeline_claim";
+    changes.source = state.leanSource;
+  }
+  updateCase(id, changes);
+  renderCases();
+  renderPipeline(state);
 }
 
 async function openPipelineShare(shared, hash) {
@@ -1099,15 +1145,14 @@ async function openPipelineShare(shared, hash) {
   let item = cases.get(id) || [...cases.values()].find(candidate =>
     isImportedPipeline(candidate.pipeline) && pipelineShareIdentity(candidate.pipeline) === identity);
   if (!item) {
-    item = newCase("Pipeline: " + shared.claim.slice(0, 56), shared.claim,
-      shared.leanSource, "PipelineClaim.lean", shared.formalTarget,
-      shared.formalTarget ? "mathcase_pipeline_claim" : "");
+    item = newCase("Pipeline: " + shared.claim.slice(0, 56), shared.claim, "", "PipelineClaim.lean");
     if (id) item.id = id;
     item.pipeline = shared;
     save(item);
   }
   openCase(item.id, true);
   elements["board"].scrollIntoView({ block: "start" });
+  void recheckSharedPipeline(item.id, shared.claim, hash);
 }
 
 function openLinkedPipeline() {
