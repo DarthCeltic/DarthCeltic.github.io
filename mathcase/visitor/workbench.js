@@ -1375,9 +1375,12 @@ async function compareReceipt() {
   elements["target-hash-current"].textContent = "Computing…";
   elements["statement-hash-current"].textContent = "Computing…";
   elements["receipt-status"].textContent = "Comparing the current source…";
+  // Fix the exact values being hashed now, so the confirmation below describes
+  // the bytes that were compared and nothing read after the wait.
+  const hashed = { source: item.source, formalTarget: item.formalTarget || "", statement: item.statement || "", theoremName: item.theoremName || "" };
   try {
     const [sourceHash, targetHash, statementHash] = await Promise.all([
-      sourceDigest(item.source), sourceDigest(item.formalTarget || ""), sourceDigest(item.statement || "")
+      sourceDigest(hashed.source), sourceDigest(hashed.formalTarget), sourceDigest(hashed.statement)
     ]);
     if (revision !== comparison) return;
     elements["source-hash"].textContent = sourceHash;
@@ -1386,9 +1389,9 @@ async function compareReceipt() {
     const sourceMatches = sourceHash === receipt.source_sha256;
     const targetMatches = receipt.scope !== "target_and_axioms" || targetHash === receipt.formal_target_sha256;
     const statementMatches = receipt.scope !== "target_and_axioms" || statementHash === receipt.statement_sha256;
-    const nameMatches = receipt.scope !== "target_and_axioms" || (item.theoremName || "") === receipt.theorem_name;
+    const nameMatches = receipt.scope !== "target_and_axioms" || hashed.theoremName === receipt.theorem_name;
     if (sourceMatches && targetMatches && statementMatches && nameMatches) {
-      confirmedReceipt = receiptSnapshot(item);
+      confirmedReceipt = receiptSnapshot({ ...item, ...hashed, receipt });
       updateClaimReview();
     }
     if (!sourceMatches || !targetMatches || !statementMatches || !nameMatches) {
