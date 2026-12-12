@@ -88,7 +88,7 @@ def front_door(browser, origin, width, height):
     context.close()
 
 
-def coverage_map(browser, origin, width, height):
+def coverage_map(browser, origin, width, height, evidence_dir=None):
     context = browser.new_context(viewport={"width": width, "height": height})
     page = context.new_page()
     errors = []
@@ -121,6 +121,11 @@ def coverage_map(browser, origin, width, height):
             })""")
             assert not overflow["page"] and not overflow["containers"], (width, zoom, overflow)
         assert not errors, errors
+        if evidence_dir:
+            evidence_dir.mkdir(parents=True, exist_ok=True)
+            page.evaluate("document.body.style.zoom = 1")
+            page.locator("#coverage-search").fill("bounded primality")
+            page.screenshot(path=str(evidence_dir / f"coverage-primality-{width}.png"), full_page=True)
         print(f"coverage {width}x{height}: filters, methods, page/container widths at 100%/200%, no browser errors")
     finally:
         context.close()

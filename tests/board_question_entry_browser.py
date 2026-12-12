@@ -68,7 +68,7 @@ def run(browser, origin, width, height):
     print(f"{width}x{height}: pause, caret, continued edits, newline, button, Ctrl/Command+Enter PASS")
 
 
-# What the engine pinned at 6a25a3cf answers for the plain forms of three earlier fixtures
+# What the pinned engine answers for the plain forms of three earlier fixtures
 # (a derivative equal to 2*x, a tangent line to 0/x at 0, and sqrt(1/2)) and neighbouring
 # phrasings. The verdicts are the engine's own start_pipeline output at that revision.
 # The three superseded forms must keep declining; a symbolic or computed verdict is
@@ -125,7 +125,7 @@ def run_pinned_board(browser, origin, width, height):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(origin + "/mathcase/visitor/#board", wait_until="networkidle")
     revision = page.evaluate("() => window.MathCasePyodide.diagnostics().sourceRevision")
-    assert revision == "6a25a3cf68d01e92833aa21d37d1ffb68032f519", revision
+    assert revision == "3f5e22eab8eb6b5e89745dcdf5f3bcf527c89af7", revision
     question = page.locator("#pipeline-claim")
     page.get_by_role("button", name="New question", exact=True).click()
 
