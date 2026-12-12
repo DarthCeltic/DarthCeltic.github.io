@@ -24,7 +24,7 @@
       if (query || state.value !== "all") group.open = groupVisible > 0;
       visible += groupVisible;
     }
-    count.textContent = visible ? `${visible} ${visible === 1 ? "kind" : "kinds"} match. Open a method for its limits.`
+    count.textContent = visible ? `${visible} ${visible === 1 ? "kind matches" : "kinds match"}. Open a method for its limits.`
       : "No matching kind. Try a broader word or choose All kinds.";
   }
   tools.hidden = false;
