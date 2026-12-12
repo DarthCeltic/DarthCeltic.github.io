@@ -13,14 +13,14 @@
   <meta property="og:description" content="Open the board to check a shared result again and see the exact calculation.">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="workbench.css?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-76678de943f53216">
+  <link rel="stylesheet" href="workbench.css?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-b2cf85b940eb1150">
   <link rel="stylesheet" href="../board-view.css?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-85b41e53ead91526">
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-862073e282cd7dbf"></script>
   <script defer src="fraction-receipt.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-7d79f31d9938b826"></script>
   <script defer src="pyodide-engine.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-921625c293c8ce7e"></script>
   <script defer src="pipeline.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-028f53a3eff16593"></script>
-  <script defer src="workbench.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-7f2728bcc400bc2d"></script>
+  <script defer src="workbench.js?v=6a25a3cf68d01e92833aa21d37d1ffb68032f519-ca45f11f4e474809"></script>
   <script defer src="/page-views.js"></script>
 </head>
 <body>
@@ -166,10 +166,6 @@
               <p id="pipeline-events" class="pipeline-events"></p>
             </details>
           </div>
-          <details id="pipeline-lean-frame" class="pipeline-lean-frame" hidden>
-            <summary>Lean editor</summary>
-            <div id="pipeline-lean-content"></div>
-          </details>
         </div>
       </section>
       <section class="board-start" id="board-start" aria-labelledby="board-start-title">
@@ -287,6 +283,11 @@
           </div>
           <details id="live-panel" class="live-panel" hidden>
             <summary>Lean editor</summary>
+            <label for="lean-editor-source">Code to send to the external Lean editor</label>
+            <select id="lean-editor-source">
+              <option value="draft">My proof (saved on this board)</option>
+              <option value="generated">Generated example (saved proof stays unchanged)</option>
+            </select>
             <div class="live-head">
               <div>
                 <p>Lean runs in a separate hosted editor. When it connects, read the editor's Messages panel and use its Run control if it appears. Copy any edits back into this board before reloading so your saved draft keeps them.</p>

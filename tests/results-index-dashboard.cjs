@@ -35,7 +35,7 @@ function expectedVisitorCopy(text) {
 test('results dashboard keeps every old result link', () => {
   const previous = oldPage();
   const oldLinks = [...new Set(articleLinks(previous))];
-  const dataLinks = new Set(data.records.map((record) => record.href));
+  const dataLinks = new Set(data.records.flatMap((record) => [record.href, ...(record.links || []).map((link) => link.href)]));
   const missing = oldLinks.filter((href) => !dataLinks.has(href));
   assert.deepEqual(missing, [], `result links lost during redesign: ${missing.join(', ')}`);
   assert.equal(new Set(data.records.map((record) => record.id)).size, data.records.length);
@@ -46,7 +46,7 @@ test('results dashboard keeps every old result link', () => {
     const title = (match[2].match(/<h3>(.*?)<\/h3>/s) || ['', ''])[1].replace(/<[^>]+>/g, '').trim();
     const firstParagraph = (match[2].match(/<p>(.*?)<\/p>/s) || ['', ''])[1];
     const scope = firstParagraph.replace(/<a[^>]*>.*?<\/a>/s, '').replace(/<[^>]+>/g, '').trim();
-    assert.equal(record.title, expectedVisitorCopy(title), `title changed for ${match[1]}`);
+    assert.ok([record.title, record.displayTitle].includes(expectedVisitorCopy(title)), `title changed for ${match[1]}`);
     assert.equal(record.scope, expectedVisitorCopy(scope), `scope sentence changed for ${match[1]}`);
   }
 });
@@ -132,4 +132,59 @@ test('search opens matching groups and keeps featured-only matches visible', () 
   search.handlers.input();
   assert.match(nodes.get('featured-results').innerHTML, /triangular/i);
   assert.doesNotMatch(nodes.get('results-groups').innerHTML, /No records match that search/);
+});
+
+test('Ramsey aliases, punctuation and package names find both R(6,6) evidence paths', () => {
+  const nodes = runResultsScript();
+  const search = nodes.get('results-search');
+  for (const query of ['R(6,6)', 'R(6, 6)', 'r ( 6 , 6 )', 'Paley', 'ramsey-r66-lean-v1', 'ramsey-r66-paley101-v1']) {
+    search.value = query;
+    search.handlers.input();
+    const result = nodes.get('results-groups').innerHTML;
+    assert.match(result, /Known lower bound R\(6,6\) ≥ 102 · Paley graph on 101 vertices/, query);
+    assert.match(result, /reproduction\/ramsey-r66-lean-v1"/, query);
+    assert.match(result, /reproduction\/ramsey-r66-paley101-v1"/, query);
+    assert.match(result, />1 record</, query);
+    assert.doesNotMatch(result, /1 records|↗\s*(?:<[^>]*>)*\s*↗/, query);
+  }
+});
+
+test('Riemann search distinguishes the MathCase source check and upstream verification', () => {
+  const nodes = runResultsScript();
+  const search = nodes.get('results-search');
+  search.value = 'riemann';
+  search.handlers.input();
+  const result = nodes.get('results-groups').innerHTML;
+  assert.match(result, /four pinned source files by length and SHA-256/);
+  assert.match(result, /does not replay the upstream proof or elaborate its statements/);
+  assert.match(result, /Run the four-file MathCase source check/);
+  assert.match(result, /https:\/\/math\.mit\.edu\/~drew\/grh\//);
+  assert.match(result, /Published Bach bound/);
+  assert.match(result, />1 record</);
+});
+
+test('normalizing Ramsey punctuation does not conflate different bounds', () => {
+  const nodes = runResultsScript();
+  const search = nodes.get('results-search');
+  search.value = 'R(5, 5)';
+  search.handlers.input();
+  assert.match(nodes.get('results-groups').innerHTML, /Ramsey R\(5,5\)/);
+  assert.doesNotMatch(nodes.get('results-groups').innerHTML, /id="update-r66"/);
+  for (const query of ['R(7,7)', 'ramsey-r66-unpublished', 'no-such-record']) {
+    search.value = query;
+    search.handlers.input();
+    assert.match(nodes.get('results-groups').innerHTML, /No records match that search/, query);
+  }
+});
+
+test('the static grouped fallback is generated from the same result data and keeps every link', () => {
+  const output = execFileSync(process.execPath, ['mathcase/results-index.js', '--check'], { cwd: root, encoding: 'utf8' });
+  assert.match(output, /PASS_RESULTS_FALLBACK 65 records/);
+  const fallback = page.match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
+  for (const record of data.records) {
+    for (const href of [record.href, ...(record.links || []).map((link) => link.href)]) {
+      assert.ok(fallback.includes(`href="${href.replace(/&/g, '&amp;')}"`), `fallback dropped ${href}`);
+    }
+    assert.ok(fallback.includes(record.displayTitle || record.title), `fallback lost ${record.id}`);
+  }
 });

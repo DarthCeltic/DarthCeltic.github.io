@@ -215,6 +215,8 @@ h1, h2, h3, p { margin: 0; }
 .editor-popout > summary { color: var(--muted); font-size: .82rem; font-weight: 500; }
 .editor-popout .text-action { display: block; }
 .live-panel { margin-top: 16px; }
+.live-panel select { display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; margin-block: 8px 12px; padding: 8px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); }
+.live-panel select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .live-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .live-head > div:first-child { flex: 1 1 28rem; min-width: 0; }
 .live-head button { flex-shrink: 0; }

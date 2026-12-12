@@ -235,9 +235,15 @@ window.MATHCASE_RESULTS_DATA = {
     {
       "id": "update-r66",
       "title": "Anonymous public-clone replay of a known Ramsey lower bound",
+      "displayTitle": "Known lower bound R(6,6) ≥ 102 · Paley graph on 101 vertices",
+      "aliases": ["R(6, 6)", "Paley", "ramsey-r66-lean-v1", "ramsey-r66-paley101-v1"],
       "scope": "All five setup, build, and audit commands exited 0 in 1,319 seconds; the audit reported no sorryAx .",
       "href": "https://github.com/DarthCeltic/MathCase/blob/main/reproduction/ramsey-r66-lean-v1/verification/anonymous-public-main-replay-2026-11-28.json",
       "linkText": "inspect the anonymous replay receipt",
+      "links": [
+        {"href": "https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ramsey-r66-lean-v1", "linkText": "Lean witness and replay"},
+        {"href": "https://github.com/DarthCeltic/MathCase/tree/main/reproduction/ramsey-r66-paley101-v1", "linkText": "Paley graph certificate and checker"}
+      ],
       "notes": [],
       "topic": "weak-schur-ramsey",
       "topicLabel": "Weak Schur & Ramsey",
@@ -514,7 +520,13 @@ window.MATHCASE_RESULTS_DATA = {
       "scope": "Levent Alpöge announced a proof with a Lean formalization on November 20.",
       "href": "https://github.com/DarthCeltic/MathCase/blob/main/reproduction/riemann-source-audit-v1/source-check.json",
       "linkText": "view the dated MathCase receipt",
-      "notes": [],
+      "notes": ["The MathCase check compares four pinned source files by length and SHA-256. It does not replay the upstream proof or elaborate its statements.", "The upstream verification covers the Riemann hypothesis and the listed Dirichlet L-function statements. The published Bach bound is a separate step used by MathCase's primality checker."],
+      "links": [
+        {"href": "https://github.com/DarthCeltic/MathCase/tree/main/reproduction/riemann-source-audit-v1#run-the-mathcase-source-check", "linkText": "Run the four-file MathCase source check"},
+        {"href": "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/", "linkText": "Lean FRO and Mathlib statement"},
+        {"href": "https://math.mit.edu/~drew/grh/", "linkText": "Upstream proof verification and instructions"},
+        {"href": "https://doi.org/10.1090/S0025-5718-1990-1023756-8", "linkText": "Published Bach bound"}
+      ],
       "topic": "tooling-replays",
       "topicLabel": "Tooling & replays",
       "status": "Paper, explainer or source check",

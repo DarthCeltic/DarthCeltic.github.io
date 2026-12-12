@@ -112,18 +112,15 @@ test('every pre-cut fragment on merged pages resolves to a present anchor', () =
 });
 
 test('main pages keep their shared header and the home front door stays compact', () => {
-  const pages = ['mathcase/index.html','mathcase/visitor/index.html','mathcase/reader.html','mathcase/about.html','mathcase/results-index.html','mathcase/tools.html','mathcase/roadmap.html','mathcase/api/index.html'];
+  const pages = ['mathcase/index.html','mathcase/visitor/index.html','mathcase/reader.html','mathcase/about.html','mathcase/results-index.html','mathcase/tools.html','mathcase/roadmap.html','mathcase/api/index.html','mathcase/coverage.html','mathcase/why-trust.html','mathcase/connect/index.html'];
   let expected = null;
   for (const file of pages) {
     const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
     const nav = /<nav\b[^>]*aria-label="Main navigation"[^>]*>([\s\S]*?)<\/nav>/.exec(html);
     assert.ok(nav, file);
     const entries = [...nav[1].matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map(m => `${m[1]}|${m[2]}`);
-    const expectedLength = file === 'mathcase/index.html' ? 6 : 7;
-    assert.equal(entries.length, expectedLength, file);
-    if (file === 'mathcase/index.html') {
-      assert.equal(entries[0][0], '/', file);
-    } else if (expected) {
+    assert.equal(entries.length, 7, file);
+    if (expected) {
       assert.deepEqual(entries, expected, file);
     } else {
       expected = entries;
