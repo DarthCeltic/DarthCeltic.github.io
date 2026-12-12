@@ -125,7 +125,7 @@ def run_pinned_board(browser, origin, width, height):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(origin + "/mathcase/visitor/#board", wait_until="networkidle")
     revision = page.evaluate("() => window.MathCasePyodide.diagnostics().sourceRevision")
-    assert revision == "3f5e22eab8eb6b5e89745dcdf5f3bcf527c89af7", revision
+    assert revision == "0bc8b244030606328a8fdb744dfb2416a4c39627", revision
     question = page.locator("#pipeline-claim")
     page.get_by_role("button", name="New question", exact=True).click()
 

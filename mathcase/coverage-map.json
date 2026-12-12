@@ -630,6 +630,6 @@
   "sources": [
     "mathcase/connect/coverage.py"
   ],
-  "source_revision": "3f5e22eab8eb6b5e89745dcdf5f3bcf527c89af7",
+  "source_revision": "0bc8b244030606328a8fdb744dfb2416a4c39627",
   "engine_source": "mathcase/connect/coverage.py"
 }
