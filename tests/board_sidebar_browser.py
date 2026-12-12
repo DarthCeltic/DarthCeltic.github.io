@@ -14,7 +14,7 @@ PREFIX = "mathcase.visitor.v1.case."
 
 def entry(number, title, statement, category, saved, revision=REVISION, verdict="NATIVE_CHECKED", receipt=True):
     run = {
-        "claim": statement, "problemCategory": category, "deterministicVerdict": verdict, "formalTarget": "",
+        "claim": statement, "ranInThisBrowser": True, "problemCategory": category, "deterministicVerdict": verdict, "formalTarget": "",
         "browserEngine": {"source_revision": revision} if revision else {}, "checkedBy": "exact", "status": "DONE",
         "answer": {"headline": "The answer is 4", "rows": [["Answer", "4"]]},
     }
