@@ -100,3 +100,20 @@
     init();
   }
 })();
+
+(() => {
+  const panel = document.getElementById("home-continue-work");
+  if (!panel) return;
+  function refresh() {
+    let available = false;
+    try {
+      const id = localStorage.getItem("mathcase.visitor.v1.last-kept");
+      const item = JSON.parse(localStorage.getItem("mathcase.visitor.v1.case." + id));
+      available = Boolean(id && item?.id === id && typeof item.statement === "string");
+    } catch { /* Temporary visits remain usable when stored work is unavailable. */ }
+    panel.hidden = !available;
+  }
+  refresh();
+  window.addEventListener("pageshow", refresh);
+  window.addEventListener("storage", refresh);
+})();

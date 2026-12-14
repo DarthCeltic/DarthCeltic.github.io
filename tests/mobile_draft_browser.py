@@ -35,7 +35,10 @@ def run(browser, width):
     # Closing and returning reuses only the explicitly kept text.
     page.close()
     page = context.new_page()
-    page.goto(ORIGIN + "/mathcase/visitor/#continue", wait_until="domcontentloaded")
+    page.goto(ORIGIN + "/mathcase/", wait_until="domcontentloaded")
+    expect(page.locator("#home-continue-work")).to_be_visible()
+    page.locator("#home-continue-work a").click()
+    assert page.url == ORIGIN + "/mathcase/visitor/#continue"
     question = page.locator("#pipeline-claim")
     expect(question).to_have_value(EDIT)
     open_tools(page)
