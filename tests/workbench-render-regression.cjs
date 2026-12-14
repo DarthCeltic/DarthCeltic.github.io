@@ -60,11 +60,20 @@ function renderHarness() {
     checkWithLocalLean() {},
     leanCheckRunning: null,
     MathCaseFractionReceipt: {},
+    questionPhotos: new Map(),
   };
   const start = source.indexOf("function renderPipeline(state) {");
   const end = source.indexOf("\nfunction closePipelineEditor", start);
   assert.ok(start >= 0 && end > start, "renderPipeline must remain a named function");
-  vm.runInNewContext(`${source.slice(start, end)}\nthis.renderPipeline = renderPipeline;`, context);
+  // Include the real projection/draft helpers used by the expanded renderer.
+  // Keep every checked/declined assertion below; no replacement helper stubs.
+  const helpers = source.slice(source.indexOf("function sourceExplanation(state)"),
+    source.indexOf("async function requestWorkedExplanation"));
+  const draft = source.slice(source.indexOf("function draftNeedsCheck(item)"),
+    source.indexOf("function readCase(value)"));
+  const replay = source.slice(source.indexOf("function pipelineRunKey(id, run)"),
+    source.indexOf("async function replayNativeReceipt"));
+  vm.runInNewContext(`${helpers}\n${draft}\n${replay}\n${source.slice(start, end)}\nthis.renderPipeline = renderPipeline;`, context);
   return { context, elements };
 }
 

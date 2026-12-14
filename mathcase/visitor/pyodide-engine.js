@@ -10,7 +10,7 @@ window.MathCasePyodide = (() => {
   const SOURCE_REVISION = "0bc8b244030606328a8fdb744dfb2416a4c39627";
   const SOURCE_ROOT = `https://raw.githubusercontent.com/DarthCeltic/MathCase/${SOURCE_REVISION}`;
   const WORKER_URL = new URL("pyodide-worker.js", document.baseURI).href;
-  const WORKER_EXPECTED_SHA256 = "36e92b254cc135566aec9395762431595e2920eea7a409dcf7832fcb80e9a636";
+  const WORKER_EXPECTED_SHA256 = "2acdf2f0dd6ce12c5949ffc3924129e812d7b69cb3eed8ec12d891d664f29434";
   const SOURCE_FILES = [
     "mathcase/__init__.py", "mathcase/case.py", "mathcase/connect/__init__.py",
     "mathcase/connect/algebra.py", "mathcase/connect/calculus_structured.py",
@@ -74,16 +74,32 @@ window.MathCasePyodide = (() => {
     return Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
   async function fetchWorker() {
-    const response = await fetch(WORKER_URL, { cache: "no-cache", credentials: "same-origin" });
-    if (!response.ok) throw new Error(`Browser engine worker HTTP ${response.status}`);
-    const text = await response.text();
-    const sha256 = await digestText(text);
-    if (sha256 !== WORKER_EXPECTED_SHA256) {
-      const error = new Error(`Browser engine worker digest ${sha256} did not match the shipped digest.`);
-      error.code = "BROWSER_ENGINE_BUNDLE_MISMATCH";
-      throw error;
+    const controller = new AbortController();
+    let timeoutId;
+    const timeout = new Promise((resolve, reject) => {
+      timeoutId = setTimeout(() => {
+        reject(new Error(`PYODIDE_LOAD_TIMEOUT fetching worker after ${LOAD_TIMEOUT_MS} ms`));
+        controller.abort();
+      }, LOAD_TIMEOUT_MS);
+    });
+    try {
+      return await Promise.race([timeout, (async () => {
+        const response = await fetch(WORKER_URL, {
+          cache: "no-cache", credentials: "same-origin", signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`Browser engine worker HTTP ${response.status}`);
+        const text = await response.text();
+        const sha256 = await digestText(text);
+        if (sha256 !== WORKER_EXPECTED_SHA256) {
+          const error = new Error(`Browser engine worker digest ${sha256} did not match the shipped digest.`);
+          error.code = "BROWSER_ENGINE_BUNDLE_MISMATCH";
+          throw error;
+        }
+        return { text, bytes: new TextEncoder().encode(text).byteLength, sha256 };
+      })()]);
+    } finally {
+      clearTimeout(timeoutId);
     }
-    return { text, bytes: new TextEncoder().encode(text).byteLength, sha256 };
   }
   function failure(error) {
     const message = error?.message || String(error);
@@ -133,13 +149,16 @@ window.MathCasePyodide = (() => {
     return candidate;
   }
   async function request(type, payload = {}) {
+    const started = performance.now();
     const candidate = await ensureWorker();
+    const remaining = type === "load"
+      ? Math.max(0, LOAD_TIMEOUT_MS - (performance.now() - started)) : LOAD_TIMEOUT_MS;
     return new Promise((resolve, reject) => {
       const id = ++nextRequestId;
       const timeoutId = setTimeout(() => {
         pending.delete(id);
         reject(new Error(`PYODIDE_LOAD_TIMEOUT after ${LOAD_TIMEOUT_MS} ms`));
-      }, LOAD_TIMEOUT_MS);
+      }, remaining);
       pending.set(id, {
         resolve: (result) => { clearTimeout(timeoutId); resolve(result); },
         reject: (error) => { clearTimeout(timeoutId); reject(error); }
@@ -213,5 +232,25 @@ window.MathCasePyodide = (() => {
     return { ...state, sourceRevision: configuredRevision(), sourceRoot: configuredRoot(),
       workerUrl: WORKER_URL, sourceFileCount: SOURCE_FILES.length, dataFileCount: DATA_FILES.length };
   }
-  return { load, startPipeline, diagnostics };
+  async function replayReceipt(receipt) {
+    if (!receipt || typeof receipt !== "object" || Array.isArray(receipt)) {
+      return { refused: true, code: "REPLAY_INVALID", why: "Supply a receipt object." };
+    }
+    const receiptJson = JSON.stringify(receipt);
+    if (new TextEncoder().encode(receiptJson).byteLength > 262144) {
+      return { refused: true, code: "REPLAY_TOO_LARGE", why: "Browser receipt replay is limited to 256 KiB." };
+    }
+    await load();
+    // A normal verifier refusal is data, not a failed engine load.
+    return request("replay", { receiptJson });
+  }
+  async function continuePipeline(payload) {
+    // These actions continue the same source-owned checkpoint; no browser mathematics.
+    if (!["request_explanation", "clarify_claim", "accept_formalization"].includes(payload?.action)) throw new Error("This browser action is not supported.");
+    const payloadJson = JSON.stringify(payload);
+    if (new TextEncoder().encode(payloadJson).byteLength > 131072) throw new Error("This saved explanation exceeds the browser's 128 KiB limit.");
+    await load();
+    return request("continue", { payloadJson });
+  }
+  return { load, startPipeline, continuePipeline, replayReceipt, diagnostics };
 })();
