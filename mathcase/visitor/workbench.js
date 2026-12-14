@@ -1166,8 +1166,8 @@ function renderCompactBoard(state) {
   const original = active()?.draftQuestion ?? state?.originalQuestion ?? state?.claim ?? "";
   if (elements["pipeline-heading"]) elements["pipeline-heading"].textContent = state ? original : "Put the problem in your words";
   if (elements["pipeline-entry"]) {
-    if (!state || edited || state.status === "ENGINE_UNAVAILABLE") elements["pipeline-entry"].open = true;
-    else if (!elements.board.classList.contains("question-expanded")) elements["pipeline-entry"].open = false;
+    // Keep the next question directly editable after every result.
+    elements["pipeline-entry"].open = true;
   }
   const rerun = elements["pipeline-recheck"], details = elements["pipeline-answer-details"];
   if (rerun && details?.appendChild) {
