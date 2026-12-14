@@ -64,7 +64,18 @@ async function loadRuntime(root) {
     pyodide.FS.writeFile(`/app/${path}`, files[index].text);
   }
   pyodide.runPython("import os, sys; os.chdir('/app'); sys.path.insert(0, '/app')");
-  pyodide.runPython("import json; from mathcase.connect.pipeline import start_pipeline");
+  pyodide.runPython("import json; from mathcase.connect.pipeline import start_pipeline, continue_pipeline");
+  pyodide.runPython("from mathcase.connect.catalog import replay; from mathcase.connect.projection import ConnectRefusal\n" +
+    "def replay_saved_receipt(raw):\n" +
+    "    try:\n" +
+    "        return replay(json.loads(raw))\n" +
+    "    except ConnectRefusal as error:\n" +
+    "        return error.as_dict()\n" +
+    "def continue_saved_pipeline(raw):\n" +
+    "    try:\n" +
+    "        return continue_pipeline(**json.loads(raw))\n" +
+    "    except ConnectRefusal as error:\n" +
+    "        return error.as_dict()\n");
   runtime = { sourceBytes: files.reduce((sum, file) => sum + file.bytes, 0), revision: "" };
   return runtime;
 }
@@ -83,6 +94,24 @@ self.onmessage = async (event) => {
       pyodide.globals.set("mathcase_claim", String(message.claim || ""));
       const serialized = pyodide.runPython(
         "json.dumps(start_pipeline(mathcase_claim), ensure_ascii=True, sort_keys=True, separators=(',', ':'), default=str)"
+      );
+      self.postMessage({ id: message.id, ok: true, result: JSON.parse(serialized) });
+      return;
+    }
+    if (message.type === "replay") {
+      if (!runtime || !pyodide) throw new Error("Browser engine is not loaded.");
+      pyodide.globals.set("mathcase_receipt_json", message.receiptJson);
+      const serialized = pyodide.runPython(
+        "json.dumps(replay_saved_receipt(mathcase_receipt_json), ensure_ascii=True, sort_keys=True, separators=(',', ':'), default=str)"
+      );
+      self.postMessage({ id: message.id, ok: true, result: JSON.parse(serialized) });
+      return;
+    }
+    if (message.type === "continue") {
+      if (!runtime || !pyodide) throw new Error("Browser engine is not loaded.");
+      pyodide.globals.set("mathcase_continue_json", message.payloadJson);
+      const serialized = pyodide.runPython(
+        "json.dumps(continue_saved_pipeline(mathcase_continue_json), ensure_ascii=True, sort_keys=True, separators=(',', ':'), default=str)"
       );
       self.postMessage({ id: message.id, ok: true, result: JSON.parse(serialized) });
       return;

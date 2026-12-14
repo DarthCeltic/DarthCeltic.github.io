@@ -117,6 +117,8 @@ window.MathCasePipeline = (() => {
         .replace(/objects, assumptions, and conclusion/gi, "quantities, conditions, and result"),
       breakdown: formalization.breakdown || [], questions: formalization.questions || guidance.matches?.map((item) =>
         `Review ${item.title || checkerLabel(item.case_id)}.`) || [],
+      explanation: formalization.explanation || null,
+      checkpoint: data.checkpoint || null,
       answer, aiGuidance: guidanceFor(formalization, data), receipt: data.receipt || null,
       nativeReceipt: receipt || null, receiptSha256: receipt?.receipt_sha256 || data.receipt?.receipt_sha256 || "",
       checkedBy: receipt ? receiptCheckerLabel(receipt, formalization) : "",
@@ -135,5 +137,19 @@ window.MathCasePipeline = (() => {
       return state;
     }
   }
-  return { start, digest, topicFromClaim, checkerLabel };
+  async function continueQuestion(state, action, note = null) {
+    if (!state?.checkpoint || !state.pipelineId) throw new Error("Run this question first to start a resumable explanation.");
+    if (!["request_explanation", "clarify_claim", "accept_formalization"].includes(action)) throw new Error("This browser action is not supported.");
+    const payload = { pipeline_id: state.pipelineId, checkpoint: state.checkpoint, action };
+    if (note !== null) payload.note = JSON.stringify(note);
+    const result = await window.MathCasePyodide.continuePipeline(payload);
+    if (result?.refused || !result?.data?.pipeline) {
+      throw new Error(result?.why || "The source could not continue this explanation. Your saved answer was kept.");
+    }
+    return project(result);
+  }
+  async function explain(state, level, followUpId = "") {
+    return continueQuestion(state, "request_explanation", { level, follow_up_id: followUpId });
+  }
+  return { start, explain, continueQuestion, digest, topicFromClaim, checkerLabel };
 })();

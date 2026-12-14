@@ -16,10 +16,18 @@ const elements = Object.fromEntries(
 );
 const prefix = "mathcase.visitor.v1.case.";
 const selectionKey = "mathcase.visitor.v1.selection";
+const lastKeptKey = "mathcase.visitor.v1.last-kept";
+const keepPreferenceKey = "mathcase.visitor.v1.keep-new-work";
+let browserKeepEnabled = false;
+try { browserKeepEnabled = localStorage.getItem(keepPreferenceKey) === "yes"; } catch { /* Default to temporary work. */ }
 const guideLevelKey = "mathcase.visitor.v1.guide-level";
 const maxCaseBytes = 4 * 1024 * 1024;
 const cases = new Map();
 const unsaved = new Set();
+// Visit-local provenance, deliberately not restored from browser storage.
+const checksThisVisit = new Set();
+const receiptReplaysThisVisit = new Map();
+let nativeReplayRunning = false;
 const outcomes = {
   compiler_accepted: "Lean accepted the source",
   compiler_rejected: "Lean rejected the source",
@@ -59,8 +67,231 @@ let comparison = 0;
 let targetComparison = 0;
 let fractionComparison = 0;
 let pipelineRunning = false;
+let explanationRunning = false;
 let editorSession = null;
 let editorOpener = null;
+
+function pipelineRunKey(id, run) {
+  return JSON.stringify([id, run?.claim || "", run?.nativeReceipt || run?.receipt || null, run?.answer || null]);
+}
+
+function rerunAction(state) {
+  if (!state || typeof state.claim !== "string" || !state.claim.trim()) return "";
+  if (state.sharedNotChecked) return "Check it now";
+  if (state.status === "ENGINE_UNAVAILABLE") return "Retry this check";
+  return state.nativeReceipt || state.receipt || state.deterministicVerdict === "NATIVE_CHECKED"
+    ? "Run this check again" : "";
+}
+
+function renderNativeReplay(state) {
+  const panel = elements["pipeline-native-replay"];
+  if (!panel) return;
+  const receipt = state?.nativeReceipt;
+  panel.hidden = !receipt || Boolean(state.sharedNotChecked);
+  const button = elements["pipeline-native-replay-button"];
+  if (button) button.disabled = nativeReplayRunning;
+  const status = elements["pipeline-native-replay-status"];
+  const key = JSON.stringify(receipt || null);
+  if (status) status.textContent = receiptReplaysThisVisit.get(key) ||
+    "Recomputes the recorded calculation using its registered checker. Opening a saved answer does not run this check.";
+}
+
+async function replayNativeReceipt() {
+  const item = active();
+  const receipt = item?.pipeline?.nativeReceipt;
+  if (!receipt || item.pipeline.sharedNotChecked || nativeReplayRunning) return;
+  const id = item.id;
+  const key = JSON.stringify(receipt);
+  const status = elements["pipeline-native-replay-status"];
+  const button = elements["pipeline-native-replay-button"];
+  nativeReplayRunning = true;
+  button.disabled = true;
+  status.textContent = "Replaying the saved receipt in this browser…";
+  let text;
+  try {
+    const result = await window.MathCasePyodide.replayReceipt(receipt);
+    text = result?.data?.verdict === "RECEIPT_VERIFIED" && !result.refused
+      ? "Receipt verified by replay, including its recorded verdict. A false claim can have a valid receipt. This checks the recorded calculation, not edits to the question or a Lean proof."
+      : `Receipt not verified: ${result?.why || result?.data?.why || "the checker did not confirm current verification"} (${result?.code || result?.data?.verdict || "REPLAY_NOT_VERIFIED"}). Your saved answer was kept.`;
+  } catch {
+    text = "Receipt replay did not finish. No verification was recorded. Your saved answer was kept; try again when the browser engine is available.";
+  } finally {
+    nativeReplayRunning = false;
+    button.disabled = false;
+  }
+  receiptReplaysThisVisit.set(key, text);
+  // Receipt replay never marks the prose question as freshly checked.
+  if (active()?.id === id && JSON.stringify(active()?.pipeline?.nativeReceipt) === key) status.textContent = text;
+}
+
+function sourceExplanation(state) {
+  const explanation = state?.explanation;
+  return ["mathcase-worked-explanation-v1", "mathcase-parent-fraction-explanation-v1"].includes(explanation?.schema)
+    && (explanation.status === "CHECKED_EVIDENCE_AVAILABLE" || ["CHOOSE_METHOD", "ASK_CHILD", "METHOD_REVIEW", "REVEAL"].includes(explanation.stage))
+    && typeof explanation.receipt_sha256 === "string" && /^[0-9a-f]{64}$/u.test(explanation.receipt_sha256)
+    && explanation.receipt_sha256 === state?.nativeReceipt?.receipt_sha256
+    && Array.isArray(explanation.steps) && explanation.steps.every(step => typeof step === "string")
+    ? explanation : null;
+}
+
+function sourceLesson(state) {
+  const checked = sourceExplanation(state);
+  if (checked) return { steps: checked.steps, reason: checked.steps[0] || "" };
+  // An attributed explanation without a receipt remains an explanation only.
+  // Its text and steps come from the source, never a second browser calculation.
+  const formalization = state?.formalization;
+  if (state?.sharedNotChecked || state?.status === "ENGINE_UNAVAILABLE" || state?.nativeReceipt || state?.receipt
+      || !state?.plainAnswer || typeof formalization?.model_note !== "string" || !formalization.model_note
+      || typeof formalization.teaching !== "string" || !Array.isArray(formalization.breakdown)
+      || !formalization.breakdown.every(step => typeof step === "string")) return { steps: [], reason: "" };
+  return { steps: formalization.breakdown, reason: formalization.teaching === state.plainAnswer ? "" : formalization.teaching };
+}
+
+function sourceInterpretationRows(state) {
+  if (state?.sharedNotChecked || state?.status === "ENGINE_UNAVAILABLE") return [];
+  const form = state?.formalization;
+  if (!form || typeof form !== "object") return [];
+  return [["Meaning", form.proposed_meaning], ["Values covered", form.domain],
+    ["Assumptions", Array.isArray(form.assumptions) && form.assumptions.every(value => typeof value === "string")
+      ? form.assumptions.filter(value => value.trim()).join("\n") : ""],
+    ["Exact question", form.exact_target]]
+    .filter(([,value]) => typeof value === "string" && value.trim());
+}
+
+function sourceInterpretationNote(state) {
+  return state?.nativeReceipt
+    ? "Compare these inputs and assumptions with your question. The receipt covers this calculation; it does not verify that the interpretation matches what you meant."
+    : "Compare this proposed interpretation with your question. It has not produced a checked answer.";
+}
+
+function renderSourceInterpretation(state) {
+  const panel = elements["pipeline-interpretation"];
+  if (!panel) return;
+  const rows = sourceInterpretationRows(state);
+  panel.hidden = !rows.length;
+  panel.open = false;
+  elements["pipeline-interpretation-title"].textContent = state?.nativeReceipt
+    ? "Inputs and assumptions for this check" : "What MathCase understood";
+  elements["pipeline-interpretation-note"].textContent = sourceInterpretationNote(state);
+  elements["pipeline-interpretation-rows"].replaceChildren(...rows.flatMap(([label,value]) => {
+    const term = document.createElement("dt"), description = document.createElement("dd");
+    term.textContent = label; description.textContent = value;
+    return [term,description];
+  }));
+}
+
+function renderSourceExplanation(state) {
+  const panel = elements["pipeline-explanation-controls"];
+  if (!panel) return;
+  const explanation = sourceExplanation(state);
+  panel.hidden = !explanation || !state.checkpoint || !state.pipelineId;
+  if (elements["pipeline-explain"]) {
+    elements["pipeline-explain"].disabled = panel.hidden;
+    elements["pipeline-explain"].title = panel.hidden ? "No source-defined follow-up is available for this saved answer. Check a supported question first." : "Explain this same checked calculation.";
+  }
+  if (panel.hidden) return;
+  const parent = explanation.schema === "mathcase-parent-fraction-explanation-v1";
+  const worksheet = parent || explanation.follow_up_options?.some(option => option?.id === "fraction_why_common_denominator");
+  if (elements["pipeline-parent-method"]) {
+    elements["pipeline-parent-method"].hidden = !parent;
+    elements["pipeline-parent-start"].hidden = !worksheet;
+    elements["pipeline-parent-start"].textContent = parent ? "Choose another worksheet method" : "Help me explain it using the worksheet method";
+    elements["pipeline-parent-message"].textContent = parent ? [explanation.curriculum_note, explanation.method_connection, explanation.answer].filter(Boolean).join(" ") : "";
+    elements["pipeline-parent-reveal"].hidden = explanation.stage !== "ASK_CHILD";
+    elements["pipeline-parent-description"].hidden = !["CHOOSE_METHOD", "METHOD_REVIEW"].includes(explanation.stage);
+    elements["pipeline-parent-other"].hidden = elements["pipeline-parent-description"].hidden;
+    elements["pipeline-parent-options"].replaceChildren(...(explanation.method_options || []).filter(option => option.value === "fraction_strips").map(option => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "secondary"; button.textContent = option.label;
+      button.addEventListener("click", () => void requestWorkedExplanation("", {mode: "parent_fraction", stage: "choose_method", worksheet_method: option.value})); return button;
+    }));
+  }
+  const labels = { high_school: "School basics", associate: "College introduction", bachelor: "Undergraduate", master: "Advanced", doctorate: "Research level" };
+  const levels = Array.isArray(explanation.supported_levels) ? explanation.supported_levels : parent ? Object.keys(labels) : [];
+  elements["pipeline-explanation-level"].replaceChildren(...levels.filter(level => typeof level === "string").map(level => {
+    const option = document.createElement("option");
+    option.value = level; option.textContent = labels[level] || level;
+    return option;
+  }));
+  elements["pipeline-explanation-level"].value = explanation.level;
+  const pending = typeof explanationRunning !== "undefined" && explanationRunning;
+  elements["pipeline-explanation-button"].disabled = pending;
+  elements["pipeline-explanation-level"].disabled = pending;
+  const answer = elements["pipeline-follow-up-answer"];
+  answer.hidden = !explanation.answer;
+  answer.textContent = explanation.answer || "";
+  const options = Array.isArray(explanation.follow_up_options) ? explanation.follow_up_options : [];
+  elements["pipeline-follow-ups"].replaceChildren(...options.filter(option => typeof option?.id === "string" && typeof option.question === "string").map(option => {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "secondary"; button.textContent = option.question;
+    button.disabled = pending;
+    button.addEventListener("click", () => void requestWorkedExplanation(option.id));
+    return button;
+  }));
+  const limits = Array.isArray(explanation.limits) ? explanation.limits : [];
+  elements["pipeline-explanation-limits"].replaceChildren(...limits.filter(limit => typeof limit === "string").map(limit => {
+    const li = document.createElement("li"); li.textContent = limit; return li;
+  }));
+  elements["pipeline-explanation-status"].textContent = pending ? "Getting the source's explanation for this same question…" : "These steps explain the recorded calculation. The same claim and receipt are kept; no Lean proof is run.";
+}
+
+async function requestWorkedExplanation(followUpId = "", parentNote = null) {
+  const item = active();
+  const current = item?.pipeline;
+  if (!sourceExplanation(current) || !current.checkpoint || !current.pipelineId || pipelineRunning || explanationRunning) return;
+  const status = elements["pipeline-explanation-status"];
+  if (item.statement.trim() !== current.claim?.trim() || elements["pipeline-claim"].value.trim() !== current.claim?.trim()) {
+    status.textContent = "The question changed. Check the edited question before asking about its answer.";
+    return;
+  }
+  const id = item.id;
+  const binding = JSON.stringify(current);
+  const level = elements["pipeline-explanation-level"].value || "high_school";
+  if (!parentNote && current.explanation?.schema === "mathcase-parent-fraction-explanation-v1") {
+    parentNote = {mode: "parent_fraction", stage: current.explanation.stage === "REVEAL" ? "reveal" : "choose_method",
+      worksheet_method: current.explanation.worksheet_method || "", follow_up_id: followUpId};
+    if (current.explanation.worksheet_method === "other") parentNote.worksheet_method_text = current.explanation.worksheet_method_text || "";
+  }
+  explanationRunning = true;
+  pipelineRunning = true;
+  elements["pipeline-run"].disabled = true;
+  renderSourceExplanation(current);
+  let next, failure;
+  try { next = parentNote ? await window.MathCasePipeline.continueQuestion(current, "request_explanation", {...parentNote, level}) : await window.MathCasePipeline.explain(current, level, followUpId); }
+  catch (error) { failure = error?.message || "The explanation did not finish. Your saved answer was kept."; }
+  finally {
+    explanationRunning = false;
+    pipelineRunning = false;
+    elements["pipeline-run"].disabled = false;
+  }
+  if (active()?.id !== id) {
+    renderSourceExplanation(active()?.pipeline);
+    return;
+  }
+  if (JSON.stringify(active().pipeline) !== binding || active().statement.trim() !== current.claim?.trim()
+      || elements["pipeline-claim"].value.trim() !== current.claim?.trim()) {
+    renderSourceExplanation(active().pipeline);
+    status.textContent = "The question changed while explaining. Your edits were kept; check the edited question when ready.";
+    return;
+  }
+  const sameCheck = next?.claim === current.claim && next?.pipelineId === current.pipelineId
+    && JSON.stringify(next.nativeReceipt) === JSON.stringify(current.nativeReceipt)
+    && JSON.stringify(next.formalization?.assumptions) === JSON.stringify(current.formalization?.assumptions)
+    && next.plainAnswer === current.plainAnswer && next.deterministicVerdict === current.deterministicVerdict
+    && next.formalTarget === current.formalTarget && sourceExplanation(next);
+  if (!sameCheck) {
+    renderSourceExplanation(current);
+    status.textContent = failure || "The source did not return the same checked question. Your saved answer was kept.";
+    return;
+  }
+  next.ranInThisBrowser = current.ranInThisBrowser;
+  updateCase(id, { pipeline: next, savedAt: new Date().toISOString() });
+  renderPipeline(next);
+  renderEarlierNotice(active());
+}
+
+function draftNeedsCheck(item) {
+  return typeof item?.draftQuestion === "string" && (!item.pipeline || item.pipeline.sharedNotChecked || item.draftQuestion.trim() !== (item.checkedDraftQuestion || item.pipeline.originalQuestion || item.pipeline.claim || "").trim());
+}
 
 function readCase(value) {
   if (!value) return null;
@@ -103,7 +334,9 @@ function withholdUnrunPipeline(item) {
 const notCheckedWording = {
   link: ["Shared question, not checked yet", "This question came from a shared link. Nothing has been checked yet.", "shared_link_opened"],
   file: ["Imported question, not checked yet", "This question came from a case file. Nothing has been checked yet.", "case_file_opened"],
-  saved: ["Saved question, not checked yet", "This question was saved without a result from this browser. Nothing has been checked yet.", "saved_question_withheld"]
+  saved: ["Saved question, not checked yet", "This question was saved without a result from this browser. Nothing has been checked yet.", "saved_question_withheld"],
+  unsupported: ["Unsupported answer link, not checked", "This board cannot verify answer-receipt links. No question, answer or fingerprint from this link was accepted. Open the original evidence or ask the question again.", "unsupported_answer_link"],
+  unreadable: ["Shared link could not be read, not checked", "This shared link is malformed, changed or too large. Nothing from it was checked.", "unreadable_shared_link"]
 };
 
 function sharedNotChecked(claim, claimSha256 = "", laterEvents = [], origin = "link") {
@@ -124,16 +357,27 @@ function newCase(title = "", statement = "", source = "", filename = "", formalT
   const id = crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
   return {
     id, title, titleLocked: Boolean(title.trim()), statement, notes: "", formalTarget,
-    theoremName, source, filename, receipt: null, savedAt: new Date().toISOString()
+    theoremName, source, filename, receipt: null, saveMode: browserKeepEnabled ? "browser" : "tab", draftQuestion:statement, savedAt: new Date().toISOString()
   };
 }
 
 function save(item) {
   cases.set(item.id, item);
+  if (item.saveMode === "tab") {
+    unsaved.delete(item.id);
+    showSaveState();
+    return;
+  }
+  const previousSaveTime = item.savedAt;
   try {
-    localStorage.setItem(prefix + item.id, JSON.stringify(item));
+    item.savedAt = new Date().toISOString();
+    const serialized = JSON.stringify(item);
+    localStorage.setItem(prefix + item.id, serialized);
+    if (localStorage.getItem(prefix + item.id) !== serialized) throw new Error("Save readback did not match");
+    localStorage.setItem(lastKeptKey,item.id);
     unsaved.delete(item.id);
   } catch {
+    item.savedAt = previousSaveTime;
     // Preserve the working copy in memory if browser storage is full or disabled.
     unsaved.add(item.id);
   }
@@ -142,11 +386,47 @@ function save(item) {
 
 function showSaveState() {
   const failed = unsaved.has(activeId);
-  elements["save-state"].textContent = failed ? "Browser save failed. Save a claim file to keep your work." : "Saved in this browser";
+  const temporary = active()?.saveMode === "tab";
+  const message = failed ? "Browser save failed. Save a claim file to keep your work."
+    : temporary ? "Temporary: only in this tab. Choose Keep on this phone or save a backup before closing."
+      : "Saved on this device at " + new Date(active()?.savedAt || Date.now()).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) + (active()?.draftFromPhoto ? ". Your photo is not saved." : ".");
+  elements["save-state"].textContent = message;
+  if (elements["draft-save-note"]) elements["draft-save-note"].textContent = message;
+  if (elements["keep-case"]) elements["keep-case"].hidden = !temporary;
+  if (elements["discard-tab-case"]) elements["discard-tab-case"].hidden = !temporary;
+  if (elements["temporary-mode"]) elements["temporary-mode"].hidden = !browserKeepEnabled;
   elements["save-state"].classList.toggle("error", failed);
+  updateContinueControl();
 }
 
 function active() { return cases.get(activeId); }
+
+function captureCurrentDraft() {
+  const item = active();
+  if (!item || !elements["pipeline-claim"]) return;
+  const value = elements["pipeline-claim"].value;
+  if (item.draftQuestion === value) return;
+  item.draftQuestion = value;
+  item.savedAt = new Date().toISOString();
+  save(item);
+}
+
+function updateContinueControl() {
+  if (!elements["continue-work"]) return;
+  let kept = null;
+  try { const id = localStorage.getItem(lastKeptKey); kept = readCase(localStorage.getItem(prefix + id)); } catch { /* Temporary entry remains available. */ }
+  elements["continue-work"].hidden = !kept;
+}
+
+function continueKeptWork() {
+  try {
+    const id = localStorage.getItem(lastKeptKey), item = readCase(localStorage.getItem(prefix + id));
+    if (!item || item.id !== id) return;
+    cases.set(id,item); openCase(id);
+    elements["pipeline-entry"].open = true;
+    elements["pipeline-claim"].focus();
+  } catch { elements["pipeline-status"].textContent = "Saved work is unavailable here. Your current draft was kept; open a backup if you have one."; }
+}
 
 function updateCase(id, changes) {
   let item = cases.get(id);
@@ -281,6 +561,7 @@ function isStarterCase(item) {
 
 function removeCase(id) {
   if (!cases.has(id)) return;
+  clearQuestionPhoto(id);
   cases.delete(id);
   unsaved.delete(id);
   try { localStorage.removeItem(prefix + id); } catch { /* The list still updates. */ }
@@ -289,6 +570,7 @@ function removeCase(id) {
 
 function clearBoard() {
   for (const id of [...cases.keys()]) {
+    clearQuestionPhoto(id);
     cases.delete(id);
     unsaved.delete(id);
     try { localStorage.removeItem(prefix + id); } catch { /* The list still updates. */ }
@@ -511,6 +793,7 @@ function earlierVersionNote(item) {
 
 // One status chip, taken from the same state function as the state card.
 function sidebarChip(item, confirmed, revision) {
+  if (draftNeedsCheck(item)) return {key:"unchecked",text:item.pipeline ? "edited; not checked" : "draft; not checked"};
   // A question this browser has not run says so; the chip follows the result once it is run.
   if (item.pipeline?.sharedNotChecked) return { key: "unchecked", text: "not checked" };
   if (savedByEarlierVersion(item, revision)) return { key: "stale", text: "not rechecked", note: earlierVersionNote(item) };
@@ -614,12 +897,15 @@ function arithmeticSource(item, theoremName, parsed) {
 }
 
 function openCase(id, preserveShareLink = false) {
-  const linkedFraction = location.hash.startsWith("#fraction-receipt=");
-  const linkedPipeline = location.hash.startsWith("#pipeline=");
+  captureCurrentDraft();
+  const linkedFraction = location.hash === "#fraction-receipt" || location.hash.startsWith("#fraction-receipt=");
+  const linkedPipeline = location.hash === "#pipeline" || location.hash.startsWith("#pipeline=");
+  const linkedUnsupported = location.hash === "#answer-receipt" || location.hash.startsWith("#answer-receipt=");
   const destination = cases.get(id);
   if (!preserveShareLink && activeId && (
     (linkedFraction && (!destination?.fractionReceipt || id !== activeId)) ||
-    (linkedPipeline && (!isImportedPipeline(destination?.pipeline) || id !== activeId))
+    (linkedPipeline && (!isImportedPipeline(destination?.pipeline) || id !== activeId)) ||
+    (linkedUnsupported && id !== activeId)
   )) {
     history.replaceState(null, "", location.pathname + location.search + "#board");
   }
@@ -634,6 +920,7 @@ function openCase(id, preserveShareLink = false) {
   elements["theorem-name"].value = item.theoremName || "";
   elements.lean.value = item.source;
   try { localStorage.setItem(selectionKey, id); } catch { /* The case still opens. */ }
+  if (item.saveMode !== "tab") { try { localStorage.setItem(lastKeptKey,id); } catch { /* Save status handles unavailable storage. */ } }
   showSaveState();
   renderCases();
   updateActions();
@@ -643,6 +930,7 @@ function openCase(id, preserveShareLink = false) {
   fractionStatus();
   renderPipeline(item.pipeline || null);
   renderEarlierNotice(item);
+  renderGuidedHistory(item);
   report();
 }
 
@@ -651,29 +939,56 @@ function renderEarlierNotice(item) {
   const earlier = savedByEarlierVersion(item, currentEngineRevision());
   const label = elements["pipeline-answer-label"];
   const note = elements["pipeline-earlier-note"];
-  if (label) label.textContent = earlier ? "Earlier answer, not rechecked" : "Answer";
+  const hasResult = item.pipeline?.confirmedTarget ? Boolean(item.pipeline.nativeReceipt) : Boolean(item.pipeline?.nativeReceipt || item.pipeline?.receipt);
+  const fresh = checksThisVisit.has(pipelineRunKey(item.id, item.pipeline));
+  if (label) label.textContent = item.pipeline?.confirmedTarget
+    ? (!hasResult ? "Proposed calculation, not checked" : hasResult && !fresh ? "Saved confirmed calculation" : "Confirmed calculation")
+    : earlier ? "Earlier answer, not rechecked" : hasResult && !fresh ? "Saved answer" : "Answer";
   if (note) {
     note.hidden = !earlier;
     note.textContent = earlier ? `${earlierVersionNote(item)}. Ask the question again to check it with this board.` : "";
   }
+  const viewNote = elements["pipeline-view-note"];
+  if (viewNote) {
+    viewNote.hidden = !hasResult;
+    viewNote.textContent = !hasResult ? "" : fresh
+      ? (item.pipeline?.confirmedTarget ? "Only your confirmed calculation was checked during this visit." : "This question was checked in this browser during this visit.")
+      : "This is a saved result. Opening this card did not run a check.";
+  }
 }
 
 function renderPipeline(state) {
+  renderCompactBoard(state);
   if (!elements["pipeline-result"]) return;
   const questions = state && Array.isArray(state.questions)
-    ? state.questions.filter((question) => !/^Run (the|the generated) /u.test(question))
+    ? state.questions.filter((question) => !/^Run (the|the generated) /u.test(question) && !(state.explanation?.follow_up_options || []).some(option => option.question?.trim() === question.trim()))
     : [];
   // A read-only browser-test hook. It exposes the already-rendered Python
   // projection, never credentials or provider data, so the typed board test
   // can compare status and receipt fingerprints with the source scoreboard.
   window.__MATHCASE_LAST_PIPELINE = state;
+  renderQuestionPhoto();
+  if (elements["pipeline-copy-answer-status"]) elements["pipeline-copy-answer-status"].textContent = "";
+  if (elements["pipeline-copy-answer-text"]) {
+    elements["pipeline-copy-answer-text"].value = "";
+    elements["pipeline-copy-answer-text"].hidden = true;
+    elements["pipeline-copy-answer-label"].hidden = true;
+  }
   elements["pipeline-result"].hidden = !state;
   if (!state) {
     elements["pipeline-status"].textContent = "";
-    elements["pipeline-claim"].value = "";
+    elements["pipeline-claim"].value = active()?.draftQuestion ?? active()?.guidedQuestion ?? "";
+    if (elements["pipeline-explanation-controls"]) elements["pipeline-explanation-controls"].hidden = true;
     return;
   }
-  elements["pipeline-claim"].value = state.claim || "";
+  elements["pipeline-claim"].value = active()?.draftQuestion ?? state.originalQuestion ?? state.claim ?? "";
+  elements["pipeline-result"].hidden = draftNeedsCheck(active()) || photoDraftNeedsReview(elements["pipeline-claim"].value);
+  if (elements["pipeline-target-scope"]) {
+    elements["pipeline-target-scope"].hidden = !state.confirmedTarget;
+    elements["pipeline-target-scope"].textContent = !state.confirmedTarget ? "" : state.nativeReceipt
+      ? "Checked only the calculation you confirmed: " + state.confirmedTarget + ". Your original wording was not independently verified."
+      : "No receipt was produced for the calculation you proposed: " + state.confirmedTarget + ". Your editable question was kept.";
+  }
   const answer = state.answer || {
     headline: state.formalTarget ? "Ready to check with Lean" : "I can't check this one yet",
     rows: state.formalTarget ? [["Statement to check", state.formalTarget]] : []
@@ -694,9 +1009,13 @@ function renderPipeline(state) {
         ? "Nothing was checked because the browser engine is unavailable."
         : unmatchedQuestion
           ? "I couldn't tell what kind of math question this is, so nothing was checked."
-          : (state.teaching || "MathCase recognised this kind of question, but it cannot check it yet.");
-    elements["pipeline-answer-note"].textContent = answerNote === answerHeadline ? "" : answerNote;
+          : (typeof state.formalization?.model_note === "string" && state.formalization.model_note
+            || state.teaching || "MathCase recognised this kind of question, but it cannot check it yet.");
+    const photoScope = hasReceipt && active()?.draftFromPhoto
+      ? "This checks the confirmed text, not the photo or the accuracy of its transcription." : "";
+    elements["pipeline-answer-note"].textContent = [answerNote === answerHeadline ? "" : answerNote,photoScope].filter(Boolean).join(" ");
   }
+  if (elements["pipeline-clarify-question"]) elements["pipeline-clarify-question"].hidden = !unmatchedQuestion && !state.formalization?.guided_form;
   if (elements["pipeline-answer-help"]) {
     elements["pipeline-answer-help"].hidden = !unmatchedQuestion;
     elements["pipeline-answer-help"].textContent = unmatchedQuestion
@@ -723,9 +1042,10 @@ function renderPipeline(state) {
   }));
   elements["pipeline-answer-rows"].hidden = !(answer.rows || []).length;
   if (elements["pipeline-answer-details"]) {
-    elements["pipeline-answer-details"].hidden = !(answer.rows || []).length;
+    elements["pipeline-answer-details"].hidden = !(answer.rows || []).length && !state.nativeReceipt;
     elements["pipeline-answer-details"].open = false;
   }
+  renderNativeReplay(state);
   // Older shares may carry a stale topic, and compact shares omit it. Derive
   // the displayed fallback from the original words without rerunning the case.
   const topic = state.problemCategory ? state : window.MathCasePipeline.topicFromClaim(state.claim || "");
@@ -740,9 +1060,12 @@ function renderPipeline(state) {
       }
       if (status === "LOADING") return " Browser Python is loading; the first check takes a few seconds.";
       if (status === "FAILED" || status === "NOT_LOADED") return " Browser Python is unavailable; nothing was checked.";
+      if (hasReceipt) return " Browser Python loaded. The recorded result is shown below.";
       return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} loaded; no receipt was produced.`;
     })() : "";
-    elements["pipeline-case-meta"].textContent = !hasReceipt && !state.formalTarget
+    elements["pipeline-case-meta"].textContent = ["unsupported", "unreadable"].includes(state.notCheckedOrigin)
+      ? "No answer from this link was imported. Your saved questions remain available in My questions."
+      : !hasReceipt && !state.formalTarget
       ? "Saved to this board."
       : state.formalTarget
       ? `Saved to this board · ${category}. The exact Lean statement below is a candidate until a checker accepts it.${engine}`
@@ -751,8 +1074,10 @@ function renderPipeline(state) {
   elements["pipeline-answer-actions"].hidden = !state.formalTarget;
   // A question that was not run by this browser can be run from the card itself.
   if (elements["pipeline-recheck"]) {
-    elements["pipeline-recheck"].hidden = !state.sharedNotChecked;
-    if (state.sharedNotChecked && elements["pipeline-recheck-status"]) {
+    const action = rerunAction(state);
+    elements["pipeline-recheck"].hidden = !action;
+    if (elements["pipeline-recheck-button"]) elements["pipeline-recheck-button"].textContent = action;
+    if (action && elements["pipeline-recheck-status"]) {
       elements["pipeline-recheck-status"].textContent = "Runs this question in your browser. No AI service is called and it costs nothing.";
     }
   }
@@ -778,7 +1103,8 @@ function renderPipeline(state) {
   elements["pipeline-target"].textContent = state.formalTarget || "No exact target proposed yet.";
   elements["pipeline-source"].textContent = state.leanSource || "No Lean candidate proposed yet.";
   elements["pipeline-lean-details"].hidden = !state.formalTarget;
-  const breakdown = Array.isArray(state.breakdown) && state.breakdown.length
+  const explanation = sourceExplanation(state);
+  const breakdown = explanation?.schema === "mathcase-parent-fraction-explanation-v1" ? explanation.steps : explanation?.steps.length ? explanation.steps : Array.isArray(state.breakdown) && state.breakdown.length
     ? state.breakdown
     : hasReceipt
       ? [
@@ -793,13 +1119,18 @@ function renderPipeline(state) {
   elements["pipeline-breakdown"].replaceChildren(...breakdown.map((step) => {
     const li = document.createElement("li"); li.textContent = step; return li;
   }));
+  renderSourceExplanation(state);
+  renderSourceInterpretation(state);
+  renderCompactBoard(state);
   const ai = state.aiGuidance && typeof state.aiGuidance === "object" ? state.aiGuidance : null;
   elements["pipeline-ai-guidance"].textContent = "Your words are kept as you wrote them. An answer is only called checked when it has a receipt.";
   const events = Array.isArray(state.events) ? state.events : [];
   elements["pipeline-events"].textContent = events.length
     ? events.map((event, index) => `${index + 1}. ${event.type}${event.note ? ": " + event.note : ""}`).join("\n")
     : "No continuation events yet.";
-  elements["pipeline-status"].textContent = state.sharedNotChecked
+  elements["pipeline-status"].textContent = draftNeedsCheck(active()) || photoDraftNeedsReview(elements["pipeline-claim"].value)
+    ? "Review your latest draft, then check it. Earlier records remain separate."
+    : state.sharedNotChecked
     ? (notCheckedWording[state.notCheckedOrigin] || notCheckedWording.link)[0] + "."
     : state.formalTarget
     ? "Answer ready. You can check its statement with Lean."
@@ -812,6 +1143,179 @@ function renderPipeline(state) {
     checkWithLocalLean({ automatic: true });
   }
 }
+
+
+function renderCompactBoard(state) {
+  if (!elements.board) return;
+  const pendingPhoto = photoDraftNeedsReview(active()?.draftQuestion ?? elements["pipeline-claim"]?.value ?? "");
+  const edited = draftNeedsCheck(active()) || pendingPhoto;
+  elements.board.classList.toggle("has-result", Boolean(state) && !edited);
+  if (elements["draft-check-note"]) {
+    elements["draft-check-note"].textContent = pendingPhoto
+      ? "Photo changed. Review and confirm the text before checking; earlier results belong to their earlier versions."
+      : edited && state && !state.sharedNotChecked
+      ? "Edited since last check. Last checked: " + (state.originalQuestion || state.claim) + ". Your latest draft has not been checked."
+      : edited ? "Draft not checked. Review it, then choose Check my question." : "";
+  }
+  if (elements["pipeline-run"]) elements["pipeline-run"].textContent = edited && state ? "Check my changes" : "Check my question";
+  const status = elements["pipeline-status"];
+  if (status && elements["pipeline-answer-headline"]?.parentElement) {
+    if (state && !edited) elements["pipeline-answer-headline"].parentElement.appendChild(status);
+    else elements["pipeline-entry"].appendChild(status);
+  }
+  const original = active()?.draftQuestion ?? state?.originalQuestion ?? state?.claim ?? "";
+  if (elements["pipeline-heading"]) elements["pipeline-heading"].textContent = state ? original : "Put the problem in your words";
+  if (elements["pipeline-entry"]) {
+    if (!state || edited || state.status === "ENGINE_UNAVAILABLE") elements["pipeline-entry"].open = true;
+    else if (!elements.board.classList.contains("question-expanded")) elements["pipeline-entry"].open = false;
+  }
+  const rerun = elements["pipeline-recheck"], details = elements["pipeline-answer-details"];
+  if (rerun && details?.appendChild) {
+    if (state?.nativeReceipt || state?.receipt) details.appendChild(rerun);
+    else details.parentElement.insertBefore(rerun, details);
+  }
+  if (elements["pipeline-first-reason"]) {
+    const lesson = sourceLesson(state), steps = lesson.steps;
+    elements["pipeline-first-reason"].textContent = lesson.reason;
+    elements["pipeline-first-reason"].hidden = !lesson.reason;
+    const list = elements["pipeline-breakdown"], panel = elements["pipeline-worked-steps"], details = elements["pipeline-answer-details"];
+    if (list && panel && details) {
+      if (steps.length) panel.insertBefore(list, elements["pipeline-explanation-controls"]);
+      else details.appendChild(list);
+    }
+    if (elements["pipeline-missing-working"]) {
+      elements["pipeline-missing-working"].hidden = Boolean(steps.length) || !state;
+      elements["pipeline-missing-working"].textContent = state?.nativeReceipt
+        ? "This engine record does not provide a separate mathematical derivation here. Checking details show the recorded inputs and run."
+        : "No answer was checked, so there is no checked mathematical working to show. Edit or clarify the question to continue.";
+    }
+  }
+  const displayed = state?.originalQuestion || state?.claim || "";
+  if (elements["guided-original"]?.textContent && elements["guided-original"].textContent !== displayed) {
+    elements["guided-review"].hidden = true;
+    elements["pipeline-guided"].open = false;
+  }
+}
+
+// Images and their recognition drafts exist only in this tab, outside case exports.
+const questionPhotos = new Map();
+function renderQuestionPhoto() {
+  const panel = elements["question-photo"];
+  if (!panel) return;
+  const photo = questionPhotos.get(activeId);
+  panel.hidden = !photo;
+  if (elements["draft-photo-note"]) {
+    elements["draft-photo-note"].hidden = !active()?.draftFromPhoto || Boolean(photo);
+    elements["draft-photo-note"].textContent = "The photo was not kept. Your text is here; review it or reattach your original photo.";
+  }
+  elements["pipeline-entry"].classList.toggle("photo-attached", Boolean(photo));
+  if (!photo) { elements["question-photo-preview"].removeAttribute("src"); return; }
+  elements["question-photo-preview"].src = photo.url;
+  elements["question-photo-confirm"].checked = photo.confirmedText === elements["pipeline-claim"].value.trim() && Boolean(photo.confirmedText);
+  elements["question-photo-status"].textContent = photo.status;
+  elements["question-photo-read"].disabled = typeof globalThis.TextDetector !== "function" || photo.reading;
+}
+
+function clearQuestionPhoto(id) {
+  const photo = questionPhotos.get(id);
+  questionPhotos.delete(id);
+  if (photo && ![...questionPhotos.values()].some(other => other.url === photo.url)) URL.revokeObjectURL(photo.url);
+  if (id === activeId) renderQuestionPhoto();
+}
+
+function copyQuestionPhoto(from, to) {
+  const photo = questionPhotos.get(from);
+  if (photo && from !== to) questionPhotos.set(to,{...photo,reading:false});
+}
+
+function photoDraftNeedsReview(question, id = active()?.id) {
+  const photo = questionPhotos.get(id);
+  return Boolean(photo && (photo.reading || !photo.confirmedText || photo.confirmedText !== question.trim()));
+}
+
+function photoConfirmed(question) {
+  if (!photoDraftNeedsReview(question,activeId)) return true;
+  elements["pipeline-entry"].open = true;
+  elements["pipeline-status"].textContent = "Compare the question with the photo, correct any marks, then confirm it before checking.";
+  elements["question-photo-confirm"].focus();
+  return false;
+}
+
+async function attachQuestionPhoto(input) {
+  const startingCase = activeId;
+  const file = input.files?.[0];
+  if (!file) { elements["pipeline-status"].textContent = "No photo selected. Your text is still here; you can type or paste it."; return; }
+  input.value = "";
+  if (file.size > 8 * 1024 * 1024) { elements["pipeline-status"].textContent = "Choose a photo under 8 MB, or type the question. Your text was kept."; return; }
+  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  if (activeId !== startingCase) return;
+  const ascii = (start, length) => String.fromCharCode(...bytes.slice(start, start + length));
+  const raster = bytes[0] === 0xff && bytes[1] === 0xd8 || ascii(0,8) === "\x89PNG\r\n\x1a\n"
+    || ["GIF87a","GIF89a"].includes(ascii(0,6)) || ascii(0,4) === "RIFF" && ascii(8,4) === "WEBP";
+  if (!raster) { elements["pipeline-status"].textContent = "Choose a JPEG, PNG, WebP or GIF photo, or type the question. Your text was kept."; return; }
+  const question = elements["pipeline-claim"].value;
+  if (active()?.saveMode !== "tab") {
+    const item = newCase("",question); addCase(item,elements["pipeline-claim"]);
+    elements["pipeline-claim"].value = question;
+  }
+  clearQuestionPhoto(activeId);
+  const photo = {file,url:URL.createObjectURL(file),confirmedText:"",reading:false,generation:0,
+    status: typeof globalThis.TextDetector === "function"
+      ? "Photo attached locally. It has not been read or checked. You can request on-device text reading."
+      : "Photo attached locally. Image reading is unavailable here. Type or paste the text; no image was uploaded."};
+  questionPhotos.set(activeId,photo);
+  active().draftFromPhoto = true;
+  captureCurrentDraft();
+  save(active());
+  elements["pipeline-entry"].open = true;
+  elements["pipeline-result"].hidden = true;
+  renderQuestionPhoto(); renderCompactBoard(active()?.pipeline || null);
+  elements["pipeline-status"].textContent = photo.status;
+  elements["pipeline-claim"].focus();
+}
+
+async function readQuestionPhoto() {
+  const id = activeId, photo = questionPhotos.get(id);
+  if (!photo || photo.reading || typeof globalThis.TextDetector !== "function") return;
+  const generation = photo.generation;
+  photo.reading = true; photo.status = "Reading locally. No mathematics has been checked."; renderQuestionPhoto();
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(photo.file);
+    if (bitmap.width * bitmap.height > 20000000) throw new Error("image too large");
+    const blocks = await new globalThis.TextDetector().detect(bitmap);
+    if (questionPhotos.get(id) !== photo || activeId !== id) return;
+    if (photo.generation !== generation) { photo.status = "Your text changed. The image-reading reply was ignored; your edits were kept."; return; }
+    const text = blocks.map(block => typeof block.rawValue === "string" ? block.rawValue : "").filter(Boolean).join("\n");
+    if (!text.trim() || text.length > 4000) throw new Error("no bounded transcription");
+    elements["pipeline-claim"].value = text;
+    elements["pipeline-claim"].dispatchEvent(new Event("input",{bubbles:true}));
+    photo.status = "Machine-read text is unconfirmed. Compare every mark and correct it before confirming. No mathematics has been checked.";
+  } catch {
+    photo.status = "Image reading did not produce usable text. Your draft was kept. Type or paste what you see; nothing was checked.";
+  } finally {
+    bitmap?.close(); photo.reading = false;
+    if (questionPhotos.get(id) === photo && activeId === id) renderQuestionPhoto();
+  }
+}
+
+elements["question-camera"]?.addEventListener("click", () => elements["question-camera-file"].click());
+elements["question-library"]?.addEventListener("click", () => elements["question-library-file"].click());
+for (const name of ["question-camera-file","question-library-file"]) {
+  elements[name]?.addEventListener("change", () => void attachQuestionPhoto(elements[name]));
+  elements[name]?.addEventListener("cancel", () => { elements["pipeline-status"].textContent = "Photo selection cancelled. Your text was kept; you can type or paste it."; });
+}
+elements["question-photo-read"]?.addEventListener("click", () => void readQuestionPhoto());
+elements["question-photo-remove"]?.addEventListener("click", () => clearQuestionPhoto(activeId));
+elements["question-photo-confirm"]?.addEventListener("change", () => {
+  const photo = questionPhotos.get(activeId);
+  if (photo) {
+    photo.generation++;
+    photo.confirmedText = elements["question-photo-confirm"].checked ? elements["pipeline-claim"].value.trim() : "";
+  }
+});
+window.addEventListener?.("pagehide", captureCurrentDraft);
+document.addEventListener?.("visibilitychange", () => { if (document.visibilityState === "hidden") captureCurrentDraft(); });
 
 function closePipelineEditor() {
   return closeEditor();
@@ -981,15 +1485,24 @@ async function checkWithLocalLean({ automatic = false } = {}) {
   }
 }
 
-async function startLocalPipeline() {
+async function startLocalPipeline(confirmed) {
   if (pipelineRunning) return;
-  const claim = elements["pipeline-claim"].value.trim();
+  const question = elements["pipeline-claim"].value.trim();
+  if (!photoConfirmed(question)) return;
+  const startingPhoto = questionPhotos.get(activeId), photoGeneration = startingPhoto?.generation;
+  const photoOrigin = Boolean(startingPhoto || active()?.draftFromPhoto);
+  const guided = Boolean(confirmed?.confirmedTarget && confirmed.caseId === activeId);
+  const claim = guided ? confirmed.confirmedTarget : question;
+  const guidedToken = guided ? (confirmed.generation ?? guidedGeneration) : null;
+  if (guided && confirmed.question !== question) return;
   if (!claim) {
     elements["pipeline-status"].textContent = "Write the problem first, in your own words.";
     elements["pipeline-claim"].focus();
     return;
   }
   const button = elements["pipeline-run"];
+  const submittedFromEntry = document.activeElement === button || document.activeElement === elements["pipeline-claim"] || document.activeElement === elements["guided-check"];
+  elements.board?.classList?.remove?.("question-expanded");
   pipelineRunning = true;
   button.disabled = true;
   elements["pipeline-status"].textContent = "Reading the claim locally…";
@@ -997,38 +1510,73 @@ async function startLocalPipeline() {
   try {
     const state = await window.MathCasePipeline.start(claim);
     if (state && typeof state === "object") state.ranInThisBrowser = true;
-    if (activeId !== startingCase || elements["pipeline-claim"].value.trim() !== claim) return;
+    if (activeId !== startingCase || elements["pipeline-claim"].value.trim() !== question
+        || (guided && (elements["guided-target"].value.trim() !== claim || guidedToken !== guidedGeneration))) {
+      if (guided) elements["guided-status"].textContent = "The question or suggestion changed. That reply was ignored; your edits were kept.";
+      return;
+    }
+    if (questionPhotos.get(startingCase) !== startingPhoto || startingPhoto?.generation !== photoGeneration) {
+      elements["pipeline-status"].textContent = "The photo or transcription changed. That reply was not attached; review the current text and check again.";
+      return;
+    }
+    if (guided && state.status === "ENGINE_UNAVAILABLE") {
+      elements["guided-status"].textContent = "The engine is unavailable. This calculation was not checked; your editable question and previous saved result were kept.";
+      return;
+    }
     // Keep each problem in its own claim so an example or earlier work is never overwritten.
     let destination = active();
-    const reusable = destination && !destination.pipeline && !isImportedPipeline(destination.pipeline)
+    const reusable = guided || destination && !destination.pipeline && !isImportedPipeline(destination.pipeline)
       && !destination.statement.trim() && !destination.source.trim();
     if (!reusable) {
       destination = newCase();
       save(destination);
       activeId = destination.id;
     }
-    const shortTitle = claim.replace(/\s+/gu, " ").split(/(?<=[.?!])\s/u)[0].slice(0, 60);
+    if (guided) { state.originalQuestion = question; state.confirmedTarget = claim; }
+    const shortTitle = question.replace(/\s+/gu, " ").split(/(?<=[.?!])\s/u)[0].slice(0, 60);
     const changes = {
       title: destination.titleLocked ? destination.title : shortTitle,
       titleLocked: Boolean(destination.titleLocked),
-      statement: claim,
+      statement: question,
+      draftQuestion: elements["pipeline-claim"].value,
+      checkedDraftQuestion: elements["pipeline-claim"].value,
+      draftFromPhoto: photoOrigin,
       pipeline: state,
       savedAt: new Date().toISOString()
     };
-    if (state.status === "READY_FOR_LEAN_CHECK") {
+    if (guided) {
+      const previous = Array.isArray(destination.guidedChecks) ? [...destination.guidedChecks] : [];
+      const oldPipeline = destination.pipeline;
+      if (oldPipeline && !previous.some(entry => JSON.stringify(entry.pipeline) === JSON.stringify(oldPipeline))) {
+        previous.push({question: destination.statement, target: oldPipeline.confirmedTarget || oldPipeline.claim,
+          receipt: oldPipeline.nativeReceipt || oldPipeline.receipt || null,
+          pipeline: JSON.parse(JSON.stringify(oldPipeline)), origin: "previous_saved_result"});
+      }
+      changes.guidedChecks = [...previous, {question, target: claim, receipt: state.nativeReceipt || null,
+        pipeline: JSON.parse(JSON.stringify(state)), answer: state.answer?.headline || "", status: state.status}];
+    }
+    if (!guided && state.status === "READY_FOR_LEAN_CHECK") {
       changes.formalTarget = state.formalTarget;
       changes.theoremName = "mathcase_pipeline_claim";
       changes.source = state.leanSource;
-    } else {
+    } else if (!guided) {
       changes.formalTarget = "";
       changes.theoremName = "";
       changes.source = "";
     }
+    const focusResult = submittedFromEntry && (document.activeElement === button || document.activeElement === elements["pipeline-claim"] || document.activeElement === elements["guided-check"] || document.activeElement === document.body);
+    checksThisVisit.add(pipelineRunKey(activeId, state));
+    if (startingPhoto) copyQuestionPhoto(startingCase,activeId);
     updateCase(activeId, changes);
     openCase(activeId);
     renderPipeline(state);
-    elements["pipeline-answer-headline"].focus({ preventScroll: true });
-    elements["pipeline-result"].scrollIntoView({ block: "start", behavior: "smooth" });
+    if (guided) elements["guided-status"].textContent = state.nativeReceipt
+      ? "Checked only your confirmed calculation. See its verdict above; the original wording was not independently verified."
+      : "No receipt was produced for this proposed calculation. Your original question was kept.";
+    if (focusResult) {
+      elements["pipeline-answer-headline"].focus({ preventScroll: true });
+      elements["pipeline-result"].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
   } catch (error) {
     elements["pipeline-status"].textContent = error?.message || "The local pipeline could not start.";
   } finally {
@@ -1038,6 +1586,7 @@ async function startLocalPipeline() {
 }
 
 async function appendPipelineEvent(type) {
+  if (type === "request_explanation") return requestWorkedExplanation();
   const item = active();
   const current = item?.pipeline;
   if (!current) {
@@ -1096,6 +1645,19 @@ function pipelineShareIdentity(state) {
 // Run the shared claim in this board's own engine and show only that result.
 // If the engine does not load or the run fails, the question stays "not checked yet".
 async function recheckSharedPipeline(id, claim, hash, origin = "link") {
+  if (pipelineRunning) return;
+  const starting = cases.get(id);
+  if (!starting || !rerunAction(starting.pipeline)) return;
+  if (starting.statement.trim() !== claim.trim()) {
+    elements["pipeline-status"].textContent = "This saved answer belongs to a different question. Editing the saved statement does not change the question box. Choose Edit question to enter and check the new question, or restore the saved statement before rerunning.";
+    return;
+  }
+  const statement = starting.statement;
+  const priorClaim = starting.pipeline.claim;
+  if (elements["pipeline-claim"].value.trim() !== claim.trim()) {
+    elements["pipeline-status"].textContent = "The question above was edited. Use Check my question to check the edited question; this button reruns the saved one.";
+    return;
+  }
   const status = elements["pipeline-status"];
   const button = elements["pipeline-recheck-button"];
   const cardStatus = elements["pipeline-recheck-status"];
@@ -1104,40 +1666,60 @@ async function recheckSharedPipeline(id, claim, hash, origin = "link") {
     if (cardStatus) cardStatus.textContent = text;
   };
   say("Checking the question in this browser…");
+  pipelineRunning = true;
   if (button) button.disabled = true;
+  if (elements["pipeline-run"]) elements["pipeline-run"].disabled = true;
   let fresh;
   try { fresh = await window.MathCasePipeline.start(claim); } catch { fresh = null; }
   if (button) button.disabled = false;
+  pipelineRunning = false;
+  if (elements["pipeline-run"]) elements["pipeline-run"].disabled = false;
   if ((hash !== undefined && location.hash !== hash) || activeId !== id) return;
-  if (!fresh || fresh.status === "ENGINE_UNAVAILABLE") {
-    say("Not checked yet: the browser engine did not load.");
+  const item = cases.get(id);
+  if (!item || item.statement !== statement || item.pipeline?.claim !== priorClaim || elements["pipeline-claim"].value.trim() !== claim.trim()) {
+    say("The question changed while checking. Your edits were kept; check the edited question when ready.");
     return;
   }
-  const item = cases.get(id);
-  if (!item) return;
+  if (!fresh || fresh.status === "ENGINE_UNAVAILABLE") {
+    checksThisVisit.delete(pipelineRunKey(id, item.pipeline));
+    renderEarlierNotice(item);
+    say(item.pipeline.nativeReceipt || item.pipeline.receipt
+      ? "The recheck did not run because the browser engine did not load. Your previous saved result was kept."
+      : "Not checked yet: the browser engine did not load.");
+    return;
+  }
+  const eventType = notCheckedWording[origin]?.[2] || "question_recomputed";
   const state = {
     ...fresh, rechecked: true, ranInThisBrowser: true, claim,
     claimSha256: fresh.claimSha256 || item.pipeline?.claimSha256 || "",
-    events: [{ type: notCheckedWording[origin][2], iteration: 0 }, ...(Array.isArray(fresh.events) ? fresh.events : []),
-      ...(item.pipeline?.events || []).slice(1).filter((event) => event.type !== notCheckedWording[origin][2] && event.note)]
+    events: [{ type: eventType, iteration: 0 }, ...(Array.isArray(fresh.events) ? fresh.events : []),
+      ...(item.pipeline?.events || []).slice(1).filter((event) => event.type !== eventType && event.note)]
   };
   const changes = { pipeline: state, savedAt: new Date().toISOString() };
-  if (state.status === "READY_FOR_LEAN_CHECK" && !item.formalTarget && !item.source.trim()) {
+  if (item.pipeline.sharedNotChecked && state.status === "READY_FOR_LEAN_CHECK" && !item.formalTarget && !item.source.trim()) {
     changes.formalTarget = state.formalTarget;
     changes.theoremName = "mathcase_pipeline_claim";
     changes.source = state.leanSource;
   }
+  checksThisVisit.add(pipelineRunKey(id, state));
   updateCase(id, changes);
   renderCases();
   renderPipeline(state);
+  renderEarlierNotice(active());
 }
 
 elements["pipeline-recheck-button"]?.addEventListener("click", () => {
   const item = active();
   const run = item?.pipeline;
-  if (!run?.sharedNotChecked || typeof run.claim !== "string" || !run.claim.trim()) return;
-  void recheckSharedPipeline(item.id, run.claim, undefined, run.notCheckedOrigin || "link");
+  if (!rerunAction(run)) return;
+  if (run.confirmedTarget && run.originalQuestion === item.statement) {
+    elements["guided-target"].value = run.confirmedTarget;
+    void startLocalPipeline({ confirmedTarget: run.confirmedTarget, question: run.originalQuestion, caseId: item.id });
+    return;
+  }
+  void recheckSharedPipeline(item.id, run.claim, undefined, run.sharedNotChecked ? run.notCheckedOrigin || "link" : "rerun");
 });
+elements["pipeline-native-replay-button"]?.addEventListener("click", () => void replayNativeReceipt());
 
 async function openPipelineShare(shared, hash) {
   const identity = pipelineShareIdentity(shared);
@@ -1165,9 +1747,33 @@ async function openPipelineShare(shared, hash) {
   void recheckSharedPipeline(item.id, shared.claim, hash);
 }
 
+function openUncheckedShare(origin, message) {
+  // Keep the error separate from every saved answer. Never parse an unsupported
+  // answer projection, and never overwrite a question or proof to display it.
+  let item = [...cases.values()].find(candidate => candidate.pipeline?.notCheckedOrigin === origin &&
+    candidate.pipeline.sharedNotChecked && !candidate.statement.trim() && !candidate.notes.trim() &&
+    !candidate.source.trim() && !candidate.formalTarget.trim());
+  if (!item) {
+    item = newCase("Shared link, not checked");
+    item.pipeline = sharedNotChecked("", "", [], origin);
+    save(item);
+  }
+  openCase(item.id, true);
+  fractionStatus(message, true);
+  elements["board"].scrollIntoView({ block: "start" });
+}
+
 function openLinkedPipeline() {
+  if (location.hash === "#answer-receipt" || location.hash.startsWith("#answer-receipt=")) {
+    openUncheckedShare("unsupported", "This answer receipt link is unsupported. Nothing from it was checked; your saved questions are unchanged.");
+    return true;
+  }
+  if (location.hash !== "#pipeline" && !location.hash.startsWith("#pipeline=")) return false;
   const shared = decodePipelineShare();
-  if (!shared) return false;
+  if (!shared) {
+    openUncheckedShare("unreadable", "The shared question link is malformed or too large. Nothing from it was checked.");
+    return true;
+  }
   void openPipelineShare(shared, location.hash);
   return true;
 }
@@ -1410,9 +2016,11 @@ function restore() {
         if (item && key === prefix + item.id) cases.set(item.id, item);
       } catch { /* Other saved cases remain usable. */ }
     }
-    selection = localStorage.getItem(selectionKey);
+    selection = localStorage.getItem(location.hash === "#continue" ? lastKeptKey : selectionKey);
   } catch { /* Save reports when the browser restricts storage. */ }
   if (openLinkedPipeline()) return;
+  // A fraction link must finish its own verification before any saved answer opens.
+  if (location.hash === "#fraction-receipt" || location.hash.startsWith("#fraction-receipt=")) return;
   const params = new URLSearchParams(location.search);
   let pendingQuestion = "";
   try {
@@ -1453,8 +2061,16 @@ function restore() {
   openCase(cases.has(selection) ? selection : cases.keys().next().value);
 }
 
-elements["new-case"].addEventListener("click", () => addCase(newCase(), elements["pipeline-claim"]));
-elements["start-new-case"]?.addEventListener("click", () => addCase(newCase(), elements["pipeline-claim"]));
+function startNewQuestion() {
+  for (const id of ["pipeline-worked-steps", "pipeline-answer-details", "pipeline-technical-details", "pipeline-continue-details", "pipeline-guided"]) {
+    if (elements[id]) elements[id].open = false;
+  }
+  if (elements["guided-review"]) elements["guided-review"].hidden = true;
+  elements.board?.classList?.remove?.("question-expanded");
+  addCase(newCase(), elements["pipeline-claim"]);
+}
+elements["new-case"].addEventListener("click", startNewQuestion);
+elements["start-new-case"]?.addEventListener("click", startNewQuestion);
 elements["start-arithmetic"]?.addEventListener("click", () => {
   elements["pipeline-claim"].value = "What is 2 + 2?";
   elements["pipeline-entry"]?.setAttribute("open", "");
@@ -1468,10 +2084,15 @@ elements["start-formalize"]?.addEventListener("click", () => {
 });
 elements["pipeline-run"]?.addEventListener("click", startLocalPipeline);
 elements["pipeline-claim"]?.addEventListener("input", () => {
+  captureCurrentDraft();
+  const photo = questionPhotos.get(activeId);
+  if (photo) { photo.confirmedText = ""; photo.generation++; elements["question-photo-confirm"].checked = false; }
   if (!elements["pipeline-result"].hidden) {
     elements["pipeline-result"].hidden = true;
     elements["pipeline-status"].textContent = "Question edited. Check it again for an updated answer.";
   }
+  renderCompactBoard(active()?.pipeline || null);
+  renderCases();
 });
 elements["pipeline-claim"]?.addEventListener("keydown", (event) => {
   if (!event.isComposing && (event.ctrlKey || event.metaKey) && event.key === "Enter") {
@@ -1482,6 +2103,7 @@ elements["pipeline-claim"]?.addEventListener("keydown", (event) => {
 elements["pipeline-add-result"]?.addEventListener("click", () => appendPipelineEvent("add_result"));
 elements["pipeline-report-issue"]?.addEventListener("click", () => appendPipelineEvent("report_issue"));
 elements["pipeline-explain"]?.addEventListener("click", () => appendPipelineEvent("request_explanation"));
+elements["pipeline-explanation-button"]?.addEventListener("click", () => void requestWorkedExplanation());
 elements["pipeline-copy-source"]?.addEventListener("click", async () => {
   const source = active()?.pipeline?.leanSource || "";
   if (!source) return;
@@ -1634,10 +2256,72 @@ function downloadText(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-elements["export-case"].addEventListener("click", () => {
+// Guided-history envelopes carry saved data, never verification authority.
+function guidedHistoryCanonical(value) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
+  if (typeof value === "number" && Number.isFinite(value)) return JSON.stringify(value);
+  if (Array.isArray(value)) return "[" + value.map(guidedHistoryCanonical).join(",") + "]";
+  if (value && typeof value === "object") return "{" + Object.keys(value).sort().map(key => {
+    if (["__proto__", "constructor", "prototype"].includes(key)) throw new Error("Unsafe saved-history key");
+    return JSON.stringify(key) + ":" + guidedHistoryCanonical(value[key]);
+  }).join(",") + "}";
+  throw new Error("Saved history must contain JSON values only");
+}
+async function exportGuidedHistory(item) {
+  const entries = [...(item.guidedChecks || [])];
+  if (item.pipeline && !item.pipeline.sharedNotChecked && !entries.some(entry => JSON.stringify(entry.pipeline) === JSON.stringify(item.pipeline))) {
+    entries.push({question: item.statement, target: item.pipeline.confirmedTarget || item.pipeline.claim || "",
+      pipeline: item.pipeline, receipt: item.pipeline.nativeReceipt || null, origin: "current_saved_result"});
+  }
+  for (const receipt of [item.fractionReceipt, item.receipt]) {
+    if (receipt && !entries.some(entry => JSON.stringify(entry.pipeline?.nativeReceipt || entry.receipt) === JSON.stringify(receipt))) {
+      entries.push({question: item.statement, target: "", pipeline: null, receipt, origin: "saved_attached_receipt"});
+    }
+  }
+  if (entries.length > 64) throw new Error("Complete history exceeds 64 saved steps; nothing was discarded or exported.");
+  let previous = null;
+  const records = [];
+  for (const entry of entries) {
+    // Only this case's records are included, never preferences or the unshared copy preview.
+    const value = JSON.parse(JSON.stringify({question: entry.question || "", target: entry.target || "",
+      pipeline: entry.pipeline || null, receipt: entry.pipeline?.nativeReceipt || entry.receipt || null,
+      origin: entry.origin || "saved_step", status: entry.status || entry.pipeline?.status || "NOT_CHECKED",
+      answer: entry.answer || "", failure: entry.failure || null}));
+    const record = {previous_sha256: previous, entry: value};
+    const digest = await window.MathCasePipeline.digest(guidedHistoryCanonical(record));
+    records.push({...record, record_sha256: digest}); previous = digest;
+  }
+  const history = {schema: "mathcase-guided-history-v1", records};
+  return {...history, history_sha256: await window.MathCasePipeline.digest(guidedHistoryCanonical(history))};
+}
+async function importGuidedHistory(history) {
+  if (history?.schema !== "mathcase-guided-history-v1" || !Array.isArray(history.records) || history.records.length > 64) throw new Error("Unsupported saved-history envelope");
+  const core = {schema: history.schema, records: history.records};
+  if (await window.MathCasePipeline.digest(guidedHistoryCanonical(core)) !== history.history_sha256) throw new Error("Saved-history checksum differs");
+  let previous = null;
+  const entries = [];
+  for (const record of history.records) {
+    if (record.previous_sha256 !== previous || !record.entry || typeof record.entry !== "object") throw new Error("Saved-history order differs");
+    const digest = await window.MathCasePipeline.digest(guidedHistoryCanonical({previous_sha256: previous, entry: record.entry}));
+    if (record.record_sha256 !== digest) throw new Error("Saved-history record differs");
+    const entry = record.entry;
+    if (typeof entry.question !== "string" || entry.question.length > 40000 || typeof entry.target !== "string" || entry.target.length > 40000
+        || (entry.pipeline !== null && (typeof entry.pipeline !== "object" || Array.isArray(entry.pipeline)))
+        || (entry.receipt !== null && (typeof entry.receipt !== "object" || Array.isArray(entry.receipt)))) throw new Error("Unsupported saved-history entry");
+    if (entry.pipeline?.nativeReceipt && guidedHistoryCanonical(entry.pipeline.nativeReceipt) !== guidedHistoryCanonical(entry.receipt)) throw new Error("Saved-history receipt binding differs");
+    entries.push({...JSON.parse(JSON.stringify(entry)), imported: true, importedRecordSha256: digest});
+    previous = digest;
+  }
+  // A checksum detects corruption, not truth. Every imported result remains unverified.
+  return entries;
+}
+
+elements["export-case"].addEventListener("click", async () => {
+  captureCurrentDraft();
+  elements["case-export-status"].textContent = "Preparing your backup…";
   const item = active();
   const packet = {
-    schema_version: "mathcase-visitor-case-v2",
+    schema_version: "mathcase-visitor-case-v4",
     id: item.id,
     title: item.title,
     statement: item.statement,
@@ -1645,14 +2329,32 @@ elements["export-case"].addEventListener("click", () => {
     formal_target: item.formalTarget || "",
     theorem_name: item.theoremName || "",
     source: item.source,
+    draft_question: item.draftQuestion ?? item.pipeline?.originalQuestion ?? item.pipeline?.claim ?? "",
+    checked_draft_question: item.checkedDraftQuestion || "",
+    photo_was_attached: Boolean(item.draftFromPhoto),
     filename: filename(item),
     receipt: item.receipt || null,
     ...(item.pipeline ? { pipeline: item.pipeline } : {}),
     ...(item.fractionReceipt ? { fraction_receipt: item.fractionReceipt } : {}),
     exported_at_utc: new Date().toISOString()
   };
-  downloadText(filename(item).replace(/\.lean$/i, "") + ".mathcase.json", JSON.stringify(packet, null, 2) + "\n", "application/json;charset=utf-8");
-  elements["case-export-status"].textContent = "Claim file saved with your notes, proof draft, and any attached receipt.";
+  const versionAtStart = JSON.stringify(item);
+  try {
+    if (item.pipeline || item.fractionReceipt || item.receipt || Array.isArray(item.guidedChecks) && item.guidedChecks.length) {
+      packet.guided_history = await exportGuidedHistory(item);
+      if (item.pipeline?.sharedNotChecked) packet.pipeline = [...(item.guidedChecks || [])].reverse().find(entry => entry.pipeline)?.pipeline || item.pipeline;
+    }
+    if (packet.draft_question.length > 40000) throw new Error("This draft exceeds the 40,000-character backup limit. Your text is kept here; copy it before closing.");
+    if (active()?.id !== item.id || JSON.stringify(active()) !== versionAtStart || elements["pipeline-claim"].value !== packet.draft_question) {
+      throw new Error("Your work changed while the backup was being prepared. No file was downloaded; save again for the latest text.");
+    }
+    const serialized = JSON.stringify(packet, null, 2) + "\n";
+    if (new TextEncoder().encode(serialized).byteLength > maxCaseBytes) throw new Error("The complete formatted backup exceeds 4 MiB. Nothing was downloaded; your draft is kept here.");
+    downloadText("mathcase-question.json",serialized,"application/json;charset=utf-8");
+    elements["case-export-status"].textContent = "Backup download requested with your latest draft and earlier records. Check your downloads before closing. The readable file contains your work, not your photo; keep an off-device copy to survive phone loss.";
+  } catch (error) {
+    elements["case-export-status"].textContent = "Backup not created: " + error.message;
+  }
 });
 
 elements["import-case"].addEventListener("click", () => elements["case-file"].click());
@@ -1663,7 +2365,9 @@ elements["case-file"].addEventListener("change", async () => {
   if (file.size > maxCaseBytes) { report("Case import is limited to 4 MiB.", true); return; }
   try {
     const packet = JSON.parse(await file.text());
-    if (!new Set(["mathcase-visitor-case-v1", "mathcase-visitor-case-v2"]).has(packet?.schema_version) ||
+    const draftBackup = packet?.schema_version === "mathcase-visitor-case-v4";
+    if (!new Set(["mathcase-visitor-case-v1", "mathcase-visitor-case-v2", "mathcase-visitor-case-v3", "mathcase-visitor-case-v4"]).has(packet?.schema_version) ||
+        (draftBackup && (typeof packet.draft_question !== "string" || packet.draft_question.length > 40000)) ||
         typeof packet.title !== "string" || typeof packet.statement !== "string" ||
         typeof packet.formal_target !== "string" || typeof packet.source !== "string" ||
         (Object.hasOwn(packet, "working_notes") && (typeof packet.working_notes !== "string" || packet.working_notes.length > 40000)) ||
@@ -1675,24 +2379,42 @@ elements["case-file"].addEventListener("change", async () => {
       typeof packet.filename === "string" ? packet.filename : "ImportedCase.lean", packet.formal_target,
       typeof packet.theorem_name === "string" ? packet.theorem_name : "");
     item.notes = packet.working_notes || "";
-    // A file contributes the person's own content and, from a pipeline, only its
-    // claim; the board re-runs the claim. A Lean receipt cannot be replayed in
-    // a browser, so it is not kept: it would show a verdict nothing here produced.
-    const droppedReceipt = Boolean(packet.receipt);
+    if (draftBackup) {
+      item.draftQuestion = packet.draft_question;
+      item.checkedDraftQuestion = typeof packet.checked_draft_question === "string" ? packet.checked_draft_question : "";
+      item.draftFromPhoto = packet.photo_was_attached === true;
+    }
+    const fullHistory = packet.schema_version === "mathcase-visitor-case-v3" || draftBackup && Object.hasOwn(packet,"guided_history");
+    if (fullHistory) item.guidedChecks = await importGuidedHistory(packet.guided_history);
+
+    // Import restores work. Prior results stay unverified historical records;
+    // neither a modern draft nor a legacy file starts a check automatically.
     let claim = "";
-    if (packet.pipeline && typeof packet.pipeline === "object" && typeof packet.pipeline.claim === "string" &&
+    if (draftBackup) {
+      claim = packet.draft_question;
+      if (claim.trim()) item.pipeline = sharedNotChecked(claim,"",[],"file");
+    } else if (packet.pipeline && typeof packet.pipeline === "object" && typeof packet.pipeline.claim === "string" &&
         packet.pipeline.claim.trim() && packet.pipeline.claim.length <= 4000) {
-      claim = packet.pipeline.claim;
+      claim = item.draftQuestion.trim() ? item.draftQuestion : packet.pipeline.originalQuestion || packet.pipeline.claim;
+      item.draftQuestion = claim;
       item.pipeline = sharedNotChecked(claim, "", [], "file");
     }
-    if (Object.hasOwn(packet, "fraction_receipt")) {
-      item.fractionReceipt = (await MathCaseFractionReceipt.verify(packet.fraction_receipt)).receipt;
+    if (!fullHistory) {
+      const entries = [];
+      if (packet.pipeline && typeof packet.pipeline === "object" && !Array.isArray(packet.pipeline)) {
+        const old = JSON.parse(JSON.stringify(packet.pipeline));
+        entries.push({question:packet.statement,target:old.confirmedTarget || old.claim || "",pipeline:old,
+          receipt:old.nativeReceipt || old.formalization?.native_receipt || null,origin:"legacy_case_file",imported_unverified:true,status:"UNVERIFIED_IMPORTED"});
+      }
+      for (const receipt of [packet.fraction_receipt,packet.receipt]) {
+        if (receipt && typeof receipt === "object") entries.push({question:packet.statement,target:"",pipeline:null,
+          receipt:JSON.parse(JSON.stringify(receipt)),origin:"legacy_attached_record",imported_unverified:true,status:"UNVERIFIED_IMPORTED"});
+      }
+      if (entries.length) item.guidedChecks = entries;
     }
     addCase(item);
-    report("Imported as a new local case. Nothing in the file was executed." +
-      (droppedReceipt ? " A Lean receipt in the file was not kept because this page cannot replay it; run the check command to attach your own." : "") +
-      (claim ? " The question is being checked again in this browser." : ""));
-    if (claim) void recheckSharedPipeline(item.id, claim, undefined, "file");
+    report("Imported as a new local case. Nothing in the file was executed. Imported history is not verified. Choose Check for the draft or Replay for an earlier record; some records need their original checker.");
+    if (draftBackup) report("Backup opened as a separate question. Your latest draft is not checked; earlier records require explicit replay. No photo was stored or restored.");
   } catch {
     report("Could not import this file as a MathCase case packet.", true);
   }
@@ -1721,17 +2443,18 @@ function fractionStatus(message = "", error = false) {
 }
 
 async function openLinkedFractionReceipt() {
-  if (!location.hash.startsWith("#fraction-receipt=")) return;
+  if (location.hash !== "#fraction-receipt" && !location.hash.startsWith("#fraction-receipt=")) return;
   const hash = location.hash;
+  renderPipeline(null);
+  elements["fraction-result"].hidden = true;
   try {
     await openFractionReceipt(MathCaseFractionReceipt.fromFragment(hash), hash);
   } catch (error) {
     if (location.hash !== hash) return;
-    elements["fraction-result"].hidden = true;
     const detail = error instanceof Error && error.userMessage && error.message
       ? " " + error.message
       : " The receipt link is damaged and cannot be read.";
-    fractionStatus("This fraction receipt link could not be verified." + detail, true);
+    openUncheckedShare("unreadable", "This fraction receipt link could not be verified." + detail);
     elements["fraction-open-status"].scrollIntoView({ block: "center" });
   }
 }
@@ -2005,9 +2728,24 @@ elements["receipt-file"].addEventListener("change", async () => {
 
 window.addEventListener("storage", (event) => {
   if (!event.key?.startsWith(prefix) || !event.newValue) return;
+  try { if (localStorage.getItem(event.key) !== event.newValue) return; } catch { return; }
   let item;
   try { item = readCase(event.newValue); } catch { return; }
   if (!item || event.key !== prefix + item.id || unsaved.has(item.id)) return;
+  const local = active();
+  if (item.id === activeId && document.activeElement === elements["pipeline-claim"] && draftNeedsCheck(local)
+      && local.draftQuestion !== item.draftQuestion) {
+    const preserved = {...JSON.parse(JSON.stringify(local)),id:crypto.randomUUID(),saveMode:"tab"};
+    const photo = questionPhotos.get(activeId);
+    if (photo) {
+      questionPhotos.delete(activeId); photo.generation++; photo.reading=false;
+      questionPhotos.set(preserved.id,photo);
+    }
+    cases.set(item.id,item); activeId="";
+    addCase(preserved,elements["pipeline-claim"]);
+    elements["draft-save-note"].textContent = "Another tab saved a different draft. Your text is kept here as a separate temporary question. Keep it or save a backup before closing.";
+    return;
+  }
   cases.set(item.id, item);
   updateEditorStatus();
   if (item.id === activeId) {
@@ -2020,6 +2758,7 @@ window.addEventListener("storage", (event) => {
     compareTarget();
     compareFractionReceipt();
     renderPipeline(item.pipeline || null);
+    renderEarlierNotice(item);
   }
   renderCases();
 });
@@ -2038,3 +2777,254 @@ try { savedGuideLevel = localStorage.getItem(guideLevelKey) || "new"; } catch { 
 setGuideLevel(savedGuideLevel);
 restore();
 openLinkedFractionReceipt();
+
+
+// Explicit interpretation and manual sharing reuse the active case and the exact Python checker.
+const guidedPreferenceKey = "mathcase.visitor.v1.assistant-preference";
+const guidedProviders = new Set(["assistant", "claude", "gemini", "chatgpt", "codex"]);
+let guidedSnapshot = null;
+let guidedGeneration = 0;
+function beginGuidedQuestion() {
+  const question = elements["pipeline-claim"].value.trim();
+  if (!question || question.length > 4000) { elements["guided-status"].textContent = "Use a question of 1 to 4000 characters. Your editable text was kept."; return; }
+  let item = active();
+  if (!item || (item.statement.trim() && item.statement.trim() !== question)) {
+    item = newCase(question.slice(0, 60), question); item.guidedQuestion = question; addCase(item, elements["pipeline-claim"]);
+  } else { updateCase(item.id, {statement: question, guidedQuestion: question, savedAt: new Date().toISOString()}); }
+  guidedSnapshot = {caseId: item.id, question, generation: ++guidedGeneration};
+  elements["guided-original"].textContent = question;
+  elements["guided-target"].value = item.pipeline?.confirmedTarget || "";
+  elements["guided-share-text"].value = question;
+  try {
+    const preference = localStorage.getItem(guidedPreferenceKey);
+    if (guidedProviders.has(preference)) elements["guided-provider"].value = preference;
+  } catch { /* Preference is optional. */ }
+  elements["guided-review"].hidden = false;
+  renderGuidedSourceForm(item.pipeline);
+  renderGuidedHistory(item);
+  elements["guided-status"].textContent = "Review a calculation below. Nothing has been shared or checked.";
+  renderCases();
+}
+function currentGuidedSnapshot() {
+  return guidedSnapshot && activeId === guidedSnapshot.caseId
+    && elements["pipeline-claim"].value.trim() === guidedSnapshot.question;
+}
+elements["guided-begin"]?.addEventListener("click", beginGuidedQuestion);
+elements["guided-cancel"]?.addEventListener("click", () => {
+  guidedSnapshot = null;
+  guidedGeneration += 1;
+  elements["guided-review"].hidden = true;
+  elements["guided-status"].textContent = "Stayed here. Your editable question was kept; nothing was shared.";
+  editPipelineQuestion();
+});
+elements["guided-copy"]?.addEventListener("click", async () => {
+  if (!currentGuidedSnapshot()) {
+    elements["guided-status"].textContent = "Your question changed. Choose Work with this question again before copying."; return;
+  }
+  const text = elements["guided-share-text"].value;
+  const provider = elements["guided-provider"].value;
+  if (!text.trim() || text.length > 8000 || !guidedProviders.has(provider)) {
+    elements["guided-status"].textContent = "Choose an app and preview 1 to 8000 characters before copying."; return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (elements["guided-remember"].checked) {
+      try { localStorage.setItem(guidedPreferenceKey, provider); } catch { /* Never store permission or shared text. */ }
+    }
+    elements["guided-status"].textContent = "Copied exactly the text shown. Nothing was sent; paste it into your chosen app only if you want to.";
+  } catch {
+    elements["guided-status"].textContent = "Copy was refused or unavailable. Your question is kept; select the preview text to copy manually, or stay here.";
+  }
+});
+elements["guided-check"]?.addEventListener("click", () => {
+  if (!currentGuidedSnapshot()) {
+    elements["guided-status"].textContent = "Your question changed. The old suggestion was not checked; choose Work with this question again."; return;
+  }
+  const target = elements["guided-target"].value.trim();
+  if (!target) { elements["guided-status"].textContent = "Enter the exact calculation you want checked."; return; }
+  elements["guided-status"].textContent = "Checking only your confirmed calculation, not an assistant's surrounding explanation.";
+  void startLocalPipeline({...guidedSnapshot, confirmedTarget: target});
+});
+
+
+// Source-owned typed forms extend the same checkpoint and case, never parse mathematics here.
+let typedGuidedDraft = null;
+function renderGuidedSourceForm(state) {
+  const panel = elements["guided-source-form"];
+  if (!panel) return;
+  const form = state?.formalization?.guided_form;
+  panel.hidden = form?.schema !== "mathcase-guided-form-v1" || form.kind !== "single_discount" || !state.checkpoint;
+  typedGuidedDraft = null;
+  elements["guided-source-confirm"].hidden = true;
+  if (panel.hidden) return;
+  const fields = form.fields.filter(field => typeof field.name === "string" && ["decimal", "choice"].includes(field.type));
+  elements["guided-source-fields"].replaceChildren(...fields.map(field => {
+    const label = document.createElement("label"); label.textContent = field.label;
+    const input = document.createElement(field.type === "choice" ? "select" : "input");
+    input.name = field.name;
+    if (field.type === "choice") {
+      const empty = document.createElement("option"); empty.value = ""; empty.textContent = "Choose…";
+      input.appendChild(empty);
+      for (const choice of field.options || []) {
+        const option = document.createElement("option"); option.value = choice.value; option.textContent = choice.label;
+        input.appendChild(option);
+      }
+    } else { input.type = "text"; input.inputMode = "decimal"; input.maxLength = 100; }
+    input.value = field.initial_value || "";
+    input.addEventListener("input", () => { typedGuidedDraft = null; elements["guided-source-confirm"].hidden = true; });
+    label.appendChild(input); return label;
+  }));
+  elements["guided-source-proposal"].textContent = form.review_message || "";
+}
+function readGuidedSourceInputs() {
+  const result = {kind: "single_discount"};
+  for (const input of elements["guided-source-fields"].querySelectorAll("input, select")) {
+    if (input.value !== "") result[input.name] = input.value;
+  }
+  // Optional tax fields are submitted only for the source-defined tax target.
+  if (result.target !== "tax_inclusive_total") { delete result.tax_percent; delete result.tax_treatment; }
+  return result;
+}
+async function continueTypedGuidance(confirm) {
+  const item = active(); const current = item?.pipeline;
+  if (!currentGuidedSnapshot() || !current?.checkpoint || pipelineRunning) return;
+  const values = JSON.stringify(readGuidedSourceInputs());
+  if (confirm && (!typedGuidedDraft || typedGuidedDraft.values !== values)) return;
+  const generation = guidedGeneration, id = item.id, question = elements["pipeline-claim"].value.trim();
+  const binding = JSON.stringify(current);
+  pipelineRunning = true;
+  elements["guided-source-review"].disabled = true; elements["guided-source-confirm"].disabled = true;
+  try {
+    const next = await window.MathCasePipeline.continueQuestion(current, confirm ? "accept_formalization" : "clarify_claim",
+      confirm ? null : {guided_inputs: JSON.parse(values)});
+    if (id !== activeId || generation !== guidedGeneration || question !== elements["pipeline-claim"].value.trim()
+        || values !== JSON.stringify(readGuidedSourceInputs()) || binding !== JSON.stringify(active()?.pipeline)) {
+      elements["guided-status"].textContent = "Your question or values changed. The reply was ignored; your edits were kept."; return;
+    }
+    if (next.pipelineId !== current.pipelineId || next.claim !== current.claim) throw new Error("The source returned a different question; your saved result was kept.");
+    if (!confirm && next.nativeReceipt) throw new Error("A proposed interpretation must not contain a checked receipt.");
+    const history = [...(item.guidedChecks || [])];
+    if (!history.some(entry => JSON.stringify(entry.pipeline) === binding)) history.push({origin: "previous_saved_result", question: item.statement, pipeline: JSON.parse(binding), receipt: current.nativeReceipt || null});
+    updateCase(id, {pipeline: next, guidedChecks: history, savedAt: new Date().toISOString()});
+    renderPipeline(next);
+    renderGuidedHistory(active());
+    typedGuidedDraft = confirm ? null : {values};
+    elements["guided-source-proposal"].textContent = next.formalization?.proposed_meaning || next.teaching;
+    elements["guided-source-confirm"].hidden = confirm || next.status !== "FORMALIZATION_PROPOSED";
+    elements["guided-status"].textContent = confirm ? "Checked only the confirmed interpretation shown in this case." : "Review the source's interpretation. No calculation has been checked yet.";
+  } catch (error) { elements["guided-status"].textContent = error.message || "The source could not continue. Your question and saved evidence were kept."; }
+  finally { pipelineRunning = false; elements["guided-source-review"].disabled = false; elements["guided-source-confirm"].disabled = false; }
+}
+elements["guided-source-review"]?.addEventListener("click", () => void continueTypedGuidance(false));
+elements["guided-source-confirm"]?.addEventListener("click", () => void continueTypedGuidance(true));
+
+elements["pipeline-parent-start"]?.addEventListener("click", () => void requestWorkedExplanation("", {mode: "parent_fraction", stage: "choose_method"}));
+elements["pipeline-parent-reveal"]?.addEventListener("click", () => void requestWorkedExplanation("", {mode: "parent_fraction", stage: "reveal", worksheet_method: "fraction_strips"}));
+elements["pipeline-parent-other"]?.addEventListener("click", () => void requestWorkedExplanation("", {mode: "parent_fraction", stage: "choose_method", worksheet_method: "other", worksheet_method_text: elements["pipeline-parent-description"].value}));
+
+function renderGuidedHistory(item) {
+  const panel = elements["guided-history"]; if (!panel) return;
+  // A shared checked result can belong to distinct routes or failed attempts.
+  const entries = (Array.isArray(item?.guidedChecks) ? item.guidedChecks : []).filter(entry => entry && typeof entry === "object");
+  panel.hidden = !entries.length;
+  elements["guided-history-entries"].replaceChildren(...entries.map(entry => {
+    const receipt = entry.pipeline?.nativeReceipt || entry.receipt;
+    const section = document.createElement("section");
+    const wording = document.createElement("p");
+    wording.textContent = ((entry.imported === true || entry.origin === "imported_saved_result") ? "Imported wording, not checked: " : "Earlier saved result, not rerun: ") + (entry.pipeline?.answer?.headline || entry.answer || entry.pipeline?.formalization?.exact_target || entry.target || "Saved calculation");
+    const fingerprint = document.createElement("code"); fingerprint.textContent = receipt?.receipt_sha256 || "No receipt recorded for this saved step.";
+    const button = document.createElement("button"); button.type = "button"; button.className = "secondary"; button.textContent = "Replay this earlier receipt"; button.hidden = !receipt;
+    const status = document.createElement("p"); status.setAttribute("role", "status");
+    button.addEventListener("click", async () => {
+      button.disabled = true; status.textContent = "Replaying only this saved receipt…";
+      try {
+        const result = await window.MathCasePyodide.replayReceipt(receipt);
+        status.textContent = guidedHistoryReplayWording(result, receipt, (entry.imported === true || entry.origin === "imported_saved_result"));
+      } catch { status.textContent = "Replay was unavailable. Your saved evidence was kept; no verification was recorded."; }
+      finally { button.disabled = false; }
+    });
+    section.appendChild(wording); section.appendChild(fingerprint); section.appendChild(button); section.appendChild(status); return section;
+  }));
+}
+
+function guidedHistoryReplayWording(result, receipt, imported) {
+  if (!result?.refused && result?.data?.verdict === "HISTORICAL_INTEGRITY_MATCH"
+      && result.data.check_class === "historical_saved_receipt" && result.data.mathematical_replay === false
+      && result.data.downstream_use === "FRESH_CHECK_REQUIRED") {
+    return "Historical record integrity matched. No mathematical replay was performed. A fresh check is required before reusing this result.";
+  }
+  if (result?.refused || result?.data?.verdict !== "RECEIPT_VERIFIED") return "This earlier receipt was refused. No verification was recorded.";
+  const labels = [result.data.check_class, result.data.evidence_class, receipt?.evidence_class].flat();
+  if (labels.includes("historical_saved_receipt") || receipt?.schema === "mathcase-guided-receipt-v1") {
+    return "Saved-record receipt verified. This reopens historical evidence; no independent mathematical recomputation is claimed. Imported wording and the current answer are not verified by this replay.";
+  }
+  return imported ? "Receipt verified. Imported wording and the current answer are not verified by this replay."
+    : "Receipt verified for this earlier calculation. The original wording and current answer were not rerun.";
+}
+function editPipelineQuestion() {
+  if (elements["pipeline-entry"]) elements["pipeline-entry"].open = true;
+  elements.board?.classList?.add?.("question-expanded");
+  elements["pipeline-claim"].focus({preventScroll:true});
+  elements["pipeline-claim"].scrollIntoView?.({block:"nearest"});
+}
+elements["pipeline-edit-question"]?.addEventListener("click", editPipelineQuestion);
+elements["pipeline-show-steps"]?.addEventListener("click", () => {
+  elements["pipeline-worked-steps"].open = true;
+  elements["pipeline-worked-steps"].querySelector("summary").focus({preventScroll:true});
+  elements["pipeline-worked-steps"].scrollIntoView({block:"nearest"});
+});
+elements["pipeline-quick-save"]?.addEventListener("click", () => elements["export-case"].click());
+elements["keep-case"]?.addEventListener("click", () => {
+  captureCurrentDraft();
+  const item = active();
+  if (!item) return;
+  try {
+    localStorage.setItem(keepPreferenceKey,"yes");
+    if (localStorage.getItem(keepPreferenceKey) !== "yes") throw new Error("Keep preference not saved");
+    browserKeepEnabled = true;
+  } catch { unsaved.add(item.id); showSaveState(); return; }
+  item.saveMode = "browser";
+  save(item); renderCases();
+});
+elements["temporary-mode"]?.addEventListener("click", () => {
+  captureCurrentDraft(); browserKeepEnabled = false;
+  try { localStorage.removeItem(keepPreferenceKey); } catch { /* Current tab still switches to temporary work. */ }
+  const previous = active(), created = newCase();
+  const item = {...JSON.parse(JSON.stringify(previous)),id:created.id,saveMode:"tab",savedAt:created.savedAt};
+  copyQuestionPhoto(previous.id,item.id);
+  addCase(item,elements["pipeline-claim"]);
+});
+elements["continue-work"]?.addEventListener("click", continueKeptWork);
+elements["discard-tab-case"]?.addEventListener("click", () => {
+  if (active()?.saveMode === "tab") removeCase(activeId);
+});
+elements["pipeline-copy-answer"]?.addEventListener("click", async () => {
+  const item = active(), state = item?.pipeline;
+  if (!state) return;
+  const text = [state.originalQuestion || state.claim, elements["pipeline-answer-headline"].textContent,
+    elements["pipeline-first-reason"].textContent, elements["pipeline-answer-note"].textContent,
+    ...sourceInterpretationRows(state).map(([label,value]) => `${label}: ${value}`),
+    sourceInterpretationRows(state).length ? sourceInterpretationNote(state) : ""]
+    .filter((line, index, lines) => line && lines.indexOf(line) === index).join("\n\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    if (active()?.pipeline === state) elements["pipeline-copy-answer-status"].textContent = "Full answer copied, including its scope.";
+  } catch {
+    if (active()?.pipeline !== state) return;
+    const field = elements["pipeline-copy-answer-text"];
+    field.value = text; field.hidden = false;
+    elements["pipeline-copy-answer-label"].hidden = false;
+    field.focus(); field.select();
+    elements["pipeline-copy-answer-status"].textContent = "Copy is unavailable here. The full text is selected below; use your browser's Copy command.";
+  }
+});
+
+// Reuse the same clarification control after the answer, rather than above every result.
+if (elements["pipeline-guided"] && elements["pipeline-result"]?.after) elements["pipeline-result"].after(elements["pipeline-guided"]);
+
+elements["pipeline-clarify-question"]?.addEventListener("click", () => {
+  elements["pipeline-guided"].open = true;
+  beginGuidedQuestion();
+  elements["guided-begin"].focus({preventScroll:true});
+  elements["pipeline-guided"].scrollIntoView({block:"nearest"});
+});

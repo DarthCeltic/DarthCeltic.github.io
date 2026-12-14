@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#122b36">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js https://cdn.jsdelivr.net; connect-src 'self' http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js https://cdn.jsdelivr.net; connect-src 'self' http://127.0.0.1:8797 https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send https://cdn.jsdelivr.net https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; frame-src https://live.lean-lang.org; base-uri 'none'; form-action 'none'">
   <title>Your board · MathCase</title>
   <meta name="description" content="Check a fraction receipt, try a worked proof, or explore an arithmetic question on your MathCase board.">
   <meta property="og:title" content="Your MathCase board">
@@ -13,16 +13,16 @@
   <meta property="og:description" content="Open the board to check a shared result again and see the exact calculation.">
   <meta property="og:image" content="https://darthceltic.github.io/mathcase/assets/mathcase-branding-kit/mathcase-lockup-960.png">
   <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
-  <link rel="stylesheet" href="workbench.css?v=0bc8b244030606328a8fdb744dfb2416a4c39627-b2cf85b940eb1150">
+  <link rel="stylesheet" href="workbench.css?v=0bc8b244030606328a8fdb744dfb2416a4c39627-0e2512a2a30265bd">
   <link rel="stylesheet" href="../board-view.css?v=0bc8b244030606328a8fdb744dfb2416a4c39627-85b41e53ead91526">
   <script defer src="lean-draft.js"></script>
   <script defer src="../board-view.js?v=0bc8b244030606328a8fdb744dfb2416a4c39627-862073e282cd7dbf"></script>
   <script defer src="fraction-receipt.js?v=0bc8b244030606328a8fdb744dfb2416a4c39627-7d79f31d9938b826"></script>
-  <script defer src="pyodide-engine.js?v=0bc8b244030606328a8fdb744dfb2416a4c39627-05ff2f7a87c8bdb4"></script>
-  <script defer src="pipeline.js?v=0bc8b244030606328a8fdb744dfb2416a4c39627-028f53a3eff16593"></script>
-  <script defer src="workbench.js?v=0bc8b244030606328a8fdb744dfb2416a4c39627-e81425bfecb7fee3"></script>
+  <script defer src="pyodide-engine.js?v=0bc8b244030606328a8fdb744dfb2416a4c39627-fd166b343d8a8336"></script>
+  <script defer src="pipeline.js?v=0bc8b244030606328a8fdb744dfb2416a4c39627-aa654f9ef4e11121"></script>
+  <script defer src="workbench.js?v=0bc8b244030606328a8fdb744dfb2416a4c39627-f79beb47b95d6548"></script>
 </head>
-<body>
+<body class="visitor-board">
   <a class="skip" href="#board">Skip to your board</a>
   <header class="mast">
     <div class="mast-inner">
@@ -30,8 +30,15 @@
         <img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" width="38" height="38" alt="">
         <span>Math<span>Case</span></span>
       </a>
+      <details class="board-menu"><summary>Menu</summary>
       <nav class="tool-nav" aria-label="Main navigation"><a href="/mathcase/">Home</a><a class="board-current" href="/mathcase/visitor/#board" aria-current="page">Your board</a><a href="/mathcase/coverage.html">Coverage</a><a href="/mathcase/tools.html">Activities</a><a href="/mathcase/results-index.html">Results</a><a href="/mathcase/about.html">About</a><a href="/mathcase/connect/">Add to chat</a></nav>
       <a class="desk-link" href="../reader.html?scope=public#case/hero-prime-divisibility-r1">Read a saved proof <span aria-hidden="true">→</span></a>
+        <p>Board appearance</p>
+          <div class="board-view-switch" role="group" aria-label="Board appearance" data-board-view-switch hidden>
+            <button type="button" data-board-mode="chalkboard" aria-pressed="false">Chalkboard</button>
+            <button type="button" data-board-mode="whiteboard" aria-pressed="false">Whiteboard</button>
+          </div>
+      </details>
     </div>
   </header>
   <noscript><p>Enable JavaScript to check a receipt again or save a question on this board. You can still <a href="lesson.html">read the prime-divisibility lesson</a> or <a href="../work.html">browse the research results</a>.</p></noscript>
@@ -41,10 +48,6 @@
         <h1 id="board-title">Your board</h1>
         <div class="board-heading-actions">
           <button class="new-case" id="new-case" type="button">New question</button>
-          <div class="board-view-switch" role="group" aria-label="Board appearance" data-board-view-switch hidden>
-            <button type="button" data-board-mode="chalkboard" aria-pressed="false">Chalkboard</button>
-            <button type="button" data-board-mode="whiteboard" aria-pressed="false">Whiteboard</button>
-          </div>
         </div>
       </header>
       <p id="fraction-open-status" class="feedback" role="status"></p>
@@ -66,28 +69,88 @@
           <summary><h2 id="pipeline-heading">Put the problem in your words</h2></summary>
           <label for="pipeline-claim">Your question</label>
           <p><a href="teacher-guide.html#test-an-idea">See how to test an idea, change one assumption and reuse a result safely.</a></p>
+          <div class="pipeline-actions"><button id="question-camera" class="secondary" type="button">Take a photo</button><button id="question-library" class="secondary" type="button">Choose a photo</button></div>
+          <input id="question-camera-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden>
+          <input id="question-library-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+          <div class="question-input-grid">
           <textarea id="pipeline-claim" rows="3" placeholder="Try “Is 91 prime?” or “What is 2 + 2?”"></textarea>
+          <section id="question-photo" class="question-photo" aria-label="Local photo and transcription" hidden>
+            <img id="question-photo-preview" alt="Your local photo. Compare the question text with this image.">
+            <p id="question-photo-status" role="status"></p>
+            <p>Type or paste the question above. Your phone's text selection may help. Compare signs, powers, subscripts, digits and fractions; image reading can misread them.</p>
+            <button id="question-photo-read" class="secondary" type="button">Read text on this device</button>
+            <label><input id="question-photo-confirm" type="checkbox"> I compared the question text with the photo and corrected it.</label>
+            <button id="question-photo-remove" class="secondary" type="button">Remove photo, keep text</button>
+          </section>
+          </div>
           <div class="pipeline-entry-actions">
             <button id="pipeline-run" class="welcome-action" type="button" data-umami-event="check-question">Check my question</button>
             <span class="pipeline-input-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to check. No AI service is called and it costs nothing.</span>
           </div>
           <p id="pipeline-status" class="feedback" role="status" aria-live="polite"></p>
+          <details id="pipeline-guided" class="pipeline-more pipeline-guided">
+            <summary>Help me clarify this question</summary>
+            <p>The free checker needs no account or AI model. Choose the exact calculation you want checked. Its receipt will cover that calculation, not whether it answers all of your words.</p>
+            <button id="guided-begin" class="secondary" type="button">Work with this question</button>
+            <div id="guided-review" hidden>
+              <p>Your original question: <span id="guided-original"></span></p>
+              <section id="guided-source-form" hidden><h3>Review the values MathCase read</h3><div id="guided-source-fields"></div><button id="guided-source-review" class="secondary" type="button">Review this interpretation</button><p id="guided-source-proposal"></p><button id="guided-source-confirm" class="primary" type="button" hidden>Confirm these values and check</button></section>
+              <label for="guided-target">Calculation to check (review any suggestion first)</label>
+              <textarea id="guided-target" rows="2" maxlength="2000" placeholder="For example: What is 40 - 40 * 25 / 100?"></textarea>
+              <p id="guided-method">No on-device language helper is connected here. You can enter a calculation yourself or copy selected text to your own assistant. MathCase will not download a model or forward your question automatically.</p>
+              <button id="guided-check" class="primary" type="button">Confirm and check this calculation</button>
+              <details id="guided-share" class="pipeline-more">
+                <summary>Optional: use my own assistant</summary>
+                <p>Only the text shown below will be copied. You decide whether to paste it into another app. That service handles what you send under its own terms. MathCase sends it nowhere.</p>
+                <label for="guided-provider">Where I intend to paste it</label>
+                <select id="guided-provider"><option value="assistant">My connected assistant</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option><option value="codex">Codex</option></select>
+                <label><input id="guided-remember" type="checkbox"> Remember this app preference only, not permission to share</label>
+                <label for="guided-share-text">Exact text to copy (editable)</label>
+                <textarea id="guided-share-text" rows="4" maxlength="8000"></textarea>
+                <button id="guided-copy" class="secondary" type="button">Copy once for my chosen app</button>
+                <p><a href="../connect/">Connection instructions and account limits</a>. No supported automatic app handoff or iPhone Shortcut has been tested here.</p>
+              </details>
+              <button id="guided-cancel" class="secondary" type="button">Stay here</button>
+            </div>
+            <details id="guided-history" hidden><summary>Earlier saved calculations in this case</summary><div id="guided-history-entries"></div></details>
+            <p id="guided-status" class="feedback" role="status" aria-live="polite"></p>
+          </details>
         </details>
+        <p id="draft-save-note" class="pipeline-case-meta" role="status"></p>
+        <p id="draft-check-note" class="pipeline-case-meta" role="status"></p>
+        <p id="draft-photo-note" class="pipeline-case-meta" role="status" hidden></p>
+        <div id="continue" class="pipeline-actions"><button class="secondary" id="keep-case" type="button">Keep on this phone</button><button class="secondary" id="continue-work" type="button" hidden>Continue my work</button><button class="secondary" id="temporary-mode" type="button" hidden>Use temporary mode</button></div>
         <div id="pipeline-result" class="pipeline-result" hidden>
           <section class="pipeline-answer" aria-labelledby="pipeline-answer-headline">
             <p class="pipeline-answer-label" id="pipeline-answer-label">Answer</p>
             <p id="pipeline-earlier-note" class="pipeline-earlier-note" role="status" hidden></p>
             <h3 id="pipeline-answer-headline" tabindex="-1"></h3>
+            <p id="pipeline-first-reason" class="pipeline-first-reason" hidden></p>
+            <div class="pipeline-quick-actions"><button id="pipeline-edit-question" class="secondary" type="button">Edit question</button><button id="pipeline-show-steps" class="secondary" type="button">See steps</button><button id="pipeline-quick-save" class="secondary" type="button">Save</button><button id="pipeline-copy-answer" class="secondary" type="button">Copy answer</button><button id="pipeline-clarify-question" class="secondary" type="button" hidden>Clarify question</button></div>
+            <p id="pipeline-copy-answer-status" class="pipeline-answer-note" role="status"></p>
+            <label id="pipeline-copy-answer-label" for="pipeline-copy-answer-text" hidden>Full answer to copy</label>
+            <textarea id="pipeline-copy-answer-text" readonly hidden></textarea>
             <p id="pipeline-answer-note" class="pipeline-answer-note" role="status"></p>
+            <p id="pipeline-target-scope" class="pipeline-answer-note" hidden></p>
+            <p id="pipeline-view-note" class="pipeline-answer-note" role="status" hidden></p>
+            <details id="pipeline-interpretation" class="pipeline-answer-details" hidden>
+              <summary id="pipeline-interpretation-title">What MathCase understood</summary>
+              <p id="pipeline-interpretation-note" class="pipeline-answer-note"></p>
+              <dl id="pipeline-interpretation-rows" class="pipeline-answer-rows"></dl>
+            </details>
             <div id="pipeline-recheck" class="pipeline-answer-actions" hidden>
               <button id="pipeline-recheck-button" class="primary" type="button">Check it now</button>
               <span id="pipeline-recheck-status" role="status" aria-live="polite">Runs this question in your browser. No AI service is called and it costs nothing.</span>
             </div>
-            <p id="pipeline-case-meta" class="pipeline-case-meta"></p>
             <p id="pipeline-answer-help" class="pipeline-answer-help" hidden></p>
             <details id="pipeline-answer-details" class="pipeline-answer-details">
               <summary>Show checking details</summary>
+              <p id="pipeline-case-meta" class="pipeline-case-meta"></p>
               <dl id="pipeline-answer-rows" class="pipeline-answer-rows"></dl>
+              <div id="pipeline-native-replay" class="pipeline-answer-actions" hidden>
+                <button id="pipeline-native-replay-button" class="secondary" type="button">Verify this saved receipt</button>
+                <span id="pipeline-native-replay-status" role="status" aria-live="polite"></span>
+              </div>
             </details>
             <a id="pipeline-related" href="lesson.html" hidden>Open the worked example</a>
             <p id="pipeline-lean-verdict" class="pipeline-lean-verdict" role="status" aria-live="polite" hidden></p>
@@ -102,11 +165,23 @@
             </div>
           </section>
           <div class="pipeline-columns">
-            <details class="pipeline-steps pipeline-more">
+            <details id="pipeline-worked-steps" class="pipeline-steps pipeline-more">
               <summary>How MathCase worked it out</summary>
-              <ol id="pipeline-breakdown"></ol>
+              <p id="pipeline-missing-working" hidden></p><ol id="pipeline-breakdown"></ol>
+              <div id="pipeline-explanation-controls" hidden>
+                <button id="pipeline-parent-start" class="secondary" type="button">Help me explain it using the worksheet method</button><div id="pipeline-parent-method" hidden><p id="pipeline-parent-message"></p><div id="pipeline-parent-options"></div><label for="pipeline-parent-description">Describe another worksheet method</label><textarea id="pipeline-parent-description" maxlength="500" rows="2"></textarea><button id="pipeline-parent-other" class="secondary" type="button">Keep this method description</button><button id="pipeline-parent-reveal" class="primary" type="button" hidden>Show the worked explanation after asking</button></div>
+                <div class="guide-level-row">
+                  <label for="pipeline-explanation-level">Explain it for</label>
+                  <select id="pipeline-explanation-level"></select>
+                  <button id="pipeline-explanation-button" class="secondary" type="button">Explain at this level</button>
+                </div>
+                <p id="pipeline-follow-up-answer" aria-live="polite" hidden></p>
+                <div id="pipeline-follow-ups" class="pipeline-actions" aria-label="Ask about this answer"></div>
+                <ul id="pipeline-explanation-limits"></ul>
+                <p id="pipeline-explanation-status" role="status" aria-live="polite"></p>
+              </div>
               <div id="pipeline-questions-box" class="pipeline-questions" hidden>
-                <p>Check these assumptions</p>
+                <p>Questions to consider</p>
                 <ul id="pipeline-questions"></ul>
               </div>
             </details>
@@ -198,15 +273,18 @@
         <textarea class="statement working-notes" id="working-notes" rows="3" maxlength="40000" placeholder="Try an example or write your next step."></textarea>
       </div>
       </details>
+      <details class="board-file-tools"><summary>Files and saved questions</summary>
       <div class="board-files" aria-label="Question files">
-        <button class="secondary" id="export-case" type="button">Save the whole question</button>
-        <button class="secondary" id="import-case" type="button">Open a saved question</button>
+        <button class="secondary" id="discard-tab-case" type="button">Discard this tab's question</button>
+        <button class="secondary" id="export-case" type="button">Save a backup</button><p>The readable file includes your latest text, notes, proof draft and earlier check records. It excludes the photo, assistant preference and unshared copy preview. Review it before sharing; keep an off-device copy to survive phone loss.</p>
+        <button class="secondary" id="import-case" type="button">Open a backup</button>
         <button class="secondary" id="import-fraction" type="button">Open a fraction receipt</button>
         <a href="#library-heading">My questions</a>
         <input type="file" accept=".json,application/json" id="case-file" hidden>
         <input type="file" accept=".json,application/json" id="fraction-file" hidden>
         <p id="case-export-status" role="status"></p>
       </div>
+      </details>
       <details class="proof-workflow" id="proof-tools">
         <summary>Check a proof <span>Lean code and receipts</span></summary>
         <div class="paper proof-preparation">
