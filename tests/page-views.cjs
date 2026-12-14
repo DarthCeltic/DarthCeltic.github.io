@@ -63,7 +63,12 @@ test("respects privacy signals and excludes local previews and other hosts", () 
 
 test("pages that promise no network connections do not load the counter", () => {
   const root = path.join(__dirname, "..");
-  const questionPages = new Set(["mathcase/index.html", "mathcase/visitor/index.html"]);
+  const counterFreePages = new Map([
+    ["mathcase/index.html", "data-private-question-page"],
+    ["mathcase/visitor/index.html", "data-private-question-page"],
+    ["mathcase/knowledge-graph.html", "data-no-analytics"],
+    ["knowledge-graph.html", "data-no-analytics"],
+  ]);
   const notCounted = new Map([
     ["mathcase/provider-consent.html", "consent form is intentionally offline before a provider is selected"],
     ["mathcase/visitor/classroom.html", "offline assignment handout; no analytics or network by design"],
@@ -92,9 +97,9 @@ test("pages that promise no network connections do not load the counter", () => 
     const relative = path.relative(root, page).replaceAll(path.sep, "/");
     const loads = html.includes('src="/page-views.js"');
     const policy = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1];
-    if (questionPages.has(relative)) {
+    if (counterFreePages.has(relative)) {
       assert.equal(loads, false, `${relative}: no counter loader, including cached old versions`);
-      assert.match(html, /<html[^>]+data-private-question-page/);
+      assert.match(html, new RegExp("<html[^>]+" + counterFreePages.get(relative)));
       continue;
     }
     if (notCounted.has(relative)) {

@@ -175,5 +175,56 @@
     ).slice(0, limit);
   }
 
-  return Object.freeze({ PIN, parseSha256Sidecar, verifySnapshotHashes, parseCollatzStatement, githubFileUrl, validateGraph, normalizeSearch, matchesSearch, selectionVisibleInResults, summarizeConnections, relatedRecords });
+  async function exportNodeLink(files, digestBytes) {
+    if (!files || typeof digestBytes !== "function") throw new Error("Load and verify the public files before exporting.");
+    const limits = { manifestBytes: 4096, indexBytes: 1048576, recordBytes: 8388608 };
+    const bytes = {};
+    for (const [name, limit] of Object.entries(limits)) {
+      if (!(files[name] instanceof Uint8Array) || files[name].byteLength > limit) throw new Error("Invalid public snapshot bytes.");
+      bytes[name] = files[name].slice();
+    }
+    const decode = value => new TextDecoder("utf-8", { fatal: true }).decode(value);
+    const hashes = {
+      manifest: await digestBytes(bytes.manifestBytes),
+      index: await digestBytes(bytes.indexBytes),
+      records: await digestBytes(bytes.recordBytes)
+    };
+    const manifest = JSON.parse(decode(bytes.manifestBytes));
+    verifySnapshotHashes(files.manifestSidecar, files.recordsSidecar, manifest, hashes);
+    const jsonl = value => decode(value).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
+    const index = jsonl(bytes.indexBytes), records = jsonl(bytes.recordBytes);
+    validateGraph(manifest, index, records, hashes);
+    const nodes = new Map(), links = [];
+    function addNode(node) {
+      const existing = nodes.get(node.id);
+      if (existing && existing.type !== node.type) throw new Error("Public graph node IDs collide.");
+      if (!existing) nodes.set(node.id, node);
+      return existing || node;
+    }
+    for (const record of records) {
+      if (await digestBytes(new TextEncoder().encode(record.lean_statement_exact)) !== record.statement_sha256) {
+        throw new Error("A public statement did not match its digest; no graph was exported.");
+      }
+      addNode({ id: record.case_id, type: "theorem_record", lean_statement_exact: record.lean_statement_exact,
+        statement_sha256: record.statement_sha256, lean_status: record.lean_status, axioms: record.axioms, sorryAx: record.sorryAx,
+        m0_status: record.m0_status, m4_status: record.m4_status, novelty_status: record.novelty_status,
+        claim_limit: record.claim_limit, dependency_scope: record.dependencies?.scope_note || "Not recorded" });
+      const source = addNode({ id: `source:${record.source.sha256}`, type: "recorded_source", sha256: record.source.sha256, package_paths: [] });
+      if (!source.package_paths.includes(record.source.package_path)) source.package_paths.push(record.source.package_path);
+      const row = addNode({ id: `row:${record.receipt.row_sha256}`, type: "recorded_receipt_row", row_sha256: record.receipt.row_sha256, locations: [] });
+      const location = { file_sha256: record.receipt.file_sha256, package_path: record.receipt.package_path, line: record.receipt.line };
+      if (!row.locations.some(value => JSON.stringify(value) === JSON.stringify(location))) row.locations.push(location);
+      links.push({ source: record.case_id, target: source.id, key: "recorded_source", relation: "recorded_source", declaration_line: record.source.declaration_line });
+      links.push({ source: record.case_id, target: row.id, key: "recorded_receipt_row", relation: "recorded_receipt_row", receipt_line: record.receipt.line });
+    }
+    return { directed: true, multigraph: true,
+      graph: { schema_version: "mathcase-public-node-link-v1", record_count: PIN.recordCount, snapshot_status: manifest.status,
+        snapshot_commit: PIN.commit, snapshot_sha256: hashes,
+        integrity: "Snapshot checksums and every statement digest matched. Source and receipt links are recorded metadata.",
+        mathematical_replay: false, semantic_equivalence_inferred: false, reuse_certified: false,
+        scope: "Finite recorded Collatz families; no global convergence proof or promotion. Individual statement review remains incomplete and novelty is not assessed." },
+      nodes: [...nodes.values()], links };
+  }
+
+  return Object.freeze({ PIN, parseSha256Sidecar, verifySnapshotHashes, parseCollatzStatement, githubFileUrl, validateGraph, normalizeSearch, matchesSearch, selectionVisibleInResults, summarizeConnections, relatedRecords, exportNodeLink });
 });
