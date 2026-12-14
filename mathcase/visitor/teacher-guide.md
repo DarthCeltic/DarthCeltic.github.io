@@ -2,6 +2,21 @@
 
 This is the downloadable copy of the readable [teacher answer page](teacher-guide.html). The examples formalize standard facts; they are not novelty claims.
 
+## Test an idea, change an assumption, try again
+
+There are ten classes. Each of two tutors can attend six. Is someone always there? Adding six and six counts a class twice when both tutors attend. Subtract the overlap once.
+
+1. **Write a specific case.** One tutor attends classes 1 through 6; the other attends 5 through 10. Two classes overlap. Six plus six minus two is ten, so every class has a tutor.
+2. **Try to break the idea.** Keep the first tutor's schedule. Move the other to classes 2 through 7. Five classes overlap. Six plus six minus five is seven. Classes 8, 9 and 10 have nobody. The same attendance totals did not guarantee coverage.
+3. **Check the arithmetic.** On [your board](index.html#board), enter `What is 6 + 6 - 2?`, then change it to `Is 6 + 6 - 5 equal to 10?`. The answers are 10 and false: the second expression equals 7. The board checks those numbers. A person must check that the schedules really have the stated overlap.
+4. **Try a changed case yourself.** The second tutor now attends classes 3 through 8. Count the overlap before checking `What is 6 + 6 - 4?`. Eight classes have a tutor.
+
+**What is established?** The second schedule is a counterexample to “always.” The two attendance totals alone leave coverage unknown. Three arithmetic checks do not prove a rule for every schedule.
+
+**When can you reuse it?** The same reasoning counts people in either of two clubs, provided each club counts each person once and you know how many belong to both. Reuse a saved result only for its recorded inputs, assumptions and limits. Change an input and check again; replaying an old receipt checks the old result. Three clubs need additional overlap terms.
+
+Read the answer, steps and stated limits together. If MathCase cannot interpret or check your question, that is still unknown. See [the supported methods and their limits](../coverage.html) before choosing a test.
+
 ## Start with the hand calculation
 
 Two squared is four. Four goes into four exactly once. Four does not go into two a whole number of times. So at n = 2 the rule fails. This disproves the unrestricted claim that a divisor of a square must divide its root. It does not show that every composite divisor fails.
