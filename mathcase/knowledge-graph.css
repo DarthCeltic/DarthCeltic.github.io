@@ -4,17 +4,17 @@
 .plain-example { padding: 16px 18px; border-left: 4px solid #d79533; background: #fff8eb; border-radius: 8px; line-height: 1.65; color: #1d2a33; }
 .scope-note { color: #475467; }
 .library-intro .scope-note { color: #d0dbe2; }
-.library-panel { padding: clamp(18px, 3vw, 30px); background: #fff; border: 1px solid #d7e0e7; border-radius: 16px; box-shadow: 0 12px 30px rgba(18, 42, 58, .07); }
+.library-panel { color-scheme: light; color: #182f3f; overflow-wrap: anywhere; min-width: 0; padding: clamp(18px, 3vw, 30px); background: #fff; border: 1px solid #d7e0e7; border-radius: 16px; box-shadow: 0 12px 30px rgba(18, 42, 58, .07); }
 .library-panel h2 { margin-top: 0; }
 .library-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
 .library-button { min-height: 46px; padding: 10px 16px; border: 2px solid #123d52; border-radius: 10px; background: #123d52; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .library-button.secondary { background: #fff; color: #123d52; }
-.library-button:disabled { opacity: .55; cursor: not-allowed; }
-.library-button:focus-visible, .library-search:focus-visible, .library-result:focus-visible, .library-detail a:focus-visible { outline: 3px solid #cf8e19; outline-offset: 3px; }
+.library-button:disabled { opacity: 1; color: #435364; background: #e3eaf0; border-color: #708391; cursor: not-allowed; }
+.library-button:focus-visible, .library-search:focus-visible, .library-result:focus-visible, .library-detail a:focus-visible { outline: 3px solid #805400; outline-offset: 3px; }
 .library-status { min-height: 1.5em; padding: 10px 12px; border-radius: 8px; background: #edf4f7; color: #1f3b4d; }
 .library-status.error { background: #fff0ed; color: #8a2818; }
 .library-panel label { display: block; margin: 18px 0 6px; font-weight: 700; }
-.library-search { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #708391; border-radius: 8px; font: inherit; }
+.library-search { color: #182f3f; background: #fff; width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #708391; border-radius: 8px; font: inherit; }
 .library-count { min-height: 1.5em; color: #475467; }
 .library-connections { margin: 16px 0; padding: 14px 16px; border: 1px solid #d7e0e7; border-radius: 10px; background: #f7fafb; }
 .library-connections summary { cursor: pointer; font-weight: 700; }
@@ -36,7 +36,7 @@
 .related-records { margin-top: 18px; }
 .related-records summary { font-weight: 700; cursor: pointer; }
 .related-record { padding: 0; border: 0; background: none; color: #14526d; text-decoration: underline; cursor: pointer; font: inherit; }
-.related-record:focus-visible { outline: 3px solid #cf8e19; outline-offset: 3px; }
+.related-record:focus-visible { outline: 3px solid #805400; outline-offset: 3px; }
 .library-more { margin-top: 18px; }
 .library-more summary { font-weight: 700; cursor: pointer; }
 @media (max-width: 620px) {
@@ -45,3 +45,14 @@
   .library-button { width: 100%; }
   .library-results { padding-left: 20px; }
 }
+
+/* Keep the light reading cards independent of the surrounding dark theme. */
+.library-search::placeholder { color: #475467; opacity: 1; }
+.library-search:disabled { opacity: 1; color: #435364; background: #e3eaf0; }
+.library-panel a, .library-panel a:visited { color: #14526d; text-decoration: underline; }
+.library-panel a:hover, .related-record:hover { color: #0b354a; }
+.library-panel summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.library-panel :is(a, button, input, summary):focus-visible { outline: 3px solid #805400; outline-offset: 3px; }
+.library-panel :is(details, ul, li, dl, dt, dd, pre, code), .library-results > li { min-width: 0; overflow-wrap: anywhere; }
+.library-detail dl div, .meaning-list div { min-width: 0; }
+.library-links a { padding: 6px 0; }
