@@ -1455,6 +1455,12 @@ function restore() {
 
 elements["new-case"].addEventListener("click", () => addCase(newCase(), elements["pipeline-claim"]));
 elements["start-new-case"]?.addEventListener("click", () => addCase(newCase(), elements["pipeline-claim"]));
+elements["start-arithmetic"]?.addEventListener("click", () => {
+  elements["pipeline-claim"].value = "What is 2 + 2?";
+  elements["pipeline-entry"]?.setAttribute("open", "");
+  elements["pipeline-claim"].focus();
+  void startLocalPipeline();
+});
 elements["start-formalize"]?.addEventListener("click", () => {
   const tools = elements["proof-tools"];
   if (tools) tools.open = true;

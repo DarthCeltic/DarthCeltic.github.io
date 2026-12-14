@@ -82,6 +82,7 @@ def run(browser, width, screenshots=None):
         else:
             page.locator("[data-home-question]").first.click()
         expect(page.locator("#pipeline-claim")).to_have_value(question)
+        assert page.locator('a[href*="?question="]').count() == 0
         assert page.url == ORIGIN + "/mathcase/visitor/#board"
         assert page.evaluate("sessionStorage.getItem('mathcase.visitor.pending-question.v1')") is None
         page.wait_for_timeout(250)
@@ -100,6 +101,15 @@ def run(browser, width, screenshots=None):
     assert page.url == ORIGIN + "/mathcase/"
     assert page.locator('form input[name="question"]').count() == 0
     private_requests(requests, QUESTION)
+    context.close()
+
+    context, requests = routed_context(browser)
+    page = context.new_page()
+    page.goto(ORIGIN + "/mathcase/visitor/#board", wait_until="domcontentloaded")
+    page.locator("#start-arithmetic").click()
+    expect(page.locator("#pipeline-claim")).to_have_value("What is 2 + 2?")
+    assert page.url == ORIGIN + "/mathcase/visitor/#board"
+    private_requests(requests, "What is 2 + 2?")
     context.close()
 
     # Validate the original length before trimming; never let an input limit
