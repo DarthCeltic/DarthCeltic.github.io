@@ -1,5 +1,16 @@
 "use strict";
 
+// Read old question links, but never retain or generate a question in the address.
+// Referrer protection is in the document head; counters are disabled on this page.
+let legacyQuestion = new URLSearchParams(location.search).get("question") || "";
+if (legacyQuestion) {
+  try {
+    history.replaceState(null, "", location.pathname + "#board");
+  } catch {
+    legacyQuestion = ""; // Do not run while the address still exposes the question.
+  }
+}
+
 const elements = Object.fromEntries(
   Array.from(document.querySelectorAll("[id]"), (element) => [element.id, element])
 );
@@ -1403,7 +1414,13 @@ function restore() {
   } catch { /* Save reports when the browser restricts storage. */ }
   if (openLinkedPipeline()) return;
   const params = new URLSearchParams(location.search);
-  const question = params.get("question");
+  let pendingQuestion = "";
+  try {
+    pendingQuestion = sessionStorage.getItem("mathcase.visitor.pending-question.v1") || "";
+    sessionStorage.removeItem("mathcase.visitor.pending-question.v1");
+  } catch { /* Manual entry remains available when browser storage is denied. */ }
+  const carried = pendingQuestion || legacyQuestion;
+  const question = carried.length <= 4000 ? carried.trim() : "";
   if (question && elements["pipeline-claim"]) {
     elements["pipeline-claim"].value = question;
     elements["pipeline-entry"]?.setAttribute("open", "");

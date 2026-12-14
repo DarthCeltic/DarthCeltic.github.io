@@ -1,3 +1,52 @@
+// Carry a question between the home page and board without a URL or request body.
+(function () {
+  "use strict";
+  const input = document.getElementById("home-question");
+  const button = document.getElementById("home-check-question");
+  const status = document.getElementById("home-question-status");
+  if (!input || !button || !status) return;
+  const examples = [...document.querySelectorAll("[data-home-question]")];
+  const key = "mathcase.visitor.pending-question.v1";
+  try {
+    sessionStorage.setItem(key + ".test", "1");
+    sessionStorage.removeItem(key + ".test");
+  } catch {
+    status.textContent = "This browser cannot carry your question privately. Open the board and type it there.";
+    return;
+  }
+  button.disabled = false;
+  function openBoard() {
+    const rawQuestion = input.value;
+    const question = rawQuestion.trim();
+    if (!question || rawQuestion.length > 4000) {
+      status.textContent = "Enter a question of up to 4,000 characters.";
+      input.focus();
+      return;
+    }
+    try {
+      sessionStorage.setItem(key, question);
+    } catch {
+      status.textContent = "Your question could not be carried privately. It is still here; open the board and copy it there.";
+      return;
+    }
+    window.location.assign(new URL("visitor/#board", window.location.href).href);
+  }
+  button.addEventListener("click", openBoard);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      openBoard();
+    }
+  });
+  examples.forEach((example) => {
+    example.disabled = false;
+    example.addEventListener("click", () => {
+      input.value = example.dataset.homeQuestion;
+      openBoard();
+    });
+  });
+})();
+
 // Turns each result card's three stacked layers (in words, why, Lean) into
 // tabs. Without JavaScript every layer stays visible and the tab bar is hidden.
 (function () {
