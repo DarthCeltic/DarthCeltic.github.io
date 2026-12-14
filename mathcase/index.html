@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-private-question-page>
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ask a math question in plain words. MathCase gives an exact answer, shows the steps, and saves a receipt you can check again.">
   <meta name="theme-color" content="#0b1823">
@@ -29,8 +30,7 @@
   <script defer src="triangle-game.js?v=20261129-hero-check"></script>
   <script defer src="case-desk-launch.js?v=20261123-case-routing"></script>
   <script defer src="judge-guide-anchor.js?v=20261130-anchor-open"></script>
-  <script defer src="showcase.js?v=20261201-r2"></script>
-  <script defer src="/page-views.js"></script>
+  <script defer src="showcase.js?v=5f0916724184b4c3"></script>
 </head>
 <body class="home">
   <a class="home-skip" href="#exchange">Skip to MathCase</a>
@@ -45,14 +45,16 @@
         <p class="home-kicker">MathCase · Interactive math board</p>
         <h1 id="hero-heading">Check a math claim. <em>See why it holds.</em></h1>
         <p class="sc-lede">Ask a math question in plain words; MathCase gives you the answer and shows how it was worked out.</p>
-        <form class="sc-front-door" action="visitor/" method="get">
+        <div class="sc-front-door" role="group" aria-label="Ask MathCase">
           <label for="home-question">Your question</label>
           <div class="sc-front-door-row">
-            <input id="home-question" name="question" type="text" placeholder="Try “What is 2 + 2?”" autocomplete="off">
-            <button class="sc-button sc-button-primary" type="submit">Check this question <span aria-hidden="true">→</span></button>
+            <input id="home-question" type="text" placeholder="Try “What is 2 + 2?”" autocomplete="off" aria-describedby="home-question-status">
+            <button id="home-check-question" class="sc-button sc-button-primary" type="button" disabled>Check this question <span aria-hidden="true">→</span></button>
           </div>
-          <p class="sc-front-door-examples">Try: <a href="visitor/?question=Is%2091%20prime%3F#pipeline-entry">Is 91 prime?</a> · <a href="visitor/?question=What%20is%202%20%2B%202%3F#pipeline-entry">What is 2 + 2?</a> · <a href="visitor/?question=What%20is%2015%25%20of%2080%3F#pipeline-entry">What is 15% of 80?</a></p>
-        </form>
+          <p id="home-question-status" role="status">Your question stays in this browser, out of the page address.</p>
+          <p class="sc-front-door-examples">Try: <button type="button" data-home-question="What is 8 + 6?" disabled>What is 8 + 6?</button> · <button type="button" data-home-question="What is 25% of 40?" disabled>What is 25% of 40?</button></p>
+          <noscript><p>JavaScript is required to carry your question privately. <a href="visitor/#board">Open the board</a> or read a <a href="visitor/teacher-guide.html">worked classroom guide</a>.</p></noscript>
+        </div>
         <div class="sc-actions">
           <a class="sc-button sc-button-primary" href="visitor/#board">Try the board <span aria-hidden="true">→</span></a>
           <a class="sc-button" href="connect/">Add MathCase to your chat</a>

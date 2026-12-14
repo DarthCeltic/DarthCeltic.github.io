@@ -1,6 +1,10 @@
 (() => {
   "use strict";
 
+  // Question-entry pages do not load counters, even when opened from an old
+  // question-bearing address. Other pages keep their existing opt-in behavior.
+  if (document.documentElement?.hasAttribute("data-private-question-page")) return;
+
   // Pages opt in by loading this file. Local previews and copies on other hosts are never counted.
   if (location.origin !== "https://darthceltic.github.io") return;
 
