@@ -62,7 +62,7 @@ def private_requests(requests, question, legacy=False):
     assert not analytics, "Question-entry pages must not load analytics"
 
 
-def run(browser, width):
+def run(browser, width, screenshots=None):
     for action in ("click", "enter", "example"):
         context, requests = routed_context(browser, viewport={"width": width, "height": 850})
         page = context.new_page()
@@ -70,6 +70,11 @@ def run(browser, width):
         expect(page.locator("#home-check-question")).to_be_enabled()
         question = "What is 8 + 6?" if action == "example" else QUESTION
         page.locator("#home-question").fill(question)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        assert page.locator('a[href*="?question="]').count() == 0
+        if screenshots and action == "click":
+            screenshots.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(screenshots / f"home-{width}.png"))
         if action == "click":
             page.locator("#home-check-question").click()
         elif action == "enter":
@@ -147,12 +152,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--widths", default="320,375,390,1280")
     parser.add_argument("--channel", default="chrome")
+    parser.add_argument("--screenshots", type=Path)
     args = parser.parse_args()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=args.channel)
         try:
             for width in map(int, args.widths.split(",")):
-                run(browser, width)
+                run(browser, width, args.screenshots)
         finally:
             browser.close()
 

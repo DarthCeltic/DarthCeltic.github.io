@@ -9,6 +9,7 @@ test("question pages fail closed without script and suppress counters on the pub
   for (const file of ["mathcase/index.html", "mathcase/visitor/index.html"]) {
     const html = read(file);
     assert.match(html, /<html[^>]+data-private-question-page/);
+    assert.doesNotMatch(html, /src="\/page-views\.js(?:\?|\")/);
     assert.match(html, /<meta name="referrer" content="no-referrer">/);
     assert.ok(html.indexOf('name="referrer"') < html.indexOf('<link'));
     const scripts = [];
