@@ -39,6 +39,21 @@
     <h1>Why the square rule works for primes</h1>
     <p class="tool-lede">A worked answer for the <a href="lesson.html">divisibility lesson</a>. Ask learners to explain the example with four before introducing primes.</p>
 
+    <section class="lesson-example" id="test-an-idea" aria-labelledby="test-an-idea-title">
+      <h2 id="test-an-idea-title">Test an idea, change an assumption, try again</h2>
+      <p>There are ten classes. Each of two tutors can attend six. Is someone always there? Adding six and six counts a class twice when both tutors attend. Subtract the overlap once.</p>
+      <p>This counting rule is called the <a href="https://mathworld.wolfram.com/Inclusion-ExclusionPrinciple.html" rel="noreferrer">inclusion–exclusion principle</a>.</p>
+      <ol>
+        <li><strong>Write a specific case.</strong> One tutor attends classes 1 through 6; the other attends 5 through 10. Two classes overlap. Six plus six minus two is ten, so every class has a tutor.</li>
+        <li><strong>Try to break the idea.</strong> Keep the first tutor's schedule. Move the other to classes 2 through 7. Five classes overlap. Six plus six minus five is seven. Classes 8, 9 and 10 have nobody. The same attendance totals did not guarantee coverage.</li>
+        <li><strong>Check the arithmetic.</strong> On <a href="index.html#board">your board</a>, enter <code>What is 6 + 6 - 2?</code>, then change it to <code>Is 6 + 6 - 5 equal to 10?</code>. The answers are 10 and false: the second expression equals 7. The board checks those numbers. A person must check that the schedules really have the stated overlap.</li>
+        <li><strong>Try a changed case yourself.</strong> The second tutor now attends classes 3 through 8. Count the overlap before checking <code>What is 6 + 6 - 4?</code>. Eight classes have a tutor.</li>
+      </ol>
+      <p><strong>What is established?</strong> The second schedule is a counterexample to “always.” The two attendance totals alone leave coverage unknown. Three arithmetic checks do not prove a rule for every schedule.</p>
+      <p><strong>When can you reuse it?</strong> The same reasoning counts people in either of two clubs, provided each club counts each person once and you know how many belong to both. Reuse a saved result only for its recorded inputs, assumptions and limits. Change an input and check again; replaying an old receipt checks the old result. Three clubs need additional overlap terms.</p>
+      <p>Read the answer, steps and stated limits together. If MathCase cannot interpret or check your question, that is still unknown. See <a href="../coverage.html">the supported methods and their limits</a> before choosing a test.</p>
+    </section>
+
     <section class="lesson-example">
       <h2>Start with a rule that fails</h2>
       <p>Two squared is four. Four goes into four exactly once. Four does not go into two a whole number of times. So at n = 2 the rule fails.</p>
