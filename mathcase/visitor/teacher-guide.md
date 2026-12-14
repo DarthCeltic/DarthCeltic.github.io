@@ -6,6 +6,8 @@ This is the downloadable copy of the readable [teacher answer page](teacher-guid
 
 There are ten classes. Each of two tutors can attend six. Is someone always there? Adding six and six counts a class twice when both tutors attend. Subtract the overlap once.
 
+This counting rule is called the <a href="https://mathworld.wolfram.com/Inclusion-ExclusionPrinciple.html" rel="noreferrer">inclusion–exclusion principle</a>.
+
 1. **Write a specific case.** One tutor attends classes 1 through 6; the other attends 5 through 10. Two classes overlap. Six plus six minus two is ten, so every class has a tutor.
 2. **Try to break the idea.** Keep the first tutor's schedule. Move the other to classes 2 through 7. Five classes overlap. Six plus six minus five is seven. Classes 8, 9 and 10 have nobody. The same attendance totals did not guarantee coverage.
 3. **Check the arithmetic.** On [your board](index.html#board), enter `What is 6 + 6 - 2?`, then change it to `Is 6 + 6 - 5 equal to 10?`. The answers are 10 and false: the second expression equals 7. The board checks those numbers. A person must check that the schedules really have the stated overlap.
