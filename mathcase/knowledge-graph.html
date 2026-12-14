@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-no-analytics>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Search 4,262 saved Collatz theorem checks, read each result in plain language, and inspect its Lean source and receipt.">
   <meta name="theme-color" content="#0b1823">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; connect-src https://raw.githubusercontent.com https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="canonical" href="https://darthceltic.github.io/mathcase/knowledge-graph.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="MathCase | Search saved proof checks">
@@ -19,9 +19,8 @@
   <link rel="stylesheet" href="home.css?v=20261124-portfolio-nav">
   <link rel="stylesheet" href="case-index.css">
   <link rel="stylesheet" href="knowledge-graph.css">
-  <script defer src="knowledge-graph-core.js"></script>
-  <script defer src="knowledge-graph.js"></script>
-  <script defer src="/page-views.js"></script>
+  <script defer src="knowledge-graph-core.js?v=125084d2a487d4de"></script>
+  <script defer src="knowledge-graph.js?v=571e046fed3e2fce"></script>
 </head>
 <body>
   <a class="home-skip" href="#main">Skip to the proof library</a>
@@ -64,7 +63,9 @@
       <div class="library-actions">
         <button id="load-graph" class="library-button" type="button">Load 4,262 saved statements</button>
         <button id="open-example" class="library-button secondary" type="button" disabled>Open the example above</button>
+        <button id="download-graph" class="library-button secondary" type="button" disabled>Download public node-link JSON</button>
       </div>
+      <p>The download connects each public record to its recorded source and receipt row. It checks the file and statement digests first. These links do not establish mathematical equivalence, independent confirmation, novelty or whether one result applies to another problem. This page loads no analytics.</p>
       <p id="graph-status" class="library-status" role="status" aria-live="polite">The proof records are not loaded. No data is fetched until you choose the load button.</p>
       <details id="graph-connections" class="library-connections" hidden>
         <summary>How these records connect</summary>

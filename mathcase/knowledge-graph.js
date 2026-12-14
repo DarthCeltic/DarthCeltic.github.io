@@ -12,6 +12,7 @@
   };
   const loadButton = document.getElementById("load-graph");
   const exampleButton = document.getElementById("open-example");
+  const exportButton = document.getElementById("download-graph");
   const search = document.getElementById("graph-search");
   const status = document.getElementById("graph-status");
   const count = document.getElementById("graph-count");
@@ -27,6 +28,7 @@
   let records = [];
   let selected = null;
   let detailGeneration = 0;
+  let exportFiles = null;
 
   function setStatus(message, error = false) {
     status.textContent = message;
@@ -211,6 +213,8 @@
   }
 
   async function loadGraph() {
+    exportFiles = null;
+    exportButton.disabled = true;
     loadButton.disabled = true;
     loadButton.setAttribute("aria-busy", "true");
     setStatus("Fetching and checking the recorded public proof files…");
@@ -231,6 +235,8 @@
       const index = parseJSONL(indexBytes, "index.jsonl");
       records = parseJSONL(recordBytes, "records.jsonl");
       core.validateGraph(manifest, index, records, actualHashes);
+      exportFiles = { manifestBytes, indexBytes, recordBytes, manifestSidecar, recordsSidecar };
+      exportButton.disabled = false;
       search.disabled = false;
       exampleButton.disabled = false;
       loadButton.textContent = "Proof records loaded and checked";
@@ -248,6 +254,27 @@
   }
 
   loadButton.addEventListener("click", () => { loadGraph().catch((error) => setStatus(error.message, true)); });
+  exportButton.addEventListener("click", async () => {
+    if (!exportFiles) { setStatus("Load and verify the public records before exporting.", true); return; }
+    exportButton.disabled = true;
+    setStatus("Checking every recorded statement before preparing the public graph…");
+    try {
+      const files = exportFiles;
+      const graph = await core.exportNodeLink(files, sha256);
+      if (files !== exportFiles) throw new Error("The public snapshot changed while preparing the download. Try again.");
+      const blob = new Blob([JSON.stringify(graph, null, 2) + "\n"], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob), link = document.createElement("a");
+      link.href = url;
+      link.download = "mathcase-public-graph.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus("Public graph download requested: 4,262 records and recorded source/receipt links. No new proof, individual review, novelty or reuse certification was performed.");
+    } catch (error) {
+      setStatus(`${error.message} No graph was downloaded.`, true);
+    } finally {
+      exportButton.disabled = !exportFiles;
+    }
+  });
   exampleButton.addEventListener("click", () => {
     const sample = records.find((record) => {
       const parsed = core.parseCollatzStatement(record.lean_statement_exact);
