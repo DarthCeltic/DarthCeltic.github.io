@@ -63,6 +63,7 @@ function loadClaimReview() {
     return js.slice(from, to);
   };
   const code = [
+    pick("function draftNeedsCheck(", "function readCase("),
     pick("function validLeanName(", "function updateClaimReview("),
     "({ claimReviewView, claimReviewState, receiptSnapshot, sidebarGroups, sidebarChip, savedByEarlierVersion, earlierVersionNote })"
   ].join("\n");
