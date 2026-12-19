@@ -17,3 +17,11 @@ test("Pages workflow pins every third-party action to a full commit", () => {
     assert.match(action.slice(at + 1), /^[0-9a-f]{40}$/i, `action is not pinned: ${action}`);
   }
 });
+
+test("automatic publishing fetches the compatibility baseline", () => {
+  const workflow = fs.readFileSync(
+    path.join(__dirname, "../.github/workflows/mathcase-auto-publish.yml"),
+    "utf8",
+  );
+  assert.match(workflow, /git fetch --no-tags --depth=1 origin 6f88d748f6415205502ea1352a90dd431154a51b/);
+});
