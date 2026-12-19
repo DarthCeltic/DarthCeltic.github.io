@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: mathcase-pages-publish
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -43,23 +43,28 @@ jobs:
           git clone --filter=blob:none --no-checkout https://github.com/DarthCeltic/MathCase.git "$RUNNER_TEMP/mathcase-source"
           revision=$(git -C "$RUNNER_TEMP/mathcase-source" rev-parse origin/main)
           ready=false
-          for attempt in $(seq 1 75); do
+          for attempt in $(seq 1 9); do
             host=$(curl --fail --silent --show-error --max-time 10 https://mathcase-mcp.onrender.com/healthz || true)
             live=$(printf '%s' "$host" | python -c 'import json,sys; print(json.load(sys.stdin).get("commit", ""))' 2>/dev/null || true)
+            echo "Readiness attempt $attempt: expected=$revision live=${live:-unavailable}"
             if [ "$live" = "$revision" ]; then
               tests=$(gh api "repos/DarthCeltic/MathCase/actions/workflows/tests.yml/runs?head_sha=$revision&event=push&per_page=5" --jq '.workflow_runs[0].conclusion // "pending"')
-              verify=$(gh api "repos/DarthCeltic/MathCase/actions/workflows/verify-host.yml/runs?head_sha=$revision&event=workflow_run&per_page=5" --jq '.workflow_runs[0].conclusion // "pending"')
-              if [ "$tests" = success ] && [ "$verify" = success ]; then ready=true; break; fi
-              if [ "$tests" = failure ] || [ "$verify" = failure ]; then
+              verify=$(gh api "repos/DarthCeltic/MathCase/actions/workflows/verify-host.yml/runs?head_sha=$revision&event=workflow_run&per_page=100" | python -B scripts/pages_readiness.py --select-run "$revision")
+              echo "Source tests=$tests host verification=$verify"
+              state=$(python -B scripts/pages_readiness.py "$revision" "$live" "$tests" "$verify")
+              if [ "$state" = ready ]; then ready=true; break; fi
+              if [ "$state" = failed ]; then
                 echo "Source tests or hosted verification failed for $revision" >&2
                 exit 1
               fi
             fi
-            sleep 20
+            if [ "$attempt" -lt 9 ]; then sleep 20; fi
           done
           if [ "$ready" != true ]; then
-            echo "Render and its verification have not cleared public main $revision" >&2
-            exit 1
+            echo "::notice::Publishing deferred until Render and verification clear $revision; the next scheduled run will retry."
+            echo "Publishing deferred for $revision because the hosted revision or verification is not ready." >> "$GITHUB_STEP_SUMMARY"
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
