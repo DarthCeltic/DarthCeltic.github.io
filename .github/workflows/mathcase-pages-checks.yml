@@ -46,5 +46,7 @@ jobs:
         run: python -B tests/public_reading.py
       - name: Run MathCase Lean helper safety checks
         run: python -B tests/lean_helper_test.py
+      - name: Check Pages publication readiness
+        run: python -I -B -m unittest discover -s tests -p test_pages_readiness.py
       - name: Run MathCase JavaScript checks
         run: node --test tests/*.cjs
