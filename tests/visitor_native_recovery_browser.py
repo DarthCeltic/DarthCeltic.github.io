@@ -25,7 +25,7 @@ def run(browser, origin):
     page.locator("#pipeline-run").click()
     expect(headline).to_have_text("16 + 27 = 43", timeout=120000)
     diagnostics = page.evaluate("window.MathCasePyodide.diagnostics()")
-    assert diagnostics["sourceRevision"] == "0bc8b244030606328a8fdb744dfb2416a4c39627"
+    assert diagnostics["sourceRevision"] == "cc3756695d1917f23f2cecb5637ed04d67063dad"
     assert diagnostics["execution"] == "web-worker" and diagnostics["status"] == "READY"
     first = page.evaluate("window.__MATHCASE_LAST_PIPELINE.nativeReceipt.receipt_sha256")
     assert page.evaluate("window.__MATHCASE_LAST_PIPELINE.nativeReceipt.left") == "43"
