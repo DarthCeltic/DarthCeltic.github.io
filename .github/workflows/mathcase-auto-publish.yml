@@ -49,7 +49,7 @@ jobs:
             echo "Readiness attempt $attempt: expected=$revision live=${live:-unavailable}"
             if [ "$live" = "$revision" ]; then
               tests=$(gh api "repos/DarthCeltic/MathCase/actions/workflows/tests.yml/runs?head_sha=$revision&event=push&per_page=5" --jq '.workflow_runs[0].conclusion // "pending"')
-              verify=$(gh api "repos/DarthCeltic/MathCase/actions/workflows/verify-host.yml/runs?head_sha=$revision&event=workflow_run&per_page=5" --jq '.workflow_runs[0].conclusion // "pending"')
+              verify=$(gh api "repos/DarthCeltic/MathCase/actions/workflows/verify-host.yml/runs?head_sha=$revision&event=workflow_run&per_page=100" | python -B scripts/pages_readiness.py --select-run "$revision")
               echo "Source tests=$tests host verification=$verify"
               state=$(python -B scripts/pages_readiness.py "$revision" "$live" "$tests" "$verify")
               if [ "$state" = ready ]; then ready=true; break; fi
