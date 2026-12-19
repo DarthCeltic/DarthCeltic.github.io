@@ -288,6 +288,11 @@ def source_pin_outputs(repo: Path, revision: str) -> tuple[dict, dict[Path, str]
             text=True, encoding="utf-8",
         ))
     payload.update(source_revision=revision, engine_source="mathcase/connect/coverage.py")
+    manifest = json.loads(run_git(repo, "show", f"{revision}:deploy/mcp-bundle/manifest.json").decode("utf-8"))
+    version = str(manifest["version"])
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError("source manifest has no plain version number")
+    payload["bundle_version"] = version
     outputs = {MAP_PATH: json.dumps(payload, ensure_ascii=False, indent=2) + "\n"}
     visitor = ROOT / "mathcase" / "visitor"
     engine_path = visitor / "pyodide-engine.js"

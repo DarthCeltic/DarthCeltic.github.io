@@ -134,6 +134,13 @@ test('search opens matching groups and keeps featured-only matches visible', () 
   assert.doesNotMatch(nodes.get('results-groups').innerHTML, /No records match that search/);
 });
 
+test('topic group counts add up to the headline record total', () => {
+  const nodes = runResultsScript();
+  const counts = [...nodes.get('results-groups').innerHTML.matchAll(/class="result-count">(\d+) records?/g)].map((match) => Number(match[1]));
+  assert.equal(counts.length, 6);
+  assert.equal(counts.reduce((sum, value) => sum + value, 0), 65);
+});
+
 test('Ramsey aliases, punctuation and package names find both R(6,6) evidence paths', () => {
   const nodes = runResultsScript();
   const search = nodes.get('results-search');

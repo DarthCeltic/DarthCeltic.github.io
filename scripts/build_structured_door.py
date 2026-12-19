@@ -91,7 +91,9 @@ def render(payload: dict) -> str:
     return (
         f"{START}\n"
         f"<p class=\"structured-door-pin\"><strong>From MathCase source:</strong> "
-        f"<a href=\"https://github.com/DarthCeltic/MathCase/commit/{html.escape(str(payload['source_revision']))}\"><code>{html.escape(str(payload['source_revision'])[:8])}</code></a></p>\n"
+        f"<a href=\"https://github.com/DarthCeltic/MathCase/commit/{html.escape(str(payload['source_revision']))}\"><code>{html.escape(str(payload['source_revision'])[:8])}</code></a>"
+        + (f" · version in that source: <code>{html.escape(str(payload['bundle_version']))}</code>" if payload.get("bundle_version") else "")
+        + "</p>\n"
         "<div class=\"structured-door-table\">"
         + "".join(rows)
         + "</div>\n"

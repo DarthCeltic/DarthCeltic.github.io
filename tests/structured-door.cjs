@@ -59,6 +59,7 @@ test("structured connect door is generated from the pinned coverage map", () => 
   assert.match(output, /PASS_STRUCTURED_DOOR/);
   assert.match(page, /id="structured-door-title"/);
   assert.match(page, new RegExp(map.source_revision.slice(0, 8)));
+  if (map.bundle_version) assert.ok(page.includes(`version in that source: <code>${map.bundle_version}</code>`), "connect page shows the source version");
   for (const state of ["answers", "checked_structured_not_plain", "recognised_not_yet_checkable", "not_yet"]) {
     assert.doesNotMatch(page, new RegExp(`>${state}<`), `internal state ${state} is visible`);
   }
