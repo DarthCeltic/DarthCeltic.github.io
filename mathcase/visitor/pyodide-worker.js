@@ -19,7 +19,7 @@ const SOURCE_FILES = [
   "mathcase/connect/guided_loop.py", "mathcase/connect/http_diagnostics.py",
   "mathcase/connect/integer_factors.py", "mathcase/connect/integer_parity.py",
   "mathcase/connect/ising_recount.py", "mathcase/connect/kit_order.py",
-  "mathcase/connect/lean_revision.py", "mathcase/connect/linear_smt.py",
+  "mathcase/connect/linear_smt.py",
   "mathcase/connect/linear_systems.py", "mathcase/connect/matrices.py",
   "mathcase/connect/mcp_http.py", "mathcase/connect/mcp_server.py",
   "mathcase/connect/midpoint.py", "mathcase/connect/modular_descent.py",

@@ -1,0 +1,105 @@
+name: Publish MathCase Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mathcase-pages-publish
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      publish: ${{ steps.source.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '20'
+      - name: Resolve public source and wait for the hosted revision
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/DarthCeltic/MathCase.git "$RUNNER_TEMP/mathcase-source"
+          revision=$(git -C "$RUNNER_TEMP/mathcase-source" rev-parse origin/main)
+          ready=false
+          for attempt in $(seq 1 75); do
+            host=$(curl --fail --silent --show-error --max-time 10 https://mathcase-mcp.onrender.com/healthz || true)
+            live=$(printf '%s' "$host" | python -c 'import json,sys; print(json.load(sys.stdin).get("commit", ""))' 2>/dev/null || true)
+            if [ "$live" = "$revision" ]; then
+              tests=$(gh api "repos/DarthCeltic/MathCase/actions/workflows/tests.yml/runs?head_sha=$revision&event=push&per_page=5" --jq '.workflow_runs[0].conclusion // "pending"')
+              verify=$(gh api "repos/DarthCeltic/MathCase/actions/workflows/verify-host.yml/runs?head_sha=$revision&event=workflow_run&per_page=5" --jq '.workflow_runs[0].conclusion // "pending"')
+              if [ "$tests" = success ] && [ "$verify" = success ]; then ready=true; break; fi
+              if [ "$tests" = failure ] || [ "$verify" = failure ]; then
+                echo "Source tests or hosted verification failed for $revision" >&2
+                exit 1
+              fi
+            fi
+            sleep 20
+          done
+          if [ "$ready" != true ]; then
+            echo "Render and its verification have not cleared public main $revision" >&2
+            exit 1
+          fi
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            board=$(curl --fail --silent --show-error --max-time 20 'https://darthceltic.github.io/mathcase/visitor/pyodide-engine.js' || true)
+            if [[ "$board" == *"const SOURCE_REVISION = \"$revision\";"* ]]; then
+              echo 'publish=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
+      - name: Generate and check the pinned board
+        if: steps.source.outputs.publish == 'true'
+        env:
+          SOURCE_REVISION: ${{ steps.source.outputs.revision }}
+        run: |
+          set -eu
+          python -B scripts/sync_mathcase_site.py --source-repo "$RUNNER_TEMP/mathcase-source" --source-revision "$SOURCE_REVISION"
+          python -B scripts/build_coverage_page.py --check
+          python -B scripts/build_structured_door.py --check
+          python -B scripts/generate_fraction_receipt_links.py --check
+          python -B tests/coverage_map_test.py
+          python -B tests/public_reading.py
+          python -B tests/lean_helper_test.py
+          node test-why-trust.cjs
+          node --test tests/*.cjs
+      - name: Upload checked Pages artifact
+        if: steps.source.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: .
+
+  deploy:
+    if: needs.build.outputs.publish == 'true'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy checked Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

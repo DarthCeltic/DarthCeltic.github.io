@@ -42,7 +42,7 @@ def run(browser, origin, width, height, evidence=None):
     assert len({item["receipt_sha256"] for item in results}) == 3
     diagnostics = page.evaluate("window.MathCasePyodide.diagnostics()")
     assert diagnostics["status"] == "READY" and diagnostics["execution"] == "web-worker"
-    assert diagnostics["sourceRevision"] == "0bc8b244030606328a8fdb744dfb2416a4c39627"
+    assert diagnostics["sourceRevision"] == "cc3756695d1917f23f2cecb5637ed04d67063dad"
     assert not errors, errors
     if evidence:
         page.screenshot(path=str(evidence.parent / f"consecutive-{width}.png"), full_page=True)

@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from fraction_share_browser import site
 
-REVISION = "0bc8b244030606328a8fdb744dfb2416a4c39627"
+REVISION = "cc3756695d1917f23f2cecb5637ed04d67063dad"
 PREFIX = "mathcase.visitor.v1.case."
 
 

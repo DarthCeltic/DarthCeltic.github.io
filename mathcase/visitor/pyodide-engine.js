@@ -7,10 +7,10 @@
 window.MathCasePyodide = (() => {
   const PYODIDE_VERSION = "0.26.2";
   const LOAD_TIMEOUT_MS = 45_000;
-  const SOURCE_REVISION = "0bc8b244030606328a8fdb744dfb2416a4c39627";
+  const SOURCE_REVISION = "cc3756695d1917f23f2cecb5637ed04d67063dad";
   const SOURCE_ROOT = `https://raw.githubusercontent.com/DarthCeltic/MathCase/${SOURCE_REVISION}`;
   const WORKER_URL = new URL("pyodide-worker.js", document.baseURI).href;
-  const WORKER_EXPECTED_SHA256 = "2acdf2f0dd6ce12c5949ffc3924129e812d7b69cb3eed8ec12d891d664f29434";
+  const WORKER_EXPECTED_SHA256 = "9e4fe86766ad234fdd39dda1b13e7ebcadcc0e1458d028d7e605495f3c26c191";
   const SOURCE_FILES = [
     "mathcase/__init__.py", "mathcase/case.py", "mathcase/connect/__init__.py",
     "mathcase/connect/algebra.py", "mathcase/connect/calculus_structured.py",
@@ -25,7 +25,7 @@ window.MathCasePyodide = (() => {
     "mathcase/connect/guided_loop.py", "mathcase/connect/http_diagnostics.py",
     "mathcase/connect/integer_factors.py", "mathcase/connect/integer_parity.py",
     "mathcase/connect/ising_recount.py", "mathcase/connect/kit_order.py",
-    "mathcase/connect/lean_revision.py", "mathcase/connect/linear_smt.py",
+    "mathcase/connect/linear_smt.py",
     "mathcase/connect/linear_systems.py", "mathcase/connect/matrices.py",
     "mathcase/connect/mcp_http.py", "mathcase/connect/mcp_server.py",
     "mathcase/connect/midpoint.py", "mathcase/connect/modular_descent.py",
