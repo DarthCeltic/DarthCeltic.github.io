@@ -156,7 +156,10 @@
     for (const [topicId, label] of topicOrder) {
       const group = matches.filter((record) => record.topic === topicId);
       if (!group.length) continue;
-      fragments.push(`<details class="result-group"${filtersActive ? " open" : ""}><summary><span>${escapeHtml(label)}</span><span class="result-count">${recordCount(group.length)}</span></summary><div class="result-grid">${cardsHtml(group)}</div></details>`);
+      // Featured records are shown above the groups; count them here so the groups add up to the headline total.
+      const featuredAbove = allMatches.filter((record) => record.topic === topicId && featuredIds.has(record.id)).length;
+      const countLabel = recordCount(group.length + featuredAbove) + (featuredAbove ? ` · ${featuredAbove} featured above` : "");
+      fragments.push(`<details class="result-group"${filtersActive ? " open" : ""}><summary><span>${escapeHtml(label)}</span><span class="result-count">${countLabel}</span></summary><div class="result-grid">${cardsHtml(group)}</div></details>`);
     }
     if (fragments.length) host.innerHTML = fragments.join("");
     else if (allMatches.length && allMatches.every((record) => featuredIds.has(record.id))) host.innerHTML = `<p class="results-empty">The matching featured result is shown above.</p>`;
