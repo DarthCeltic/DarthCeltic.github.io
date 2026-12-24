@@ -669,6 +669,25 @@ function restsOn(run) {
   return run?.nativeReceipt?.evidence?.rests_on ?? run?.formalization?.native_receipt?.evidence?.rests_on ?? null;
 }
 
+// The line under an answer with a receipt. It says no more than MathCase checked: a verdict
+// that rests on a cited result or an assumption says so, and so does a value not listed above.
+const restsOnCaveats = {
+  checked: "",
+  cited: ", resting on a cited result named in the answer. MathCase did not check that result itself",
+  assumed: ", resting on the assumption stated in the answer",
+  unknown: ", resting on something this board does not recognise. MathCase did not check that"
+};
+
+function restsOnBasis(run) {
+  const rests = restsOn(run);
+  if (rests === null) return "checked";
+  return Object.hasOwn(restsOnStates, rests) ? restsOnStates[rests] : "unknown";
+}
+
+function checkedLine(run) {
+  return `Checked: ${window.MathCasePipeline.checkerLabel(run.checkedBy)}${restsOnCaveats[restsOnBasis(run)]}. Not checked: a Lean kernel proof for this statement yet.`;
+}
+
 // An exact checker answered the question as typed and no Lean statement is kept in the case.
 // (A checker's answer may still carry a candidate statement, as the motion answer does; only
 // the case's own statement decides whether Lean is involved.)
@@ -1006,7 +1025,7 @@ function renderPipeline(state) {
   elements["pipeline-answer-headline"].textContent = answerHeadline;
   if (elements["pipeline-answer-note"]) {
     const answerNote = hasReceipt
-      ? `Checked: ${window.MathCasePipeline.checkerLabel(state.checkedBy)}. Not checked: a Lean kernel proof for this statement yet.`
+      ? checkedLine(state)
       : state.status === "ENGINE_UNAVAILABLE"
         ? "Nothing was checked because the browser engine is unavailable."
         : unmatchedQuestion
@@ -1058,7 +1077,8 @@ function renderPipeline(state) {
     const engine = state.browserEngine ? (() => {
       const status = String(state.browserEngine.status || "").toUpperCase();
       if (hasReceipt && Number.isFinite(state.browserEngine.check_ms)) {
-        return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} checked this claim in ${state.browserEngine.check_ms} ms after load.`;
+        const did = restsOnBasis(state) === "checked" ? "checked this claim" : "ran this calculation";
+        return ` Browser Python ${state.browserEngine.pyodide_version || "engine"} ${did} in ${state.browserEngine.check_ms} ms after load.`;
       }
       if (status === "LOADING") return " Browser Python is loading; the first check takes a few seconds.";
       if (status === "FAILED" || status === "NOT_LOADED") return " Browser Python is unavailable; nothing was checked.";
