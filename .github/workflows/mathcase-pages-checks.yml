@@ -48,5 +48,7 @@ jobs:
         run: python -B tests/lean_helper_test.py
       - name: Check Pages publication readiness
         run: python -I -B -m unittest discover -s tests -p test_pages_readiness.py
+      - name: Check the board publish step
+        run: python -B -m unittest discover -s tests -p test_sync_mathcase_site.py
       - name: Run MathCase JavaScript checks
         run: node --test tests/*.cjs

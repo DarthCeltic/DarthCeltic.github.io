@@ -73,7 +73,10 @@ function renderHarness() {
     source.indexOf("function readCase(value)"));
   const replay = source.slice(source.indexOf("function pipelineRunKey(id, run)"),
     source.indexOf("async function replayNativeReceipt"));
-  vm.runInNewContext(`${helpers}\n${draft}\n${replay}\n${source.slice(start, end)}\nthis.renderPipeline = renderPipeline;`, context);
+  // What an answer rests on, and the line the answer card builds from it.
+  const basis = source.slice(source.indexOf("const restsOnStates = {"),
+    source.indexOf("function checkedWithoutLeanStatement"));
+  vm.runInNewContext(`${basis}\n${helpers}\n${draft}\n${replay}\n${source.slice(start, end)}\nthis.renderPipeline = renderPipeline;`, context);
   return { context, elements };
 }
 
@@ -115,6 +118,51 @@ test("workbench renderPipeline handles checked and declined states without throw
   assert.equal(elements["pipeline-answer-help"].textContent, "");
   assert.equal(elements["pipeline-answer-help"].hidden, true);
   assert.notEqual(elements["pipeline-breakdown"].textContent, "");
+});
+
+test("the timed line says checked only for what MathCase checked itself", () => {
+  const plainNote = "Checked: exact computation. Not checked: a Lean kernel proof for this statement yet.";
+  const results = [
+    [null, true],
+    ["exact computation", true],
+    ["proved theorem", false],
+    ["certified Riemann proof", false],
+    ["Riemann hypothesis, proof reported by others", false],
+    ["generalized Riemann hypothesis, proof reported by others", false],
+    ["stated assumption", false],
+    ["a value this board has never seen", false],
+  ].map(([rests, plain]) => {
+    const { context, elements } = renderHarness();
+    context.renderPipeline({
+      claim: "Is 7 prime?",
+      status: "NATIVE_CHECKED",
+      deterministicVerdict: "NATIVE_CHECKED",
+      nativeReceipt: {
+        schema: "mathcase-bounded-concrete-math-v1",
+        receipt_sha256: "d".repeat(64),
+        evidence: rests === null ? {} : { rests_on: rests },
+      },
+      checkedBy: "exact computation",
+      answer: { headline: "Checked answer", rows: [] },
+      questions: [],
+      breakdown: ["Checked the saved result"],
+      problemCategory: "Arithmetic",
+      browserEngine: { status: "READY", check_ms: 2 },
+    });
+    return {
+      rests,
+      plain,
+      caveated: elements["pipeline-answer-note"].textContent !== plainNote,
+      line: elements["pipeline-case-meta"].textContent,
+    };
+  });
+  // A board from before the distinction adds no caveat anywhere and says "checked" throughout.
+  // One that adds any caveat must add it to every result MathCase did not check by itself.
+  const distinguishes = results.some((result) => result.caveated);
+  for (const { rests, plain, caveated, line } of results) {
+    assert.equal(caveated, distinguishes && !plain, `answer line for ${rests}`);
+    assert.match(line, caveated ? /ran this calculation in 2 ms/ : /checked this claim in 2 ms/, `timed line for ${rests}`);
+  }
 });
 
 test("checked note uses plain visitor wording for checker names", () => {

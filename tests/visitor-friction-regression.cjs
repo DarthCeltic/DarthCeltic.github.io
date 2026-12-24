@@ -98,7 +98,7 @@ test("the browser engine can retry a failed load without a page reload", () => {
   assert.match(pyodideJS, /state\.status === "FAILED"[\s\S]*resetAfterFailure\(\)/);
   assert.match(pyodideJS, /function resetAfterFailure\(\)[\s\S]*state\.status = "NOT_LOADED"/);
   assert.match(pyodideJS, /state\.errorCode = ""[\s\S]*firstCheck = true/);
-  assert.match(workbenchJS, /checked this claim in \$\{state\.browserEngine\.check_ms\} ms/);
+  // The wording of the timed line is run, not matched, in workbench-render-regression.cjs.
   assert.match(workbenchJS, /first check takes a few seconds/);
   assert.match(workbenchJS, /is unavailable; nothing was checked/);
   assert.match(workbenchJS, /loaded; no receipt was produced/);
