@@ -8,7 +8,15 @@
 
 ## MathCase updates
 
-Edit public MathCase pages and their assets in `mathcase/`. The [visitor sync script](scripts/sync_mathcase_visitor.py) copies the approved workbench from a pinned public MathCase commit into `mathcase/visitor/`.
+Edit public MathCase pages and their assets in `mathcase/`, except `mathcase/visitor/`. The board's source is `visitor/` in the [MathCase repository](https://github.com/DarthCeltic/MathCase); change it there.
+
+The publish step, [`scripts/sync_mathcase_site.py`](scripts/sync_mathcase_site.py), copies the files that the source's `visitor/SERVED-ASSETS.json` lists as served, from the public main commit being published. They replace `mathcase/visitor/`, so any other file there is left out. It then sets the engine's source revision, the worker hash and the cache labels, and publishes that tree without committing it.
+
+The committed `mathcase/visitor/` holds a copy of the served board files for local preview and pull request checks, with its own committed engine revision. It can be older than the published board. To refresh it from a public MathCase clone:
+
+    python -B scripts/sync_mathcase_site.py --source-repo PATH_TO_MATHCASE --source-revision FULL_COMMIT --copy-only
+
+[`sync_mathcase_visitor.py`](scripts/sync_mathcase_visitor.py) supplies the Git checks for this step. Do not run it on its own: it copies unfilled cache labels.
 
 Older page URLs redirect to the corresponding MathCase page, including the query and fragment. The root portfolio also forwards bookmarked MathCase case IDs and section anchors. Existing direct evidence and asset URLs remain at their original paths for compatibility. Add new evidence under `mathcase/evidence/`.
 

@@ -16,6 +16,12 @@ def readiness(revision, live, tests, verification):
     return "waiting"
 
 
+def already_published(engine, live_site_commit, revision, site_commit):
+    """A scheduled run may skip only when the source and site revisions are both live."""
+    return (f'const SOURCE_REVISION = "{revision}";' in engine
+            and live_site_commit.strip() == site_commit)
+
+
 def latest_verification(runs, revision):
     """Ignore skipped workflow runs while retaining the latest real outcome."""
     for run in runs:
@@ -29,5 +35,7 @@ def latest_verification(runs, revision):
 if __name__ == "__main__":
     if sys.argv[1] == "--select-run":
         print(latest_verification(json.load(sys.stdin)["workflow_runs"], sys.argv[2]))
+    elif sys.argv[1] == "--published":
+        print("yes" if already_published(sys.stdin.read(), sys.argv[4], sys.argv[2], sys.argv[3]) else "no")
     else:
         print(readiness(*sys.argv[1:]))

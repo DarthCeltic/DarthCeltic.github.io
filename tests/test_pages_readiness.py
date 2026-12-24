@@ -30,3 +30,11 @@ class PagesReadinessTests(unittest.TestCase):
         self.assertEqual(module.latest_verification([run(None), run("success")], "abc"), "pending")
         self.assertEqual(module.latest_verification([run("skipped"), run("success", head_sha="other"),
                                                        run("success", head_branch="topic")], "abc"), "pending")
+
+    def test_a_scheduled_run_skips_only_when_both_revisions_are_live(self):
+        engine = 'const SOURCE_REVISION = "abc";'
+        self.assertTrue(module.already_published(engine, "site1\n", "abc", "site1"))
+        # A merged site change must publish even though the source pin is unchanged.
+        self.assertFalse(module.already_published(engine, "site0", "abc", "site1"))
+        self.assertFalse(module.already_published(engine, "", "abc", "site1"))
+        self.assertFalse(module.already_published('const SOURCE_REVISION = "old";', "site1", "abc", "site1"))

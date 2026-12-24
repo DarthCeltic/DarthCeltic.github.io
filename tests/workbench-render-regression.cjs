@@ -73,7 +73,10 @@ function renderHarness() {
     source.indexOf("function readCase(value)"));
   const replay = source.slice(source.indexOf("function pipelineRunKey(id, run)"),
     source.indexOf("async function replayNativeReceipt"));
-  vm.runInNewContext(`${helpers}\n${draft}\n${replay}\n${source.slice(start, end)}\nthis.renderPipeline = renderPipeline;`, context);
+  // What an answer rests on, and the line the answer card builds from it.
+  const basis = source.slice(source.indexOf("const restsOnStates = {"),
+    source.indexOf("function checkedWithoutLeanStatement"));
+  vm.runInNewContext(`${basis}\n${helpers}\n${draft}\n${replay}\n${source.slice(start, end)}\nthis.renderPipeline = renderPipeline;`, context);
   return { context, elements };
 }
 

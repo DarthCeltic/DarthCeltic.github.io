@@ -267,8 +267,41 @@ def render_home(page: str, payload: dict) -> str:
     return before + _render_coverage_pitch(payload) + after
 
 
+def board_pin_outputs(revision: str) -> dict[Path, str]:
+    """Pin the board files in this tree to a source revision: engine literals and cache labels."""
+    outputs: dict[Path, str] = {}
+    visitor = ROOT / "mathcase" / "visitor"
+    engine_path = visitor / "pyodide-engine.js"
+    engine = engine_path.read_text(encoding="utf-8")
+    engine, count = re.subn(r'(const SOURCE_REVISION = ")[0-9a-f]{40}(";)', rf'\g<1>{revision}\2', engine)
+    if count != 1:
+        raise ValueError("browser engine must have exactly one source revision")
+    worker_digest = hashlib.sha256((visitor / "pyodide-worker.js").read_text(encoding="utf-8").encode()).hexdigest()
+    engine, count = re.subn(r'(const WORKER_EXPECTED_SHA256 = ")[0-9a-f]{64}(";)', rf'\g<1>{worker_digest}\2', engine)
+    if count != 1:
+        raise ValueError("browser engine must have exactly one worker digest")
+    outputs[engine_path] = engine
+    board_path = visitor / "index.html"
+
+    def cache_label(match: re.Match[str]) -> str:
+        asset = (visitor / match[1]).resolve()
+        if not asset.is_relative_to(ROOT.resolve()):
+            raise ValueError("board cache asset is outside the site")
+        content = outputs.get(asset)
+        if content is None:
+            content = asset.read_text(encoding="utf-8")
+        digest = hashlib.sha256(content.encode()).hexdigest()[:16]
+        return f'{match[1]}?v={revision}-{digest}'
+
+    board, count = re.subn(r'([^"\s]+)\?v=(?:@STAMP|[0-9a-f]{40}-[0-9a-f]{7,64})', cache_label, board_path.read_text(encoding="utf-8"))
+    if count != 7:
+        raise ValueError("board must have exactly seven source-bound cache labels")
+    outputs[board_path] = board
+    return outputs
+
+
 def source_pin_outputs(repo: Path, revision: str) -> tuple[dict, dict[Path, str]]:
-    """Read one public Git revision; preserve the site's own visitor implementation."""
+    """Read one public Git revision; pin the board files already in this tree."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from sync_mathcase_visitor import normalized_origin, run_git, verify_commit
 
@@ -294,33 +327,7 @@ def source_pin_outputs(repo: Path, revision: str) -> tuple[dict, dict[Path, str]
         raise ValueError("source manifest has no plain version number")
     payload["bundle_version"] = version
     outputs = {MAP_PATH: json.dumps(payload, ensure_ascii=False, indent=2) + "\n"}
-    visitor = ROOT / "mathcase" / "visitor"
-    engine_path = visitor / "pyodide-engine.js"
-    engine = engine_path.read_text(encoding="utf-8")
-    engine, count = re.subn(r'(const SOURCE_REVISION = ")[0-9a-f]{40}(";)', rf'\g<1>{revision}\2', engine)
-    if count != 1:
-        raise ValueError("browser engine must have exactly one source revision")
-    worker_digest = hashlib.sha256((visitor / "pyodide-worker.js").read_text(encoding="utf-8").encode()).hexdigest()
-    engine, count = re.subn(r'(const WORKER_EXPECTED_SHA256 = ")[0-9a-f]{64}(";)', rf'\g<1>{worker_digest}\2', engine)
-    if count != 1:
-        raise ValueError("browser engine must have exactly one worker digest")
-    outputs[engine_path] = engine
-    board_path = visitor / "index.html"
-
-    def cache_label(match: re.Match[str]) -> str:
-        asset = (visitor / match[1]).resolve()
-        if not asset.is_relative_to(ROOT.resolve()):
-            raise ValueError("board cache asset is outside the site")
-        content = outputs.get(asset)
-        if content is None:
-            content = asset.read_text(encoding="utf-8")
-        digest = hashlib.sha256(content.encode()).hexdigest()[:16]
-        return f'{match[1]}?v={revision}-{digest}'
-
-    board, count = re.subn(r'([^"\s]+)\?v=[0-9a-f]{40}-[0-9a-f]{7,64}', cache_label, board_path.read_text(encoding="utf-8"))
-    if count != 7:
-        raise ValueError("board must have exactly seven source-bound cache labels")
-    outputs[board_path] = board
+    outputs.update(board_pin_outputs(revision))
     import build_structured_door
     connect = ROOT / "mathcase" / "connect" / "index.html"
     outputs[connect] = build_structured_door.update(connect.read_text(encoding="utf-8"), build_structured_door.render(payload))

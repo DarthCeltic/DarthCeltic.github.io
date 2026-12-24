@@ -69,7 +69,9 @@ jobs:
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
             board=$(curl --fail --silent --show-error --max-time 20 'https://darthceltic.github.io/mathcase/visitor/pyodide-engine.js' || true)
-            if [[ "$board" == *"const SOURCE_REVISION = \"$revision\";"* ]]; then
+            site=$(curl --fail --silent --show-error --max-time 20 'https://darthceltic.github.io/published-site-commit.txt' || true)
+            published=$(printf '%s' "$board" | python -B scripts/pages_readiness.py --published "$revision" "$GITHUB_SHA" "$site")
+            if [ "$published" = yes ]; then
               echo 'publish=false' >> "$GITHUB_OUTPUT"
               exit 0
             fi
@@ -90,6 +92,7 @@ jobs:
           python -B tests/lean_helper_test.py
           node test-why-trust.cjs
           node --test tests/*.cjs
+          printf '%s\n' "$GITHUB_SHA" > published-site-commit.txt
       - name: Upload checked Pages artifact
         if: steps.source.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
