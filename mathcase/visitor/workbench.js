@@ -654,11 +654,13 @@ function answeredByExactArithmetic(item) {
 }
 
 // What an exact-checked answer rests on: the engine writes it into the receipt's evidence
-// (number_theory.py: "exact computation", "proved theorem", "certified Riemann proof",
-// "stated assumption"). Answers from the simpler checkers carry no such field.
+// (number_theory.py: "exact computation", "proved theorem", the two "proof reported by
+// others" values, "stated assumption"; older receipts say "certified Riemann proof"). Answers from the simpler checkers carry no such field.
 const restsOnStates = {
   "exact computation": "checked",
   "proved theorem": "cited",
+  "Riemann hypothesis, proof reported by others": "cited",
+  "generalized Riemann hypothesis, proof reported by others": "cited",
   "certified Riemann proof": "cited",
   "stated assumption": "assumed"
 };
@@ -1183,6 +1185,8 @@ function renderCompactBoard(state) {
       if (steps.length) panel.insertBefore(list, elements["pipeline-explanation-controls"]);
       else details.appendChild(list);
     }
+    // Offer "See steps" only when there is checked working to show.
+    if (elements["pipeline-show-steps"]) elements["pipeline-show-steps"].hidden = !steps.length;
     if (elements["pipeline-missing-working"]) {
       elements["pipeline-missing-working"].hidden = Boolean(steps.length) || !state;
       elements["pipeline-missing-working"].textContent = state?.nativeReceipt
