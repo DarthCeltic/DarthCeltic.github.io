@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Test a changed assumption with your own numbers or sets. Find a counterexample and see which part of the argument survives.">
+  <meta name="theme-color" content="#101e23">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>MathCase | Can you break the proof?</title>
+  <link rel="canonical" href="https://darthceltic.github.io/mathcase/repair/">
+  <link rel="icon" href="../assets/mathcase-branding-kit/favicon.ico">
+  <link rel="stylesheet" href="repair.css">
+  <script defer src="repair.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to the exercise</a>
+  <header>
+    <a class="brand" href="../"><img src="../assets/mathcase-branding-kit/mathcase-icon-128.png" width="38" height="38" alt="">MathCase</a>
+    <nav><a href="../visitor/#board">Your board</a><a href="../connect/">Connect</a></nav>
+  </header>
+  <main id="main">
+    <h1>Can you break the proof?</h1>
+    <p class="lead">One assumption changed. Make the new assumptions true and the conclusion false.</p>
+    <noscript>Enable JavaScript to check your examples. The worked proof below is available without it.</noscript>
+    <div id="activity" hidden>
+      <div class="subjects" role="group" aria-label="Choose a problem">
+        <button type="button" aria-pressed="true">Divisibility</button>
+        <button type="button" aria-pressed="false">Order</button>
+        <button type="button" aria-pressed="false">Finite sets</button>
+      </div>
+      <div class="columns">
+        <article>
+          <div id="claim" aria-live="polite">
+            <p class="small" id="case"></p>
+            <div class="pair"><span>Original</span><span id="before"></span></div>
+            <div class="pair"><span>Changed</span><strong id="after"></strong></div>
+            <h2 id="goal"></h2>
+          </div>
+          <form>
+            <div id="fields"></div>
+            <p id="range" class="hint"></p>
+            <div class="actions">
+              <button type="submit">Check my example</button>
+              <button id="show" type="button">Show one</button>
+            </div>
+          </form>
+          <div id="result" role="status" aria-live="polite" aria-atomic="true">
+            <strong id="outcome"></strong>
+            <p id="reason"></p>
+          </div>
+        </article>
+        <aside>
+          <h2>What still holds?</h2>
+          <h3>Needs the old assumption</h3>
+          <p id="depends"></p>
+          <h3>Still justified</h3>
+          <p id="survives"></p>
+          <details>
+            <summary>How to repair the argument</summary>
+            <p id="fix"></p>
+          </details>
+          <p class="hint">One counterexample refutes a universal claim. A passing example only checks the values you chose.</p>
+        </aside>
+      </div>
+      <p class="hint">This exercise runs in your browser. No answers are sent or saved. The browser checks the examples with exact arithmetic. It does not run Lean.</p>
+    </div>
+    <footer>
+      <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/check-and-repair.md">Work through the examples</a>
+      <a href="https://github.com/DarthCeltic/MathCase/blob/main/examples/proof-navigation-repair/Repair.lean">Read the Lean proof for divisor 2</a>
+    </footer>
+  </main>
+</body>
+</html>
