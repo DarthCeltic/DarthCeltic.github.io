@@ -22,7 +22,11 @@ test('connect page exposes the evidence-backed setup guide', () => {
     'ChatGPT desktop',
     'Codex',
     'Added, not yet working in chat',
-    'Not working yet',
+    'Connector tested',
+    'mathcase_check_case',
+    '{"case_id":"integer-primality-factorization","inputs":{"n":"91"}}',
+    '88c4a631bd3c',
+    '"status":"ok"',
     '4/157',
     'What is 2 + 2?',
     '894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02',
@@ -31,6 +35,7 @@ test('connect page exposes the evidence-backed setup guide', () => {
   }
   assert.match(page, /<button[^>]*id="copy-mcp-address"[^>]*type="button"|<button[^>]*type="button"[^>]*id="copy-mcp-address"/);
   assert.match(page, /id="copy-status"[^>]*role="status"/);
+  assert.doesNotMatch(page, /free host may sleep|free service sleeps|wake the free host/i);
   assert.doesNotMatch(page, /Gemini CLI|Claude Code|Gemini web, Grok, Kiro, Antigravity/);
   assert.match(page, /type <code>@<\/code> and choose MathCase/);
   assert.match(page, /Settings → Plugins → MCPs → Add MCP server/);
