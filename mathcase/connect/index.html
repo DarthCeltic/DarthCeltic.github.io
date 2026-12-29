@@ -58,7 +58,27 @@
         <p><strong>Expected:</strong> verdict <code>COMPOSITE</code>, factors 7 × 13.</p>
         <p><strong>Receipt hash:</strong> <code>1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e</code></p>
       </div>
-      <p>Now change 91 to 97. Look for a prime verdict and a different receipt. For a harder test, <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/check-and-repair.md">try four worked examples</a> covering modular arithmetic, graph theory, an Ising grid and a missing assumption in a Lean proof.</p>
+      <p>Now change 91 to 97 and run the check again. Look for <code>PRIME</code> and a new receipt starting with <code>88c4a631bd3c</code>.</p>
+      <details class="connect-replay" id="replay">
+        <summary>Replay a receipt and spot an edit</summary>
+        <p>Ask your client to call <code>mathcase_replay</code> with the entire <code>data.receipt</code> object as <code>packet</code>. The short hash in chat helps you match results. Replay needs all the fields.</p>
+        <p>Here are the complete arguments for 91. Copy the JSON to your client. Expect <code>RECEIPT_VERIFIED</code>.</p>
+        <pre><code id="replay-example">{
+  "packet": {
+    "schema": "mathcase-integer-factorization-v1",
+    "case_id": "integer-primality-factorization",
+    "input": {"n": "91"},
+    "verdict": "COMPOSITE",
+    "factors": [
+      {"prime": "7", "exponent": 1},
+      {"prime": "13", "exponent": 1}
+    ],
+    "receipt_sha256": "1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e"
+  }
+}</code></pre>
+        <p>Now edit only <code>"91"</code> to <code>"97"</code> inside this saved packet and replay it. Expect <code>INTEGER_FACTOR_RECEIPT_MISMATCH</code>. The saved factors still multiply to 91. To verify 97, replay the fresh receipt from the second check.</p>
+      </details>
+      <p>For a harder test, <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/check-and-repair.md">try four worked examples</a> covering modular arithmetic, graph theory, an Ising grid and a missing assumption in a Lean proof.</p>
       <p><a href="../repair/">Can you break the proof?</a> Change the assumptions, test a counterexample and see which part of the argument still works. No installation needed.</p>
     </section>
 

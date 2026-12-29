@@ -10,6 +10,22 @@ const home = fs.readFileSync(path.join(ROOT, 'mathcase', 'index.html'), 'utf8');
 const portfolio = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const coverage = JSON.parse(fs.readFileSync(path.join(ROOT, 'mathcase', 'coverage-map.json'), 'utf8'));
 
+test('the replay example gives the complete 91 receipt and distinguishes a new check from a stale edit', () => {
+  const [, args] = page.match(/<code id="replay-example">([^<]+)<\/code>/);
+  const { packet } = JSON.parse(args);
+  assert.deepEqual(packet, {
+    schema: 'mathcase-integer-factorization-v1',
+    case_id: 'integer-primality-factorization',
+    input: { n: '91' },
+    verdict: 'COMPOSITE',
+    factors: [{ prime: '7', exponent: 1 }, { prime: '13', exponent: 1 }],
+    receipt_sha256: '1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e',
+  });
+  for (const field of ['mathcase_replay', 'data.receipt', 'RECEIPT_VERIFIED', 'INTEGER_FACTOR_RECEIPT_MISMATCH']) {
+    assert.ok(page.includes(field), field);
+  }
+});
+
 test('connect page exposes the evidence-backed setup guide', () => {
   for (const required of [
     'https://mathcase-mcp.onrender.com/mcp',
