@@ -41,6 +41,14 @@
       <p>The free service sleeps when idle. Open <a href="https://mathcase-mcp.onrender.com/healthz">https://mathcase-mcp.onrender.com/healthz</a> and wait for <code>{"status":"ok"}</code>, then retry the connector. This page does not call the server for you.</p>
     </section>
 
+    <section class="connect-section" aria-labelledby="bundle-title">
+      <p class="home-kicker">Prefer a local checker?</p>
+      <h2 id="bundle-title">Install the MCP bundle</h2>
+      <p>For a compatible client, install Python 3.11 or later and <code>uv</code>. The first setup needs internet access for dependencies. <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle">Setup and verification instructions</a></p>
+      <p><a href="https://github.com/DarthCeltic/MathCase/releases/latest/download/mathcase-fractions.mcpb">Download the latest bundle</a> · <a href="https://github.com/DarthCeltic/MathCase/releases/latest/download/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/DarthCeltic/MathCase/releases/latest">Release notes and version</a></p>
+      <p>Match the bundle hash to SHA256SUMS before opening the file. The release notes identify the download version. Registry updates can arrive later. The coverage table below records its own source revision.</p>
+    </section>
+
     <section class="connect-section" aria-labelledby="demo-title">
       <p class="home-kicker">The same question, different AIs</p>
       <h2 id="demo-title">Try one reproducible check</h2>
@@ -50,6 +58,7 @@
         <p><strong>Expected:</strong> verdict <code>COMPOSITE</code>, factors 7 × 13.</p>
         <p><strong>Receipt hash:</strong> <code>1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e</code></p>
       </div>
+      <p>Now change 91 to 97. Look for a prime verdict and a different receipt. For a harder test, <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/check-and-repair.md">try four worked examples</a> covering modular arithmetic, graph theory, an Ising grid and a missing assumption in a Lean proof.</p>
     </section>
 
     <section class="connect-section structured-door" aria-labelledby="structured-door-title">

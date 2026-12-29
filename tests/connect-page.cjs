@@ -39,6 +39,25 @@ test('connect page exposes the evidence-backed setup guide', () => {
   assert.ok(page.includes('“What is 2 + 2?” returns 4.'));
 });
 
+test('local downloads and checksums track the same latest release independently of coverage', () => {
+  const match = page.match(/<section[^>]+aria-labelledby="bundle-title">([\s\S]+?)<\/section>/);
+  assert.ok(match, 'missing local bundle instructions');
+  const links = Array.from(match[1].matchAll(/href="([^"]+)"/g), m => m[1]);
+  const root = 'https://github.com/DarthCeltic/MathCase';
+  assert.deepEqual(links, [
+    root + '/blob/main/docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle',
+    root + '/releases/latest/download/mathcase-fractions.mcpb',
+    root + '/releases/latest/download/SHA256SUMS',
+    root + '/releases/latest',
+  ]);
+  assert.doesNotMatch(match[1], /\d+\.\d+\.\d+/);
+});
+
+test('the example includes a changed input and a route to worked mathematics', () => {
+  assert.ok(page.includes('change 91 to 97'));
+  assert.ok(page.includes('https://github.com/DarthCeltic/MathCase/blob/main/docs/check-and-repair.md'));
+});
+
 test('copy control is local-only and makes no server request', () => {
   assert.match(script, /navigator\.clipboard/);
   assert.match(script, /function legacyCopy/);
