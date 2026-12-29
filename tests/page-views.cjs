@@ -74,6 +74,7 @@ test("pages that promise no network connections do not load the counter", () => 
     ["mathcase/visitor/classroom.html", "offline assignment handout; no analytics or network by design"],
     ["mathcase/visitor/kit-order.html", "offline teaching case; no analytics or network by design"],
     ["mathcase/visitor/lab.html", "offline teaching case; no analytics or network by design"],
+    ["mathcase/repair/index.html", "offline teaching case; no analytics or network by design"],
     ["mathcase/visitor/lesson.html", "offline teaching case; no analytics or network by design"],
     ["mathcase/visitor/midpoint.html", "offline teaching case; no analytics or network by design"],
     ["mathcase/visitor/model-workflow.html", "offline teaching case; no analytics or network by design"],

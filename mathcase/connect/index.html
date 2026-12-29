@@ -32,24 +32,34 @@
         <button type="button" id="copy-mcp-address">Copy address</button>
         <p id="copy-status" class="connect-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="connect-snapshot"><strong>Evidence snapshot:</strong> tested 5 December 2026: the same verdict, factors and receipt came back from the checked clients. The free host may sleep between demos.</p>
+      <p class="connect-snapshot">Claude and Gemini returned matching factors and receipts on 5 December 2026. The Codex connector reproduced the check on 29 December.</p>
     </section>
 
     <section class="connect-section" aria-labelledby="wake-title">
       <p class="home-kicker">Before a demo</p>
-      <h2 id="wake-title">Wake the free host</h2>
-      <p>The free service sleeps when idle. Open <a href="https://mathcase-mcp.onrender.com/healthz">https://mathcase-mcp.onrender.com/healthz</a> and wait for <code>{"status":"ok"}</code>, then retry the connector. This page does not call the server for you.</p>
+      <h2 id="wake-title">Check the host</h2>
+      <p>The public preview requires no MathCase account. After a restart, open <a href="https://mathcase-mcp.onrender.com/healthz">the health check</a> and look for <code>"status":"ok"</code> in the response before retrying. This page does not call the server for you.</p>
+    </section>
+
+    <section class="connect-section" aria-labelledby="bundle-title">
+      <p class="home-kicker">Prefer a local checker?</p>
+      <h2 id="bundle-title">Install the MCP bundle</h2>
+      <p>For a compatible client, install Python 3.11 or later and <code>uv</code>. The first setup needs internet access for dependencies. <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle">Setup and verification instructions</a></p>
+      <p><a href="https://github.com/DarthCeltic/MathCase/releases/latest/download/mathcase-fractions.mcpb">Download the latest bundle</a> · <a href="https://github.com/DarthCeltic/MathCase/releases/latest/download/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/DarthCeltic/MathCase/releases/latest">Release notes and version</a></p>
+      <p>Match the bundle hash to SHA256SUMS before opening the file. The release notes identify the download version. Registry updates can arrive later. The coverage table below records its own source revision.</p>
     </section>
 
     <section class="connect-section" aria-labelledby="demo-title">
       <p class="home-kicker">The same question, different AIs</p>
       <h2 id="demo-title">Try one reproducible check</h2>
       <p>After adding the server, ask:</p>
-      <blockquote>Use MathCase to check whether 91 is prime. Show the verdict, the factors, and the receipt hash.</blockquote>
+      <blockquote>Use MathCase to check whether 91 is prime. Call <code>mathcase_check_case</code> with <code>{"case_id":"integer-primality-factorization","inputs":{"n":"91"}}</code>. Show the verdict, the factors, and the receipt hash.</blockquote>
       <div class="connect-result">
         <p><strong>Expected:</strong> verdict <code>COMPOSITE</code>, factors 7 × 13.</p>
         <p><strong>Receipt hash:</strong> <code>1634bfe0d863c0d6ba9141f611246316cfea21f9731f06e65a32e3d6da7f6b9e</code></p>
       </div>
+      <p>Now change 91 to 97. Look for a prime verdict and a different receipt. For a harder test, <a href="https://github.com/DarthCeltic/MathCase/blob/main/docs/check-and-repair.md">try four worked examples</a> covering modular arithmetic, graph theory, an Ising grid and a missing assumption in a Lean proof.</p>
+      <p><a href="../repair/">Can you break the proof?</a> Change the assumptions, test a counterexample and see which part of the argument still works. No installation needed.</p>
     </section>
 
     <section class="connect-section structured-door" aria-labelledby="structured-door-title">
@@ -63,12 +73,12 @@
     </section>
 
     <section class="connect-section" aria-labelledby="apps-title">
-      <div class="connect-section-heading"><div><p class="home-kicker">Setup by app</p><h2 id="apps-title">Choose your chat client</h2></div><p class="connect-muted">Status means the connection was tested or is still waiting for a working client path.</p></div>
+      <div class="connect-section-heading"><div><p class="home-kicker">Setup by app</p><h2 id="apps-title">Choose your chat client</h2></div><p class="connect-muted">Status reflects checks on 5 December 2026, with a Codex connector retest on 29 December.</p></div>
       <div class="app-grid">
         <article class="app-card"><div class="app-card-heading"><h3>Claude</h3><span class="app-status tested">Tested</span></div><p>Customize → Connectors → + Add → Add custom connector → paste the server address.</p><p class="app-check">The 91-prime check returned COMPOSITE, factors 7 × 13, and the expected receipt hash.</p></article>
         <article class="app-card"><div class="app-card-heading"><h3>Gemini app</h3><span class="app-status tested">Tested</span></div><p>In a chat, type <code>@</code> and choose MathCase.</p><p class="app-check">The 91-prime prompt was tested with the existing MathCase app.</p></article>
         <article class="app-card"><div class="app-card-heading"><h3>ChatGPT desktop</h3><span class="app-status not-tested">Added, not yet working in chat</span></div><p>Settings → Plugins → MCPs → Add MCP server, then paste the address.</p><p class="app-check">The server is listed, but the chat did not reach MathCase.</p></article>
-        <article class="app-card"><div class="app-card-heading"><h3>Codex</h3><span class="app-status not-tested">Not working yet</span></div><p>Run <code>codex mcp add mathcase --url https://mathcase-mcp.onrender.com/mcp</code>.</p><p class="app-check">The entry is present, but the client reports it as unsupported.</p></article>
+        <article class="app-card"><div class="app-card-heading"><h3>Codex</h3><span class="app-status tested">Connector tested</span></div><p>Run <code>codex mcp add mathcase --url https://mathcase-mcp.onrender.com/mcp</code>.</p><p class="app-check">An existing connector returned COMPOSITE for 91 and PRIME for 97. The receipt hashes started with <code>1634bfe0d863</code> and <code>88c4a631bd3c</code>. A fresh CLI install was not tested.</p></article>
       </div>
     </section>
 

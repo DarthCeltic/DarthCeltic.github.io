@@ -22,7 +22,11 @@ test('connect page exposes the evidence-backed setup guide', () => {
     'ChatGPT desktop',
     'Codex',
     'Added, not yet working in chat',
-    'Not working yet',
+    'Connector tested',
+    'mathcase_check_case',
+    '{"case_id":"integer-primality-factorization","inputs":{"n":"91"}}',
+    '88c4a631bd3c',
+    '"status":"ok"',
     '4/157',
     'What is 2 + 2?',
     '894e5a10a1ed91898bc6fd0f58e24e5449fc275e55a079f7039586ad68495b02',
@@ -31,12 +35,32 @@ test('connect page exposes the evidence-backed setup guide', () => {
   }
   assert.match(page, /<button[^>]*id="copy-mcp-address"[^>]*type="button"|<button[^>]*type="button"[^>]*id="copy-mcp-address"/);
   assert.match(page, /id="copy-status"[^>]*role="status"/);
+  assert.doesNotMatch(page, /free host may sleep|free service sleeps|wake the free host/i);
   assert.doesNotMatch(page, /Gemini CLI|Claude Code|Gemini web, Grok, Kiro, Antigravity/);
   assert.match(page, /type <code>@<\/code> and choose MathCase/);
   assert.match(page, /Settings → Plugins → MCPs → Add MCP server/);
   assert.doesNotMatch(page, /Do not describe|Labels reflect only|The handoff (records|cites|points to)|Recheck after a host update/);
   assert.doesNotMatch(page, /f562c2a236f86e342ec83105a62f4769b9f444dd70c920a30a827a237b5a9032/);
   assert.ok(page.includes('“What is 2 + 2?” returns 4.'));
+});
+
+test('local downloads and checksums track the same latest release independently of coverage', () => {
+  const match = page.match(/<section[^>]+aria-labelledby="bundle-title">([\s\S]+?)<\/section>/);
+  assert.ok(match, 'missing local bundle instructions');
+  const links = Array.from(match[1].matchAll(/href="([^"]+)"/g), m => m[1]);
+  const root = 'https://github.com/DarthCeltic/MathCase';
+  assert.deepEqual(links, [
+    root + '/blob/main/docs/mathcase-mcp-fractions.md#download-a-local-mcp-bundle',
+    root + '/releases/latest/download/mathcase-fractions.mcpb',
+    root + '/releases/latest/download/SHA256SUMS',
+    root + '/releases/latest',
+  ]);
+  assert.doesNotMatch(match[1], /\d+\.\d+\.\d+/);
+});
+
+test('the example includes a changed input and a route to worked mathematics', () => {
+  assert.ok(page.includes('change 91 to 97'));
+  assert.ok(page.includes('https://github.com/DarthCeltic/MathCase/blob/main/docs/check-and-repair.md'));
 });
 
 test('copy control is local-only and makes no server request', () => {
