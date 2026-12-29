@@ -24,6 +24,10 @@ blockquote { max-width: 64ch; margin: 1rem 0; padding: 1rem 1.1rem; border-left:
 .connect-result { max-width: 64ch; padding: .7rem 1rem; border: 1px solid #45645a; border-radius: .35rem; background: #112625; }
 .connect-result p { margin: .4rem 0; color: #c7d5cf; line-height: 1.55; }
 .connect-result code { color: #ffe0a6; overflow-wrap: anywhere; }
+.connect-replay { margin: 1rem 0; overflow-wrap: anywhere; }
+.connect-replay summary { color: #ffe0a6; font-weight: 650; cursor: pointer; }
+.connect-replay pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0b1815; padding: .9rem; border-radius: .5rem; font-size: .875rem; }
+.connect-replay pre code { white-space: inherit; user-select: all; }
 .app-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .app-card { min-width: 0; padding: 1rem; border: 1px solid #45645a; border-radius: .4rem; background: #132b2c; }
 .app-card-heading { display: flex; align-items: start; justify-content: space-between; gap: .75rem; }
