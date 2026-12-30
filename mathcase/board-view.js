@@ -1,5 +1,12 @@
 (() => {
   "use strict";
+  // The board HTML is published from the checker repository. Load the same
+  // local page counter as the home page before any legacy link is rewritten.
+  if (document.documentElement.hasAttribute?.("data-private-question-page") &&
+      !location.search && !location.hash) {
+    import("./question-page-view.js").catch(() => {});
+  }
+
   const preferenceKey = "mathcase.board-view.v1";
   const buttons = [...document.querySelectorAll("[data-board-mode]")];
 
