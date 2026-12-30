@@ -6,6 +6,7 @@ engine calculation or a live deployment.
 """
 
 import argparse
+import json
 import mimetypes
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -47,7 +48,7 @@ def routed_context(browser, **options):
     return context, requests
 
 
-def private_requests(requests, question, legacy=False):
+def private_requests(requests, question, legacy=False, page_view=None):
     analytics = []
     for index, (url, headers, body) in enumerate(requests):
         # An explicitly opened old link necessarily has one incoming question URL.
@@ -58,11 +59,28 @@ def private_requests(requests, question, legacy=False):
         assert question not in unquote(text), (index, "question in request")
         assert quote(question, safe="") not in text
         if any(host in url for host in ("cloudflareinsights.com", "umami.is")):
-            analytics.append(url)
-    assert not analytics, "Question-entry pages must not load analytics"
+            assert url == "https://gateway.umami.is/api/send"
+            assert "referer" not in headers and "cookie" not in headers
+            assert headers["content-type"] == "application/json"
+            analytics.append(json.loads(body))
+    expected = [] if page_view is None else [{
+        "type": "event",
+        "payload": {
+            "website": "f2aec7ce-4eb8-401f-857f-65e0289bf72a",
+            "hostname": "darthceltic.github.io",
+            "url": page_view,
+        },
+    }]
+    assert analytics == expected, analytics
 
 
 def run(browser, width, screenshots=None):
+    context, requests = routed_context(browser)
+    page = context.new_page()
+    page.goto(ORIGIN + "/mathcase/visitor/", wait_until="networkidle")
+    private_requests(requests, QUESTION, page_view="/mathcase/visitor/")
+    context.close()
+
     for action in ("click", "enter", "example"):
         context, requests = routed_context(browser, viewport={"width": width, "height": 850})
         page = context.new_page()
@@ -86,10 +104,10 @@ def run(browser, width, screenshots=None):
         assert page.url == ORIGIN + "/mathcase/visitor/#board"
         assert page.evaluate("sessionStorage.getItem('mathcase.visitor.pending-question.v1')") is None
         page.wait_for_timeout(250)
-        private_requests(requests, question)
+        private_requests(requests, question, page_view="/mathcase/")
         page.reload(wait_until="networkidle")
         assert "?" not in page.url
-        private_requests(requests, question)
+        private_requests(requests, question, page_view="/mathcase/")
         context.close()
 
     context, requests = routed_context(browser, java_script_enabled=False)
@@ -123,7 +141,7 @@ def run(browser, width, screenshots=None):
     expect(page.locator("#home-question")).to_have_value(oversized)
     expect(page.locator("#home-question-status")).to_contain_text("4,000")
     assert page.url == ORIGIN + "/mathcase/"
-    private_requests(requests, oversized)
+    private_requests(requests, oversized, page_view="/mathcase/")
     context.close()
 
     # Denial on first access and failure after a successful capability probe.
@@ -142,7 +160,7 @@ def run(browser, width, screenshots=None):
         expect(page.locator("#home-question-status")).to_contain_text("privately")
         expect(page.locator("#home-question")).to_have_value(QUESTION)
         assert page.url == ORIGIN + "/mathcase/"
-        private_requests(requests, QUESTION)
+        private_requests(requests, QUESTION, page_view="/mathcase/")
         context.close()
 
     context, requests = routed_context(browser)
@@ -155,7 +173,7 @@ def run(browser, width, screenshots=None):
     page.reload(wait_until="networkidle")
     private_requests(requests, QUESTION, legacy=True)
     context.close()
-    print(f"{width}px: click/Enter/example, no-JS, denied/full storage, legacy/reload, headers and no analytics PASS")
+    print(f"{width}px: click/Enter/example, no-JS, denied/full storage, legacy/reload, headers and fixed-path counts PASS")
 
 
 def main():

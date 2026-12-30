@@ -32,8 +32,9 @@
       </article>
       <article class="record-section">
         <h2>Page-path analytics</h2>
-        <p>The question-entry home page and visitor board do not load analytics counters. Home-to-board questions travel through temporary browser session storage, not the page address. Opening an old question link necessarily sends its initial address to the hosting server. When JavaScript is available, the board reads that question locally and removes it from the address; this cannot undo the initial request.</p>
-        <p>Other static pages send page-path counts to Cloudflare Web Analytics and Umami. The path is sent without the query string or fragment. Analytics are disabled when the browser sends Do Not Track or Global Privacy Control.</p>
+        <p>The home page and visitor board use site code to send Umami one page view when you open <code>/mathcase/</code> or <code>/mathcase/visitor/</code> directly. The message contains only the site ID, hostname and fixed page path. These pages load no third-party analytics scripts and send no cookies or referrer with the count. Addresses with a query string or fragment are skipped.</p>
+        <p>Questions move from the home page to the board through temporary browser session storage. Opening an old question link sends its initial address to the hosting server. When JavaScript is available, the board reads the question locally and removes it from the address.</p>
+        <p>Other pages with analytics send page-path counts to Cloudflare Web Analytics and Umami without the query string or fragment. All counts are disabled when the browser sends Do Not Track or Global Privacy Control.</p>
         <p>These services may receive ordinary browser and network metadata needed for aggregate measurement, such as referrer (without its query), language, screen size and an approximate location. MathCase does not send question text, receipts or board contents to either analytics service.</p>
       </article>
       <article class="record-section">
