@@ -80,7 +80,7 @@ main[data-state="stamp"] #back{display:none}
 <main id="stage" data-state="ready">
 <canvas id="screen" aria-hidden="true"></canvas>
 <h1 class="sr">DarthCeltic New Year’s Eve 2027 ball drop</h1>
-<div class="radio"><span id="status">Lincolnton, NC</span><button type="button" id="sound" aria-pressed="false">Sound off</button></div>
+<div class="radio"><span id="status">Midnight ET</span><button type="button" id="sound" aria-pressed="false">Sound off</button></div>
 <p id="clock" role="timer" class="sr"></p>
 <p id="greeting" class="sr" aria-live="polite"></p>
 <div id="bridge" hidden>
@@ -433,7 +433,7 @@ function frame(now){
   const tick=Math.max(0,Math.ceil(sec));
   if(current!==lastMode){
     lastMode=current;stage.dataset.state=mode;frameTime=-1000;
-    const header=demo?(after?'Flight complete':'Flight simulator'):after?'Lincolnton, NC':waiting?'Live  /  Lincolnton, NC':'Live  /  Midnight ET';
+    const header=demo?(after?'Flight complete':'Flight simulator'):after?'Happy New Year':waiting?'Live  /  Midnight ET':'Live  /  Midnight ET';
     $('status').textContent=header;
     play.hidden=!(waiting||after);
     play.textContent=after?'Replay the drop':'Deny & Engage';
