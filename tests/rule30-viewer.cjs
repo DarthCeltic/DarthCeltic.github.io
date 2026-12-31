@@ -10,14 +10,14 @@ const tapeText = html.match(/^const tapeData='([^']+)'/m)[1];
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 
 test('the viewer preserves the pinned public graph and tape', () => {
-  assert.equal(sha256(graphText), 'd5420d16589edde40d35cb2209a2ec413b4d87678b7b84f61dca1ca35eeb1b08');
+  assert.equal(sha256(graphText), '5caa67a51c3f8de7e3f28acbd06b893201cf444527e0b51b32d395e9cff48698');
   assert.equal(sha256(tapeText), '69dda877786aab89b2799ee3c9e830b7d5520dcdc137daa83d72d6878f20924c');
   const graph = JSON.parse(graphText);
-  assert.equal(graph.sha, '092f5dc2b36e19c230da24ac9d1dd3b5e6ba9814');
-  assert.equal(graph.nodes.length, 1184);
-  assert.equal(graph.nodes.filter(node => node[4] === 1).length, 872);
+  assert.equal(graph.sha, '91db39579e6fde95c75096824a8a224e342aef4a');
+  assert.equal(graph.nodes.length, 1211);
+  assert.equal(graph.nodes.filter(node => node[4] === 1).length, 897);
   assert.equal(new Set(graph.nodes.map(node => node[1])).size, 24);
-  assert.equal(graph.nodes.reduce((sum, node) => sum + node[5].length, 0), 2689);
+  assert.equal(graph.nodes.reduce((sum, node) => sum + node[5].length, 0), 2749);
   const relay = graph.nodes.find(node => node[0] === 'Rule30IgnitionRelay');
   assert.ok(relay[5].some(index => graph.nodes[index][0] === 'Rule30BorderCertificates'));
 });
@@ -43,4 +43,23 @@ test('the first peak is the earliest maximum of the recorded center count', () =
   assert.equal(first, 12296870);
   assert.equal(maximum, 8063);
   assert.equal(balance, 6904);
+});
+
+test('all mapped files are reachable from the public umbrella', () => {
+  const { nodes } = JSON.parse(graphText);
+  assert.equal(new Set(nodes.map(node => node[0])).size, nodes.length);
+  const seen = new Set(nodes.flatMap((node, i) => node[4] ? [i] : []));
+  const pending = [...seen];
+  while (pending.length) {
+    const node = nodes[pending.pop()];
+    assert.equal(new Set(node[5]).size, node[5].length);
+    for (const i of node[5]) {
+      assert.ok(Number.isInteger(i) && i >= 0 && i < nodes.length);
+      if (!seen.has(i)) { seen.add(i); pending.push(i); }
+    }
+  }
+  assert.equal(seen.size, nodes.length);
+  assert.match(html, /Rule30PrizeKit\/pull\/914/);
+  assert.match(html, /Rule30PrizeKit\/pull\/910/);
+  assert.match(html, /location\.hash==='#tape'/);
 });
