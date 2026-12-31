@@ -70,6 +70,7 @@ test("pages that promise no network connections do not load the counter", () => 
     ["knowledge-graph.html", "data-no-analytics"],
   ]);
   const notCounted = new Map([
+    ["rule30/index.html", "offline Rule 30 map; no analytics or network by design"],
     ["mathcase/provider-consent.html", "consent form is intentionally offline before a provider is selected"],
     ["mathcase/visitor/classroom.html", "offline assignment handout; no analytics or network by design"],
     ["mathcase/visitor/kit-order.html", "offline teaching case; no analytics or network by design"],
