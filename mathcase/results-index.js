@@ -14,6 +14,7 @@
   const featured = records.filter((record) => record.featured);
   const featuredIds = new Set(featured.map((record) => record.id));
   const topicOrder = [
+    ["rule30", "Rule 30"],
     ["ising", "Ising"],
     ["collatz", "Collatz"],
     ["egyptian", "Erdős–Straus & Egyptian fractions"],

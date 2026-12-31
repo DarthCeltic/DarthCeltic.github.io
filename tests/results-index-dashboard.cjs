@@ -51,14 +51,14 @@ test('results dashboard keeps every old result link', () => {
   }
 });
 
-test('results dashboard is data-driven and has all six scan topics', () => {
+test('results dashboard is data-driven and has all scan topics', () => {
   assert.match(page, /results-index-data\.js/);
   assert.match(page, /results-index\.js/);
   assert.match(page, /<noscript>[\s\S]*results-fallback-group/);
   assert.equal(data.schema, 'mathcase-results-index-v1');
-  assert.equal(data.records.length, 65);
+  assert.equal(data.records.length, 68);
   assert.deepEqual(new Set(data.records.map((record) => record.topic)), new Set([
-    'ising', 'collatz', 'egyptian', 'weak-schur-ramsey', 'c7', 'tooling-replays',
+    'ising', 'collatz', 'egyptian', 'weak-schur-ramsey', 'c7', 'tooling-replays', 'rule30',
   ]));
   for (const record of data.records) {
     assert.ok(record.title && record.scope && record.href && record.linkText, `incomplete record ${record.id}`);
@@ -137,8 +137,8 @@ test('search opens matching groups and keeps featured-only matches visible', () 
 test('topic group counts add up to the headline record total', () => {
   const nodes = runResultsScript();
   const counts = [...nodes.get('results-groups').innerHTML.matchAll(/class="result-count">(\d+) records?/g)].map((match) => Number(match[1]));
-  assert.equal(counts.length, 6);
-  assert.equal(counts.reduce((sum, value) => sum + value, 0), 65);
+  assert.equal(counts.length, 7);
+  assert.equal(counts.reduce((sum, value) => sum + value, 0), 68);
 });
 
 test('Ramsey aliases, punctuation and package names find both R(6,6) evidence paths', () => {
@@ -186,7 +186,7 @@ test('normalizing Ramsey punctuation does not conflate different bounds', () => 
 
 test('the static grouped fallback is generated from the same result data and keeps every link', () => {
   const output = execFileSync(process.execPath, ['mathcase/results-index.js', '--check'], { cwd: root, encoding: 'utf8' });
-  assert.match(output, /PASS_RESULTS_FALLBACK 65 records/);
+  assert.match(output, /PASS_RESULTS_FALLBACK 68 records/);
   const fallback = page.match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
   for (const record of data.records) {
     for (const href of [record.href, ...(record.links || []).map((link) => link.href)]) {

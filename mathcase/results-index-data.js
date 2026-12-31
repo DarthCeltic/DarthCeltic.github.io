@@ -810,5 +810,60 @@ window.MATHCASE_RESULTS_DATA = {
       "status": "Lean proof",
       "series": null
     }
+,
+    {
+      "id": "rule30-lean-map",
+      "title": "Explore the Wolfram Rule 30 Lean map",
+      "scope": "The 31 December 2026 public kit snapshot maps 1,211 Lean files and 2,749 direct imports. The map shows file dependencies, which do not by themselves establish a prize solution.",
+      "href": "https://darthceltic.github.io/rule30/",
+      "linkText": "Explore the public map ↗",
+      "links": [
+        {
+          "href": "https://github.com/WolframInstitute/Rule30PrizeKit/tree/91db39579e6fde95c75096824a8a224e342aef4a",
+          "linkText": "Read the pinned Wolfram kit"
+        }
+      ],
+      "notes": [],
+      "topic": "rule30",
+      "topicLabel": "Rule 30",
+      "status": "Paper, explainer or source check",
+      "series": null
+    },
+    {
+      "id": "rule30-ignition-relay",
+      "title": "Rule 30 excludes a family of repeating patterns",
+      "scope": "The public IgnitionRelay module excludes a specified pattern with sufficient white padding. The revised bound needs 52 extra white ticks for 27 free bits and leaves Problem 1 open.",
+      "href": "https://github.com/WolframInstitute/Rule30PrizeKit/blob/91db39579e6fde95c75096824a8a224e342aef4a/lean/Ruliology/CellularAutomata/Rule30IgnitionRelay.lean",
+      "linkText": "Read the pinned Lean module ↗",
+      "links": [
+        {
+          "href": "https://github.com/WolframInstitute/Rule30PrizeKit/pull/914",
+          "linkText": "Read the revised contribution #914"
+        },
+        {
+          "href": "https://github.com/WolframInstitute/Rule30PrizeKit/pull/910",
+          "linkText": "Read the earlier contribution #910"
+        }
+      ],
+      "notes": [
+        "Contributed by Ryan Gurganious with MathCase. The public PR describes the Lean checks and credits OpenAI Codex for the Lean under Ryan’s direction."
+      ],
+      "topic": "rule30",
+      "topicLabel": "Rule 30",
+      "status": "Lean proof",
+      "series": null
+    },
+    {
+      "id": "rule30-single-seed-trace",
+      "title": "Inspect 12,582,976 Rule 30 ticks",
+      "scope": "A finite MathCase simulation from one black cell lets you inspect the west, center and east readings and download the recorded trace. The sample does not establish long-term behavior.",
+      "href": "https://darthceltic.github.io/rule30/#tape",
+      "linkText": "Explore the recorded ticks ↗",
+      "notes": [],
+      "topic": "rule30",
+      "topicLabel": "Rule 30",
+      "status": "Paper, explainer or source check",
+      "series": null
+    }
   ]
 };
