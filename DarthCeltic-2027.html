@@ -8,11 +8,9 @@
 <meta name="referrer" content="no-referrer">
 <title>Your midnight, wherever you are · DarthCeltic 2027</title>
 <meta name="description" content="2026 asked for more time. Request denied. Take the controls for a ball drop timed to your own midnight, with a New Year’s wish from Ryan.">
-<link rel="canonical" href="https://darthceltic.github.io/DarthCeltic-2027.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Someone wishes you a Happy New Year!">
 <meta property="og:description" content="Open it for your wish and a ball drop at your own midnight.">
-<meta property="og:url" content="https://darthceltic.github.io/DarthCeltic-2027.html">
 <meta property="og:image" content="https://darthceltic.github.io/DarthCeltic-2027-Preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
@@ -755,6 +753,19 @@ body.still #stage.struck::after,body.still #stage.struck main,body.still #signal
  #stage footer{flex-flow:row wrap;gap:2px 30px;padding-top:2px}
  #stage .byline{margin-top:0}
 }
+/* Passing a wish on: posting links, the QR panel and the story image. */
+#share .posts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;max-width:372px}
+#share .posts span{flex-basis:100%;text-align:center;font:600 12px/1.2 var(--text);letter-spacing:.13em;text-transform:uppercase;color:var(--caption,#bccdd7)}
+#share .posts a{display:inline-flex;align-items:center;min-height:34px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font:600 14px/1 var(--text);color:inherit;text-decoration:none;text-shadow:none}
+#share .posts a:hover{border-color:var(--mint);color:var(--mint)}
+@media(pointer:coarse){#share .posts a{min-height:40px;padding:9px 14px}}
+#share .tools{flex-wrap:wrap;justify-content:center}
+#qrBox{margin:10px auto 2px;padding:0;max-width:340px;text-align:center}
+#qrBox img{display:block;width:min(320px,100%);height:auto;margin:auto;border-radius:10px;image-rendering:pixelated}
+#qrBox figcaption{margin-top:7px;font:450 14px/1.32 var(--text);color:var(--caption,#bccdd7)}
+/* With the code open the column can be taller than the window, so it scrolls with the page. */
+#share .proof:has(#qrBox:not([hidden])){position:static}
+#build .credits{font-size:14.5px;line-height:1.45;color:var(--caption,#bccdd7)}
 
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
@@ -886,25 +897,15 @@ body.still #stage.struck::after,body.still #stage.struck main,body.still #signal
     <p>This is my New Year’s gift to you. No sign-up, no catch. If it made you smile, come see what else I build.</p>
     <a class="launch" href="https://darthceltic.github.io/" target="_blank" rel="noopener noreferrer">See my work</a>
   </div>
-  <p>I wanted to wish you a happy New Year at your midnight. Naturally, that required rocket boosters.</p>
-  <h3>One clock per visitor</h3>
-  <p>Your browser calculates January 1, 2027 at midnight on your device. Each frame checks the clock again, so a sleeping tab can catch up. The simulator gets its own clock. Throttle all you want.</p>
-  <h3>Around the world</h3>
-  <p>Drag the globe and compare Kathmandu with New Delhi. They’re just 15 minutes apart on the clock. The default Earth photo comes from <a href="https://www.nasa.gov/image-article/blue-marble-view-from-apollo-17/" target="_blank" rel="noopener noreferrer">NASA’s Apollo 17 crew</a>. Pick a city to send with a wish. Its three nearest places on this globe show how their midnights compare. The globe uses your browser’s time zone rules and map data from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</p>
-  <h3>The launch</h3>
-  <p>My sword-and-tree emblem is the clock face. JavaScript draws the lights, projects the stars and calculates each firework’s path. Every sound is made on your device as you play: the engines, the shells and a music-box Auld Lang Syne when the ball lands. Nothing is downloaded. The throttle sets how fast a test flight counts down, and the engine note follows it. Tap the sky and it answers with a shell of its own, worked out on the spot.</p>
-  <h3>Why the counters stay outside</h3>
-  <p>This edition blocks background network connections and draws the postcard on your device. Each link carries its own relay number. There’s no mailing list or global count.</p>
-  <p>I directed the design and used AI to help write and test the code and produce the artwork. The captain’s command and the go-kart ignition call nod to Star Trek and The Little Rascals. “Light this candle” was Alan Shepard’s.</p>
-  <p>Every theme is built into this page, including the set from my Determinex project. The code is open under the Apache 2.0 license, like the rest of my site. The fonts carry their own open license inside the file.</p>
-  <p class="references"><a href="https://darthceltic.github.io/" target="_blank" rel="noopener noreferrer">Ryan’s portfolio</a></p>
+  <p>Midnight lands at a different moment for nearly everyone I know. So I built a ball drop that runs on your clock, and a wish you can send that lands on theirs. Send one to someone whose midnight isn’t yours.</p>
+  <p class="credits">Earth photo by <a href="https://www.nasa.gov/image-article/blue-marble-view-from-apollo-17/" target="_blank" rel="noopener noreferrer">NASA’s Apollo 17 crew</a>. Map data from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>. I directed the design and used AI to help with the code and artwork.</p>
   </article>
 </dialog>
 <dialog id="privacy" aria-labelledby="ptitle">
   <div class="dialoghead"><h2 id="ptitle">Your visit</h2><button type="button" data-dismiss>Close</button></div>
   <article>
   <h3>Your browser does the work</h3>
-  <p>The clock uses your device’s time zone. The site never asks for GPS, looks up your location or adds your time zone to an outgoing wish. The greeting uses your browser’s preferred languages, with English as a fallback. The show also respects reduced motion. No location permission, account or saved preferences are needed.</p>
+  <p>The clock uses your device’s time zone. The site never asks for GPS, looks up your location or adds your time zone to an outgoing wish. The greeting uses your browser’s preferred languages, with English as a fallback. The show also respects reduced motion, and Pause motion in Settings stops the countdown vibration on phones that have it. No location permission, account or saved preferences are needed.</p>
   <h3>What gets counted</h3>
   <p>This edition uses no analytics, cookies, contacts or saved settings, and it blocks its own background connections. <span id="hostNote">Whoever hosts the page can see the request that loads it, as with any website.</span></p>
   <p>Your settings stay in this tab. A shared link holds the wish after the # sign. Anyone with a link or saved file can read what you put in it, including an optional city. Links can appear in your history. Leave out private details. Each sender starts with empty fields.</p>
@@ -938,7 +939,7 @@ body.still #stage.struck::after,body.still #stage.struck main,body.still #signal
         <small class="placeHint">Optional. No GPS or location lookup.</small>
 
       </details>
-      <p id="disclosure" class="privateNote">Anyone with the wish can read what you add. No contact list, no automatic sending.</p>
+      <p id="disclosure" class="privateNote">Anyone with the wish can read what you add. Nothing is sent for you: a posting button opens that service with your wish link in it, and you decide whether to post.</p>
     </div>
     <div class="proof">
       <div class="paper"><img id="postcard" alt="Your New Year greeting card" hidden></div>
@@ -952,11 +953,25 @@ body.still #stage.struck::after,body.still #stage.struck main,body.still #signal
         <button type="button" class="launch" id="makeLink" hidden>Copy wish link</button>
         <button type="button" id="shareLink" hidden>Share link</button>
       </div>
+      <div class="posts" id="posts" role="group" aria-label="Post the wish link">
+        <span>Post it on</span>
+        <a data-post="x" target="_blank" rel="noopener noreferrer">X</a>
+        <a data-post="facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a data-post="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a data-post="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a data-post="snapchat" target="_blank" rel="noopener noreferrer">Snapchat</a>
+        <a data-post="telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a data-post="reddit" target="_blank" rel="noopener noreferrer">Reddit</a>
+        <a data-post="email">Email</a>
+      </div>
       <div class="tools">
         <button type="button" class="link" id="native">Preview</button>
         <a id="save" download="New-Year-Wish.jpg" hidden>Save card</a>
+        <button type="button" class="link" id="storyBtn">Story image</button>
+        <button type="button" class="link" id="qrBtn" aria-expanded="false" aria-controls="qrBox">QR code</button>
         <button type="button" class="link" id="copy">Copy text</button>
       </div>
+      <figure id="qrBox" hidden><img id="qr" alt="QR code that opens this wish" width="320" height="320"><figcaption id="qrNote"></figcaption></figure>
       <p role="status" id="notice"></p>
       <button class="link" type="button" id="another" hidden>Write another wish</button>
       <textarea aria-label="Copy your message" id="plain" readonly hidden></textarea>
@@ -3181,6 +3196,7 @@ function renderDraft(){
  const jpg=card.toDataURL('image/jpeg',.94);
  $('postcard').src=jpg;$('save').href=jpg;show('postcard',true);show('save',true);
  $('postcard').alt=[d.to,WISHES[view.lang][1],'2027',...wishLines(view),'— '+(d.from||'A friend')].filter(Boolean).join(' ');
+ postLinks();qrRefresh();
 }
 function clearDraft(){
  for(const id of ['toName','fromName','note','place','cardLang'])$(id).value='';
@@ -3255,6 +3271,7 @@ function setup(){
  $('skinPrev').onclick=()=>stepTheme(-1);$('skinNext').onclick=()=>stepTheme(1);$('skinShuffle').onclick=surprise;
  $('boom').onclick=()=>{if(!finale(6,.16,.36))toast('Motion is paused. Turn it back on in Settings.',3200)};
  for(const b of $('stops').children)b.onclick=()=>{$('speed').value=b.dataset.stop;setSpeed(true)};
+ $('storyBtn').onclick=shareStory;$('qrBtn').onclick=toggleQr;postLinks();
  gestures();hostNotes();
  new ResizeObserver(()=>{dirty=true}).observe($('stage'));
  window.addEventListener('resize',()=>{dirty=true});
@@ -3785,6 +3802,7 @@ function soundScene(scene,impact,real){
 }
 function stageFx(scene,impact,step){
  if(!impact||paused)return;
+ buzz([70,45,150]);
  const stage=$('stage');
  stage.classList.remove('struck');void stage.offsetWidth;stage.classList.add('struck');
  ringAt=performance.now();ringTint=motionFor(pack).shine;
@@ -3795,6 +3813,7 @@ function stageFx(scene,impact,step){
 }
 function punch(){
  if(paused)return;
+ buzz(14);
  const el=$('signal');
  el.classList.remove('punch');void el.offsetWidth;el.classList.add('punch');
 }
@@ -3829,6 +3848,268 @@ document.addEventListener('visibilitychange',()=>{
  if(!audio)return;
  if(document.hidden)audio.suspend();else if(enabled)audio.resume();
 });
+
+// ---------- QR code for a wish link ----------
+// A byte-mode QR encoder (ISO/IEC 18004), levels L and M, versions 1 to 40.
+// It is drawn on this device: no library is fetched and the link is sent nowhere.
+const qrEccLen=[
+ [7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+ [10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28]];
+const qrBlocks=[
+ [1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+ [1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49]];
+function qrRawModules(v){
+ let r=(16*v+128)*v+64;
+ if(v>=2){const a=Math.floor(v/7)+2;r-=(25*a-10)*a-55;if(v>=7)r-=36}
+ return r;
+}
+const qrDataBytes=(v,level)=>(qrRawModules(v)>>>3)-qrEccLen[level][v-1]*qrBlocks[level][v-1];
+function qrMul(x,y){
+ let z=0;
+ for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}
+ return z;
+}
+function qrDivisor(degree){
+ const r=new Array(degree).fill(0);r[degree-1]=1;
+ let root=1;
+ for(let i=0;i<degree;i++){
+   for(let j=0;j<degree;j++){r[j]=qrMul(r[j],root);if(j+1<degree)r[j]^=r[j+1]}
+   root=qrMul(root,2);
+ }
+ return r;
+}
+function qrRemainder(data,divisor){
+ const r=divisor.map(()=>0);
+ for(const b of data){
+   const factor=b^r.shift();r.push(0);
+   divisor.forEach((coef,i)=>{r[i]^=qrMul(coef,factor)});
+ }
+ return r;
+}
+function qrAlign(v){
+ if(v===1)return [];
+ const count=Math.floor(v/7)+2,step=v===32?26:Math.ceil((v*4+4)/(count*2-2))*2,out=[6];
+ for(let p=v*4+10;out.length<count;p-=step)out.splice(1,0,p);
+ return out;
+}
+// Returns {size, version, level, rows} with rows[y][x] true for a dark module, or null when the text is too long.
+function qrMatrix(text,maxVersion=40){
+ const bytes=Array.from(new TextEncoder().encode(text));
+ const need=v=>4+(v<10?8:16)+bytes.length*8;
+ let v=1;
+ while(v<=maxVersion&&need(v)>qrDataBytes(v,0)*8)v++;
+ if(v>maxVersion)return null;
+ const level=need(v)<=qrDataBytes(v,1)*8?1:0;
+ const capacity=qrDataBytes(v,level)*8,bits=[];
+ const put=(value,length)=>{for(let i=length-1;i>=0;i--)bits.push((value>>>i)&1)};
+ put(4,4);put(bytes.length,v<10?8:16);for(const b of bytes)put(b,8);
+ put(0,Math.min(4,capacity-bits.length));put(0,(8-bits.length%8)%8);
+ for(let pad=0xEC;bits.length<capacity;pad^=0xEC^0x11)put(pad,8);
+ const data=[];
+ for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];data.push(b)}
+ // Split into blocks, add error correction, then interleave.
+ const blockCount=qrBlocks[level][v-1],eccLen=qrEccLen[level][v-1],raw=qrRawModules(v)>>>3;
+ const shortCount=blockCount-raw%blockCount,shortLen=Math.floor(raw/blockCount),divisor=qrDivisor(eccLen),blocks=[];
+ for(let i=0,k=0;i<blockCount;i++){
+   const part=data.slice(k,k+shortLen-eccLen+(i<shortCount?0:1));k+=part.length;
+   const ecc=qrRemainder(part,divisor);
+   if(i<shortCount)part.push(0);
+   blocks.push(part.concat(ecc));
+ }
+ const all=[];
+ for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==shortLen-eccLen||j>=shortCount)all.push(b[i])});
+ // Function patterns.
+ const n=v*4+17;
+ const rows=Array.from({length:n},()=>new Array(n).fill(false)),fixed=Array.from({length:n},()=>new Array(n).fill(false));
+ const mark=(x,y,dark)=>{rows[y][x]=!!dark;fixed[y][x]=true};
+ for(let i=0;i<n;i++){mark(6,i,i%2===0);mark(i,6,i%2===0)}
+ for(const [cx,cy] of [[3,3],[n-4,3],[3,n-4]]){
+   for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+     const x=cx+dx,y=cy+dy,ring=Math.max(Math.abs(dx),Math.abs(dy));
+     if(x>=0&&x<n&&y>=0&&y<n)mark(x,y,ring!==2&&ring!==4);
+   }
+ }
+ const spots=qrAlign(v),last=spots.length-1;
+ spots.forEach((cx,i)=>spots.forEach((cy,j)=>{
+   if(i===0&&j===0||i===0&&j===last||i===last&&j===0)return;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)mark(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+ }));
+ const format=mask=>{
+   const word=(level===0?1:0)<<3|mask;
+   let rem=word;
+   for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>>9)*0x537);
+   const packed=(word<<10|rem)^0x5412,bit=i=>((packed>>>i)&1)!==0;
+   for(let i=0;i<=5;i++)mark(8,i,bit(i));
+   mark(8,7,bit(6));mark(8,8,bit(7));mark(7,8,bit(8));
+   for(let i=9;i<15;i++)mark(14-i,8,bit(i));
+   for(let i=0;i<8;i++)mark(n-1-i,8,bit(i));
+   for(let i=8;i<15;i++)mark(8,n-15+i,bit(i));
+   mark(8,n-8,true);
+ };
+ format(0);
+ if(v>=7){
+   let rem=v;
+   for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1F25);
+   const packed=v<<12|rem;
+   for(let i=0;i<18;i++){
+     const dark=((packed>>>i)&1)!==0,a=n-11+i%3,b=Math.floor(i/3);
+     mark(a,b,dark);mark(b,a,dark);
+   }
+ }
+ // Data, in the two-column zigzag from the bottom right.
+ let at=0;
+ for(let right=n-1;right>=1;right-=2){
+   if(right===6)right=5;
+   for(let step=0;step<n;step++)for(let j=0;j<2;j++){
+     const x=right-j,y=((right+1)&2)===0?n-1-step:step;
+     if(!fixed[y][x]&&at<all.length*8){rows[y][x]=((all[at>>>3]>>>(7-(at&7)))&1)!==0;at++}
+   }
+ }
+ // Try each mask and keep the one a scanner reads most easily.
+ const masks=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,
+   (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,
+   (x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+ const flip=k=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!fixed[y][x]&&masks[k](x,y))rows[y][x]=!rows[y][x]};
+ const penalty=()=>{
+   let p=0,dark=0;
+   const scan=get=>{
+     for(let a=0;a<n;a++){
+       let run=0,prev=null,line='';
+       for(let b=0;b<n;b++){
+         const c=get(a,b);
+         if(c===prev){run++;if(run===5)p+=3;else if(run>5)p++}else{run=1;prev=c}
+         line+=c?'1':'0';
+       }
+       for(const shape of ['10111010000','00001011101'])for(let i=line.indexOf(shape);i>=0;i=line.indexOf(shape,i+1))p+=40;
+     }
+   };
+   scan((a,b)=>rows[a][b]);scan((a,b)=>rows[b][a]);
+   for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){
+     const c=rows[y][x];
+     if(c===rows[y][x+1]&&c===rows[y+1][x]&&c===rows[y+1][x+1])p+=3;
+   }
+   for(const row of rows)for(const c of row)if(c)dark++;
+   return p+Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10;
+ };
+ let best=0,low=Infinity;
+ for(let k=0;k<8;k++){
+   flip(k);format(k);
+   const score=penalty();
+   if(score<low){low=score;best=k}
+   flip(k);
+ }
+ flip(best);format(best);
+ return {size:n,version:v,level:level?'M':'L',mask:best,rows};
+}
+// Paint a matrix onto a canvas context as a white tile with the quiet zone a scanner needs.
+function qrPaint(c,code,x,y,side,radius=0){
+ const cells=code.size+8,unit=Math.max(1,Math.floor(side/cells)),pad=Math.floor((side-unit*code.size)/2);
+ c.save();c.fillStyle='#fff';
+ if(radius&&c.roundRect){c.beginPath();c.roundRect(x,y,side,side,radius);c.fill()}else c.fillRect(x,y,side,side);
+ c.fillStyle='#0b1220';
+ for(let row=0;row<code.size;row++)for(let col=0;col<code.size;col++)if(code.rows[row][col])c.fillRect(x+pad+col*unit,y+pad+row*unit,unit,unit);
+ c.restore();
+}
+
+// ---------- passing a wish on: posting links, a QR code and a story-sized image ----------
+// Nothing here contacts a service. A posting link only opens that service's own page when it is tapped.
+const PUBLIC_PAGE='https://darthceltic.github.io/DarthCeltic-2027.html';
+const hostedHere=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const shareBase=()=>hostedHere()?location.origin+location.pathname:PUBLIC_PAGE;
+const shareUrl=()=>shareBase()+'#wish='+encodeGift(fields());
+const SHARE_LINE='A New Year’s wish for you';
+const POSTS={
+ x:(u,t)=>'https://twitter.com/intent/tweet?text='+t+'&url='+u,
+ facebook:u=>'https://www.facebook.com/sharer/sharer.php?u='+u,
+ linkedin:u=>'https://www.linkedin.com/sharing/share-offsite/?url='+u,
+ whatsapp:(u,t)=>'https://wa.me/?text='+t+'%20'+u,
+ snapchat:u=>'https://www.snapchat.com/share?link='+u,
+ telegram:(u,t)=>'https://t.me/share/url?url='+u+'&text='+t,
+ reddit:(u,t)=>'https://www.reddit.com/submit?url='+u+'&title='+t,
+ email:(u,t)=>'mailto:?subject='+t+'&body='+t+'%0A%0A'+u
+};
+function postLinks(){
+ const u=encodeURIComponent(shareUrl()),t=encodeURIComponent(SHARE_LINE);
+ for(const a of $('posts').querySelectorAll('a'))a.href=POSTS[a.dataset.post](u,t);
+}
+let qrOpen=false;
+function qrRefresh(){
+ if(!qrOpen)return;
+ const code=qrMatrix(shareUrl());
+ if(!code){qrOpen=false;show('qrBox',false);$('qrBtn').setAttribute('aria-expanded','false');set('notice','This wish is too long for a QR code. Shorten your own words a little.');return}
+ const side=(code.size+8)*8,tile=surface(side,side);
+ qrPaint(tile.getContext('2d'),code,0,0,side);
+ $('qr').src=tile.toDataURL('image/png');
+ set('qrNote',code.version>22?'A long wish makes a dense code. Hold the phone close, or shorten your words for an easier scan.':'Point a phone camera at it. The wish opens and plays at their own midnight.');
+}
+function toggleQr(){
+ qrOpen=!qrOpen;show('qrBox',qrOpen);$('qrBtn').setAttribute('aria-expanded',String(qrOpen));
+ if(!qrOpen)return;
+ qrRefresh();show('another',true);
+ if(qrOpen)$('qrBox').scrollIntoView({block:'nearest',behavior:paused?'auto':'smooth'});
+}
+const story=surface(1080,1920);
+function storyPath(c,x,y,w,h,r){
+ c.beginPath();
+ if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+}
+// A 9:16 picture for stories: the card, a code to scan, and room left for the bars a story viewer draws.
+function renderStory(){
+ const c=story.getContext('2d'),W=1080,H=1920;
+ // A soft wash of the card's own colours behind everything: shrink it, then stretch it back out.
+ const small=surface(9,16),s=small.getContext('2d'),k=Math.max(9/card.width,16/card.height);
+ s.imageSmoothingEnabled=true;s.imageSmoothingQuality='high';
+ s.drawImage(card,(9-card.width*k)/2,(16-card.height*k)/2,card.width*k,card.height*k);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.drawImage(small,0,0,W,H);
+ c.fillStyle='#050a16b4';c.fillRect(0,0,W,H);
+ const top=270,boxW=900,boxH=1030,f=Math.min(boxW/card.width,boxH/card.height);
+ const cw=Math.round(card.width*f),ch=Math.round(card.height*f),cx=Math.round((W-cw)/2),cy=top+Math.round((boxH-ch)/2);
+ c.save();c.shadowColor='#000c';c.shadowBlur=48;c.shadowOffsetY=16;c.fillStyle='#000';storyPath(c,cx,cy,cw,ch,26);c.fill();c.restore();
+ c.save();storyPath(c,cx,cy,cw,ch,26);c.clip();c.drawImage(card,cx,cy,cw,ch);c.restore();
+ c.save();c.strokeStyle='#ffffff2e';c.lineWidth=2;storyPath(c,cx+1,cy+1,cw-2,ch-2,25);c.stroke();c.restore();
+ // A short wish fits in a code that scans from another phone. A long one gets the page's own address instead.
+ let code=qrMatrix(shareUrl(),17),own=true;
+ if(!code){code=qrMatrix(shareBase());own=false}
+ const side=276,qx=112,qy=1346,tx=qx+side+42,room=W-tx-90;
+ qrPaint(c,code,qx,qy,side,22);
+ c.textAlign='left';c.textBaseline='alphabetic';c.direction='ltr';
+ const line=(text,y,font,color)=>{
+   c.font=font;c.fillStyle=color;
+   const wide=c.measureText(text).width;
+   if(wide>room){c.save();c.translate(tx,y);c.scale(room/wide,room/wide);c.fillText(text,0,0);c.restore()}
+   else c.fillText(text,tx,y);
+ };
+ const head='700 52px Cinzel,Georgia,serif',body='500 31px "Source Sans 3",system-ui,sans-serif';
+ line(own?'Scan to open':'Scan to send',qy+62,head,'#f3cf83');
+ line(own?'this wish':'your own wish',qy+124,head,'#f3cf83');
+ line('It plays at your own midnight,',qy+186,body,'#e9eef6');
+ line('wherever you are.',qy+226,body,'#e9eef6');
+ line(shareBase().replace(/^https?:\/\//,''),qy+268,'600 25px "Source Sans 3",system-ui,sans-serif','#a9b8cb');
+}
+async function shareStory(){
+ renderDraft();show('another',true);
+ try{await Promise.all([document.fonts.load('700 52px Cinzel'),document.fonts.load('500 31px "Source Sans 3"')])}catch{}
+ renderStory();
+ const blob=await new Promise(done=>story.toBlob(done,'image/jpeg',.92));
+ if(!blob){set('notice','This browser could not make the image. Save card still works.');return}
+ const name='New-Year-Wish-Story.jpg';
+ // On a phone, hand the picture to the share sheet so it can go straight to a story or to Photos.
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){
+   try{
+     const file=new File([blob],name,{type:'image/jpeg'});
+     if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});set('notice','Story image ready. Post it to your story.');return}
+   }catch(e){if(e.name==='AbortError')return}
+ }
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ set('notice','Story image saved. Add it to your story from your photos or downloads.');
+}
+// A phone that can vibrate taps along with the countdown. Pause motion turns it off.
+function buzz(pattern){
+ if(paused||!navigator.vibrate||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+ try{navigator.vibrate(pattern)}catch{}
+}
 
 window.addEventListener('DOMContentLoaded',setup,{once:true});
 
