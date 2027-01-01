@@ -798,7 +798,8 @@ body.still #stage.struck::after,body.still #stage.struck main,body.still #signal
 }
 @media(max-width:355px){#stage #composeNow{font-size:15px}#stage #go small{font-size:12px}}
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://cloudflareinsights.com/cdn-cgi/rum https://gateway.umami.is/api/send; form-action 'none'; base-uri 'none'">
+<script defer src="/page-views.js"></script>
 </head>
 <body>
 <div id="stage" data-scene="ready" data-loading="true">
@@ -941,7 +942,7 @@ body.still #stage.struck::after,body.still #stage.struck main,body.still #signal
   <h3>Your browser does the work</h3>
   <p>The clock uses your device’s time zone. The site never asks for GPS, looks up your location or adds your time zone to an outgoing wish. The greeting uses your browser’s preferred languages, with English as a fallback. The show also respects reduced motion, and Pause motion in Settings stops the countdown vibration on phones that have it. No location permission, account or saved preferences are needed.</p>
   <h3>What gets counted</h3>
-  <p>This edition uses no analytics, cookies, contacts or saved settings, and it blocks its own background connections. <span id="hostNote">Whoever hosts the page can see the request that loads it, as with any website.</span></p>
+  <p>This edition uses no cookies, contacts or saved settings. Like the rest of this site, it loads one small counter that counts visits and nothing else — it receives only the page’s path, never the wish in your link (everything after the # stays in your browser) and never anything you type. <span id="hostNote">Whoever hosts the page can see the request that loads it, as with any website.</span></p>
   <p>Your settings stay in this tab. A shared link holds the wish after the # sign. Anyone with a link or saved file can read what you put in it, including an optional city. Opening a posting link gives that service the full wish link before you decide whether to post. Links can appear in your history. Leave out private details. Each sender starts with empty fields.</p>
   <p id="hostMore" hidden>Read more about <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" target="_blank" rel="noopener noreferrer">GitHub Pages</a>, <a href="https://developers.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare</a> and <a href="https://docs.umami.is/docs/faq" target="_blank" rel="noopener noreferrer">Umami</a>.</p>
   </article>
